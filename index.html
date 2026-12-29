@@ -2766,11 +2766,6 @@
         </div>
       </div>
       <button id="btnLogin" class="btn btn-primary" onclick="doLogin()">ចូលប្រព័ន្ធ (Login)</button>
-      <div class="sb-theme-seg" style="margin-top:16px;" role="group" aria-label="Theme Mode">
-        <button type="button" class="sb-theme-btn" data-theme-opt="light" onclick="setAppThemeMode('light')">☀️<span>ភ្លឺ</span></button>
-        <button type="button" class="sb-theme-btn" data-theme-opt="dark" onclick="setAppThemeMode('dark')">🌙<span>ងងឹត</span></button>
-        <button type="button" class="sb-theme-btn" data-theme-opt="system" onclick="setAppThemeMode('system')">💻<span>ប្រព័ន្ធ</span></button>
-      </div>
     </div>
   </div>
 
@@ -4659,8 +4654,12 @@
     function applyAppTheme_(mode) {
       var m = (mode === "dark" || mode === "system") ? mode : "light";
       APP_THEME_MODE = m;
+      var loginEl = document.getElementById("loginView");
+      var onLoginScreen = !!(loginEl && !loginEl.classList.contains("hidden"));
       var prefersDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      var resolved = (m === "dark") ? "dark" : (m === "system" ? (prefersDark ? "dark" : "light") : "light");
+      var resolved = onLoginScreen
+        ? "light"
+        : ((m === "dark") ? "dark" : (m === "system" ? (prefersDark ? "dark" : "light") : "light"));
       document.documentElement.setAttribute("data-theme", resolved);
 
       var allBtns = document.querySelectorAll(".sb-theme-btn[data-theme-opt]");
@@ -4921,6 +4920,7 @@
       saveLocalSession(res.token, res.expiresAt, startView);
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
+      applyAppTheme_(APP_THEME_MODE);
       switchMainView(startView);
       scheduleBackgroundPrefetch();
       if (hasInitQr) {
@@ -5099,6 +5099,7 @@
       document.getElementById("inpPass").value = "";
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
+      applyAppTheme_(APP_THEME_MODE);
       if (tok) google.script.run.apiLogout(tok);
     }
 
