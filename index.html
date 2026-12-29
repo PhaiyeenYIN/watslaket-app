@@ -4880,13 +4880,18 @@
       var yNow = res.todayIso.slice(0, 4);
       var mNum = parseInt(res.todayIso.slice(5, 7), 10) || 1;
       var mNow = KH_MONTHS[mNum - 1] || "មករា";
+      hydrateDynamicYearSelects_(parseInt(yNow, 10));
       populateActiveScorePeriodSelectors(yNow, mNum, mNow);
 
       document.getElementById("resYear").value = yNow;
       document.getElementById("resPeriod").value = mNow;
       var acadStart = (mNum >= 4) ? parseInt(yNow, 10) : (parseInt(yNow, 10) - 1);
       var acadEl = document.getElementById("resAcadYear");
-      if (acadEl) acadEl.value = String(Math.max(2026, Math.min(2029, acadStart)));
+      if (acadEl) acadEl.value = String(Math.max(2025, acadStart));
+      var intlAcadEl = document.getElementById("intlAcadYear");
+      if (intlAcadEl) intlAcadEl.value = String(Math.max(2025, acadStart));
+      var guardYrEl = document.getElementById("guardYear");
+      if (guardYrEl) guardYrEl.value = yNow;
 
       document.getElementById("repDate").value = res.todayIso;
       document.getElementById("repMonth").value = String(mNum);
@@ -5016,6 +5021,46 @@
       fallbackFromStorage();
     })();
 
+    // Dynamic 30+ Year Range Generator (auto-expands forever: 2025..2058+ so no UI selector ever expires!)
+    function getDynamicYearsList_(startYr, refYr) {
+      var s = startYr || 2025;
+      var cur = refYr || new Date().getFullYear();
+      var endYr = Math.max(2058, cur + 12);
+      var out = [];
+      for (var y = s; y <= endYr; y++) out.push(y);
+      return out;
+    }
+
+    function hydrateDynamicYearSelects_(refYr) {
+      var years = getDynamicYearsList_(2025, refYr);
+      ["myRepYear", "resYear", "repYear", "guardYear", "alertYear"].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var prev = el.value;
+        el.innerHTML = years.map(function(y) {
+          return '<option value="' + y + '">' + toKhmer(y) + '</option>';
+        }).join("");
+        if (prev && years.indexOf(Number(prev)) !== -1) el.value = prev;
+      });
+      var resAcad = document.getElementById("resAcadYear");
+      if (resAcad) {
+        var prevA = resAcad.value;
+        resAcad.innerHTML = years.map(function(y) {
+          return '<option value="' + y + '">' + toKhmer(y) + '-' + toKhmer(y + 1) + '</option>';
+        }).join("");
+        if (prevA && years.indexOf(Number(prevA)) !== -1) resAcad.value = prevA;
+      }
+      var intlAcad = document.getElementById("intlAcadYear");
+      if (intlAcad) {
+        var prevI = intlAcad.value;
+        intlAcad.innerHTML = years.map(function(y) {
+          return '<option value="' + y + '">ឆ្នាំសិក្សា ' + toKhmer(y) + '-' + toKhmer(String(y + 1).slice(-2)) + '</option>';
+        }).join("");
+        if (prevI && years.indexOf(Number(prevI)) !== -1) intlAcad.value = prevI;
+      }
+    }
+    try { hydrateDynamicYearSelects_(); } catch (ignoreHyd) {}
+
     function populateActiveScorePeriodSelectors(yStr, mNum, mKhmer) {
       var isAdmin = STATE.user && STATE.user.role === "ADMIN";
       var selY = document.getElementById("selScoreYear");
@@ -5026,14 +5071,15 @@
       selP.innerHTML = "";
 
       if (isAdmin) {
-        // Admin ALWAYS sees ALL years + ALL 12 months + ឆមាសទី១ + ឆមាសទី២!
-        ["2026", "2027", "2028", "2029", "2030"].forEach(function(yr) {
+        // Admin ALWAYS sees ALL years (2025..2058+ auto-expanding!) + ALL 12 months + ឆមាសទី១ + ឆមាសទី២!
+        var dynYearStrs = getDynamicYearsList_(2025, parseInt(yStr, 10)).map(String);
+        dynYearStrs.forEach(function(yr) {
           var optY = document.createElement("option");
           optY.value = yr;
           optY.textContent = toKhmer(yr) + " (" + yr + ")";
           selY.appendChild(optY);
         });
-        selY.value = (prevY && ["2026","2027","2028","2029","2030"].indexOf(prevY) !== -1) ? prevY : yStr;
+        selY.value = (prevY && dynYearStrs.indexOf(prevY) !== -1) ? prevY : yStr;
 
         KH_MONTHS.forEach(function(km) {
           var optM = document.createElement("option");
@@ -7328,7 +7374,7 @@
             }).join("") +
           '</select>' +
           '<select id="stProfYear" onchange="if(CC_STATE.selectedProfileName) loadStudentProfileDetail(CC_STATE.selectedProfileName)" style="width:155px;">' +
-            [2026,2027,2028,2029,2030].map(function(y) {
+            getDynamicYearsList_(2025, Number(yrVal) || new Date().getFullYear()).map(function(y) {
               var lbl = isAcad ? ("ឆ្នាំសិក្សា " + toKhmer(y) + "-" + toKhmer(String(y + 1).slice(-2))) : ("ឆ្នាំ " + toKhmer(y));
               return '<option value="' + y + '"' + (String(y) === String(yrVal) ? ' selected' : '') + '>' + lbl + '</option>';
             }).join("") +
