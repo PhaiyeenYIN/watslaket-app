@@ -2157,6 +2157,47 @@
       white-space: nowrap; flex-shrink: 0;
     }
     .notif-list { overflow-y: auto; overflow-x: hidden; flex: 1; min-height: 0; padding: 8px; }
+    /* SUPREME OWNER GOVERNANCE STYLES */
+    .owner-gov-banner {
+      margin: 12px 18px 0; padding: 14px 16px; border-radius: 16px;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 2px solid #F59E0B; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.18);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .owner-gov-banner.danger {
+      background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+      border-color: #DC2626; box-shadow: 0 8px 24px rgba(220, 38, 38, 0.18);
+    }
+    .owner-claim-card {
+      margin-bottom: 14px; padding: 15px 16px; border-radius: 16px;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 2px solid #D97706; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .role-pill-owner {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B;
+    }
+    .role-pill-admin {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD;
+    }
+    .role-pill-lock {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 10px;
+      font-size: 11.5px; font-weight: 700; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;
+    }
+    .owner-gov-box {
+      margin-bottom: 14px; padding: 14px 16px; border-radius: 16px;
+      background: #FFFBEB; border: 1.5px solid #FCD34D;
+    }
+    .owner-gov-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #FDE68A; margin-top: 8px;
+    }
+    html[data-theme="dark"] .owner-gov-banner { background: rgba(180, 83, 9, 0.22); border-color: #F59E0B; }
+    html[data-theme="dark"] .owner-gov-banner.danger { background: rgba(185, 28, 28, 0.24); border-color: #F87171; }
+    html[data-theme="dark"] .owner-claim-card, html[data-theme="dark"] .owner-gov-box { background: rgba(180, 83, 9, 0.18); border-color: #D97706; }
+    html[data-theme="dark"] .owner-gov-row { background: #1E293B; border-color: #475569; }
+    html[data-theme="dark"] .role-pill-lock { background: #1E293B; color: #CBD5E1; border-color: #475569; }
     .notif-item {
       display: flex; align-items: flex-start; gap: 10px; padding: 10px 11px; border-radius: 13px;
       border: 1px solid transparent; cursor: pointer; transition: all 0.14s; margin-bottom: 6px;
@@ -2866,6 +2907,9 @@
 
       <!-- INCOMING HANDOVER REQUEST BANNER (POPS UP AUTOMATICALLY WHEN SOMEONE HANDS OVER A TASK TO YOU) -->
       <div id="handoverPendingBanner" class="ho-top-banner hidden"></div>
+
+      <!-- INCOMING OWNER GOVERNANCE CONSENT BANNER (OWNER INVITATION OR OWNER REMOVAL/DEMOTION REQUEST) -->
+      <div id="ownerGovTopBanner" class="hidden"></div>
 
     <!-- VIEW 0: LIVE EXECUTIVE PRINCIPAL DASHBOARD (ADMIN LANDING) -->
     <div id="dashboardSection" class="container hidden">
@@ -3849,6 +3893,16 @@
       </div>
 
       <div id="adminUsersPane">
+        <div id="ownerClaimBanner" class="owner-claim-card hidden">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:14.5px; font-weight:800; color:#92400E;">👑 មិនទាន់មានម្ចាស់ប្រព័ន្ធ (OWNER) នៅឡើយទេ</div>
+            <div style="font-size:12px; color:#78350F; margin-top:2px;">ចុចប៊ូតុងនេះម្តងគត់ដោយគណនីចម្បងរបស់អ្នក ដើម្បីក្លាយជា <b>ម្ចាស់ប្រព័ន្ធដំបូង (Supreme OWNER)</b>។ Admin ផ្សេងទៀតនឹងនៅជា ADMIN ហើយមិនអាចកែប្រែគណនី OWNER ឬ ADMIN បានទេ។</div>
+          </div>
+          <button type="button" id="btnClaimFirstOwner" class="btn btn-primary btn-sm" style="background:#D97706;border-color:#B45309;white-space:nowrap;" onclick="claimFirstOwnerAccount()">👑 ក្លាយជា OWNER ដំបូង</button>
+        </div>
+
+        <div id="ownerGovAdminBox" class="owner-gov-box hidden"></div>
+
         <div class="panel">
           <h3 id="formTitle" style="margin: 0 0 12px; font-size: 16px;">➕ បន្ថែម / កែប្រែគណនីអ្នកប្រើ</h3>
           <input type="hidden" id="editRowNum" value="">
@@ -3874,7 +3928,8 @@
                 <option value="CHECKER">CHECKER (សកម្មភាព)</option>
                 <option value="BOTH">BOTH (ទាំងពីរ)</option>
                 <option value="VIEWER">VIEWER (មើលផ្ទាំងគ្រប់គ្រងតែប៉ុណ្ណោះ)</option>
-                <option value="ADMIN">ADMIN (ពេញសិទ្ធិ)</option>
+                <option value="ADMIN" id="optRoleAdmin">🛡️ ADMIN (អ្នកគ្រប់គ្រង)</option>
+                <option value="OWNER" id="optRoleOwner">👑 OWNER (ម្ចាស់ប្រព័ន្ធ — ត្រូវការការយល់ព្រម)</option>
               </select>
             </div>
             <div class="field">
@@ -4827,8 +4882,8 @@
         }
       }
 
-      document.getElementById("lblDisplayName").textContent = cleanPersonDisplayName_(res.user.displayName) || res.user.displayName || "";
-      document.getElementById("lblRole").textContent = "";
+      document.getElementById("lblDisplayName").textContent = (res.user.isOwner ? "👑 " : "") + (cleanPersonDisplayName_(res.user.displayName) || res.user.displayName || "");
+      document.getElementById("lblRole").textContent = res.user.isOwner ? "ម្ចាស់ប្រព័ន្ធ (OWNER)" : "";
       renderTopUserAvatar(res.user.avatarUrl || "");
       var sbLogo = document.getElementById("sidebarLogoImg");
       if (sbLogo && typeof WAT_SLAKET_LOGO_URI === "string") sbLogo.src = WAT_SLAKET_LOGO_URI;
@@ -4840,6 +4895,7 @@
       if (btnTestTg) btnTestTg.classList.toggle("hidden", !isAdmin);
       startNotificationPolling_();
       loadHandoverData(true);
+      loadOwnerGovernance(true);
       document.getElementById("lblDateKhmer").textContent = res.todayKhmer;
       document.getElementById("adminDateWrap").classList.toggle("hidden", !isAdmin);
       if (isAdmin) document.getElementById("inpAdminDate").value = res.todayIso;
@@ -5248,6 +5304,7 @@
         if (!document.hidden && STATE.token) {
           fetchNotifications_(true);
           loadHandoverData(true);
+          loadOwnerGovernance(true);
         }
       }, 60000);
     }
@@ -10082,8 +10139,12 @@
     }
 
     function onAdminRoleSelectChanged(roleVal) {
-      if (String(roleVal || "").toUpperCase() === "VIEWER") {
+      var rUp = String(roleVal || "").toUpperCase();
+      if (rUp === "VIEWER") {
         STATE.selectedAssignments["DASHBOARD_VIEW"] = true;
+        renderAssignmentChecklist();
+      } else if (rUp === "ADMIN" || rUp === "OWNER") {
+        (STATE.assignmentCatalog || []).forEach(function(k) { STATE.selectedAssignments[k] = true; });
         renderAssignmentChecklist();
       }
     }
@@ -10158,6 +10219,185 @@
       renderAssignmentChecklist();
     }
 
+    var OWNER_GOV_STATE = { incomingPending: [], outgoingPending: [], recentHistory: [], callerIsOwner: false, hasAnyOwner: true, busyId: "" };
+
+    function loadOwnerGovernance(silent) {
+      if (!STATE.token) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) return;
+          OWNER_GOV_STATE.incomingPending = res.incomingPending || [];
+          OWNER_GOV_STATE.outgoingPending = res.outgoingPending || [];
+          OWNER_GOV_STATE.recentHistory = res.recentHistory || [];
+          OWNER_GOV_STATE.callerIsOwner = !!res.callerIsOwner;
+          OWNER_GOV_STATE.hasAnyOwner = !!res.hasAnyOwner;
+          renderOwnerGovTopBanner_();
+          renderOwnerGovAdminBox_();
+        })
+        .apiGetOwnerGovernance(STATE.token);
+    }
+
+    function renderOwnerGovTopBanner_() {
+      var box = document.getElementById("ownerGovTopBanner");
+      if (!box) return;
+      var list = OWNER_GOV_STATE.incomingPending || [];
+      if (!list.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      var html = "";
+      list.forEach(function(req) {
+        var isPromote = (req.actionType === "PROMOTE_OWNER");
+        var isBusy = (OWNER_GOV_STATE.busyId === req.id);
+        var titleTxt = isPromote
+          ? ("👑 សំណើតែងតាំងជាម្ចាស់ប្រព័ន្ធ (OWNER) ពី " + req.fromName)
+          : (req.actionType === "REMOVE_OWNER"
+            ? ("🚨 " + req.fromName + " ស្នើដកគណនី OWNER របស់អ្នកចេញពីប្រព័ន្ធ")
+            : (req.actionType === "DISABLE_OWNER"
+              ? ("⚠️ " + req.fromName + " ស្នើបិទគណនី OWNER របស់អ្នក")
+              : ("⚠️ " + req.fromName + " ស្នើបន្ថយសិទ្ធិ OWNER របស់អ្នកទៅ " + (req.newRole || "ADMIN"))));
+        var descTxt = isPromote
+          ? "តើអ្នកយល់ព្រមទទួលតួនាទីជា ម្ចាស់ប្រព័ន្ធ (OWNER) ពេញសិទ្ធិដែរឬទេ?"
+          : "គ្មាននរណាអាចដក ឬបន្ថយសិទ្ធិ OWNER របស់អ្នកដោយគ្មានការយល់ព្រមពីអ្នកបានទេ។ សូមជ្រើសរើស៖";
+        html +=
+          '<div class="owner-gov-banner ' + (isPromote ? '' : 'danger') + '">' +
+            '<div style="min-width:0; flex:1;">' +
+              '<div style="font-size:14.5px; font-weight:800; color:' + (isPromote ? '#92400E' : '#991B1B') + ';">' + escapeHtml(titleTxt) + '</div>' +
+              '<div style="font-size:12.5px; color:' + (isPromote ? '#78350F' : '#7F1D1D') + '; margin-top:3px;">' + escapeHtml(descTxt) +
+                (req.createdAt ? (' • 🕒 ' + escapeHtml(req.createdAt)) : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-green btn-sm" ' + (isBusy ? 'disabled ' : '') + 'onclick="respondOwnerGovRequest(\'' + escapeHtml(req.id) + '\', \'ACCEPT\', \'' + escapeHtml(req.actionType) + '\')">✅ យល់ព្រម (Accept)</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" ' + (isBusy ? 'disabled ' : '') + 'onclick="respondOwnerGovRequest(\'' + escapeHtml(req.id) + '\', \'DECLINE\', \'' + escapeHtml(req.actionType) + '\')">❌ បដិសេធ (Reject)</button>' +
+            '</div>' +
+          '</div>';
+      });
+      box.innerHTML = html;
+      box.classList.remove("hidden");
+    }
+
+    function renderOwnerGovAdminBox_() {
+      var box = document.getElementById("ownerGovAdminBox");
+      if (!box) return;
+      var out = OWNER_GOV_STATE.outgoingPending || [];
+      if (!out.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      var myLow = String((STATE.user && STATE.user.username) || "").toLowerCase();
+      var h = '<div style="font-size:14px; font-weight:800; color:#92400E;">👑 សំណើសិទ្ធិម្ចាស់ប្រព័ន្ធ (OWNER) កំពុងរង់ចាំការឆ្លើយតប (' + toKhmer(out.length) + ')</div>';
+      out.forEach(function(req) {
+        var lbl = req.actionType === "PROMOTE_OWNER"
+          ? ("👑 អញ្ជើញ " + req.targetName + " ក្លាយជា OWNER")
+          : (req.actionType === "REMOVE_OWNER"
+            ? ("🚨 ស្នើដក OWNER៖ " + req.targetName)
+            : (req.actionType === "DISABLE_OWNER"
+              ? ("⚠️ ស្នើបិទ OWNER៖ " + req.targetName)
+              : ("⚠️ ស្នើបន្ថយ OWNER " + req.targetName + " → " + req.newRole)));
+        var canCancel = (req.fromUser.toLowerCase() === myLow);
+        h += '<div class="owner-gov-row">' +
+          '<div style="min-width:0; flex:1;">' +
+            '<div style="font-weight:800; font-size:13px; color:var(--ink);">' + escapeHtml(lbl) + '</div>' +
+            '<div style="font-size:11.5px; color:#64748B;">ស្នើដោយ ' + escapeHtml(req.fromName) + ' • រង់ចាំ ' + escapeHtml(req.targetName) + ' ចុចយល់ព្រម • ' + escapeHtml(req.createdAt) + '</div>' +
+          '</div>' +
+          (canCancel ? ('<button type="button" class="btn btn-outline btn-sm" onclick="cancelOwnerGovRequest(\'' + escapeHtml(req.id) + '\')">↩️ បោះបង់</button>') : '<span class="role-pill-owner">⏳ រង់ចាំ</span>') +
+        '</div>';
+      });
+      box.innerHTML = h;
+      box.classList.remove("hidden");
+    }
+
+    function claimFirstOwnerAccount() {
+      if (!confirm("👑 តើអ្នកចង់កំណត់គណនីបច្ចុប្បន្ននេះជា ម្ចាស់ប្រព័ន្ធដំបូង (Supreme OWNER) មែនទេ?\n\n• មានតែម្តងគត់ — បន្ទាប់ពីនេះ មានតែ OWNER ទេដែលអាចគ្រប់គ្រង ADMIN បាន!")) return;
+      var btn = document.getElementById("btnClaimFirstOwner");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងដំឡើងជា OWNER..."; }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (btn) { btn.disabled = false; btn.textContent = "👑 ក្លាយជា OWNER ដំបូង"; }
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+          if (STATE.user) { STATE.user.isOwner = true; STATE.user.actualRole = "OWNER"; }
+          document.getElementById("lblDisplayName").textContent = "👑 " + (cleanPersonDisplayName_(STATE.user.displayName) || STATE.user.displayName || "");
+          document.getElementById("lblRole").textContent = "ម្ចាស់ប្រព័ន្ធ (OWNER)";
+          loadAdminDashboard();
+          loadOwnerGovernance(true);
+        })
+        .withFailureHandler(function(err) {
+          if (btn) { btn.disabled = false; btn.textContent = "👑 ក្លាយជា OWNER ដំបូង"; }
+          showToast(err.message, "err");
+        })
+        .apiClaimFirstOwner(STATE.token);
+    }
+
+    function respondOwnerGovRequest(reqId, decision, actionType) {
+      var confirmMsg = (decision === "ACCEPT")
+        ? (actionType === "PROMOTE_OWNER"
+          ? "👑 តើអ្នកយល់ព្រមទទួលតួនាទីជាម្ចាស់ប្រព័ន្ធ (OWNER) មែនទេ?"
+          : "⚠️ តើអ្នកពិតជាយល់ព្រមលើការដក/បន្ថយសិទ្ធិ OWNER របស់អ្នកមែនទេ?")
+        : "❌ តើអ្នកចង់បដិសេធសំណើនេះមែនទេ?";
+      if (!confirm(confirmMsg)) return;
+      OWNER_GOV_STATE.busyId = reqId;
+      renderOwnerGovTopBanner_();
+      google.script.run
+        .withSuccessHandler(function(res) {
+          OWNER_GOV_STATE.busyId = "";
+          if (!res || !res.ok) {
+            renderOwnerGovTopBanner_();
+            showToast((res && res.error) || "បរាជ័យ!", "err");
+            return;
+          }
+          showToast(res.message, "ok");
+          if (res.forceLogout) {
+            doLogout();
+            return;
+          }
+          if (res.reloadSession && STATE.token) {
+            google.script.run.withSuccessHandler(function(sRes) {
+              if (sRes && sRes.ok) applyLoggedInSession(sRes, STATE.activeView);
+            }).apiResumeSession(STATE.token);
+          } else {
+            loadOwnerGovernance(true);
+            if (STATE.activeView === "admin") loadAdminDashboard();
+          }
+        })
+        .withFailureHandler(function(err) {
+          OWNER_GOV_STATE.busyId = "";
+          renderOwnerGovTopBanner_();
+          showToast(err.message, "err");
+        })
+        .apiRespondOwnerGovernance(STATE.token, reqId, decision);
+    }
+
+    function cancelOwnerGovRequest(reqId) {
+      if (!confirm("↩️ តើអ្នកចង់បោះបង់សំណើនេះមែនទេ?")) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+          loadOwnerGovernance(true);
+          loadAdminDashboard();
+        })
+        .withFailureHandler(function(err) { showToast(err.message, "err"); })
+        .apiCancelOwnerGovernance(STATE.token, reqId);
+    }
+
+    function syncRoleSelectOptionsForCaller_(callerIsOwner, hasAnyOwner) {
+      var optAdm = document.getElementById("optRoleAdmin");
+      var optOwn = document.getElementById("optRoleOwner");
+      if (optOwn) {
+        optOwn.disabled = !callerIsOwner;
+        optOwn.hidden = !callerIsOwner;
+      }
+      if (optAdm) {
+        var canSetAdmin = callerIsOwner || !hasAnyOwner;
+        optAdm.disabled = !canSetAdmin;
+        optAdm.hidden = !canSetAdmin;
+      }
+    }
+
     function loadAdminDashboard() {
       document.getElementById("adminUsersList").innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
       google.script.run
@@ -10165,22 +10405,55 @@
           if (!res || !res.ok) { showToast((res && res.error) || "Error", "err"); return; }
           STATE.adminUsers = res.users || [];
           STATE.assignmentCatalog = res.assignmentCatalog || [];
+          STATE.callerIsOwner = !!res.callerIsOwner;
+          STATE.hasAnyOwner = !!res.hasAnyOwner;
+          if (res.ownerGovernance) {
+            OWNER_GOV_STATE.incomingPending = res.ownerGovernance.incomingPending || [];
+            OWNER_GOV_STATE.outgoingPending = res.ownerGovernance.outgoingPending || [];
+            OWNER_GOV_STATE.recentHistory = res.ownerGovernance.recentHistory || [];
+            OWNER_GOV_STATE.callerIsOwner = !!res.callerIsOwner;
+            OWNER_GOV_STATE.hasAnyOwner = !!res.hasAnyOwner;
+            renderOwnerGovTopBanner_();
+            renderOwnerGovAdminBox_();
+          }
+          var claimEl = document.getElementById("ownerClaimBanner");
+          if (claimEl) claimEl.classList.toggle("hidden", !!res.hasAnyOwner);
+          syncRoleSelectOptionsForCaller_(!!res.callerIsOwner, !!res.hasAnyOwner);
           renderAssignmentChecklist();
 
           var uHtml = "";
           STATE.adminUsers.forEach(function(u, idx) {
+            var rUp = String(u.role || "").toUpperCase();
+            var roleBadgeHtml = rUp === "OWNER"
+              ? '<span class="role-pill-owner">👑 OWNER</span>'
+              : (rUp === "ADMIN" ? '<span class="role-pill-admin">🛡️ ADMIN</span>' : ('<span style="font-weight:700;">' + escapeHtml(rUp) + '</span>'));
+            var actionsHtml = "";
+            if (!u.canEdit && !u.canDelete) {
+              actionsHtml = '<span class="role-pill-lock" title="មានតែម្ចាស់ប្រព័ន្ធ (OWNER) ប៉ុណ្ណោះដែលអាចកែប្រែបាន">🔒 OWNER Only</span>';
+            } else {
+              if (u.canViewAs) {
+                actionsHtml += '<button class="btn btn-green btn-sm" title="មើលប្រព័ន្ធក្នុងនាមគណនីនេះ (View As)" onclick="startViewAsUser(\'' + escapeHtml(u.username).replace(/'/g, "\\'") + '\')">👁️</button>';
+              }
+              if (u.canEdit) {
+                var editTitle = (rUp === "OWNER" && !u.isSelf) ? "ផ្ញើសំណើបន្ថយសិទ្ធិ/បិទ OWNER (ត្រូវការការយល់ព្រម)" : "កែប្រែគណនី";
+                actionsHtml += '<button class="btn btn-outline btn-sm" title="' + editTitle + '" onclick="editUser(' + idx + ')">' + ((rUp === "OWNER" && !u.isSelf) ? '⚖️' : '✏️') + '</button>';
+              }
+              if (u.canDelete) {
+                var delTitle = (rUp === "OWNER") ? "ផ្ញើសំណើដក OWNER (ត្រូវការការយល់ព្រមពីគាត់)" : "លុបគណនី";
+                actionsHtml += '<button class="btn btn-danger btn-sm" title="' + delTitle + '" onclick="deleteUser(' + u.rowNum + ', \'' + escapeHtml(rUp) + '\', \'' + escapeHtml(u.displayName).replace(/'/g, "\\'") + '\')">🗑️</button>';
+              }
+            }
             uHtml +=
               '<div class="user-item">' +
                 '<div style="min-width:0;">' +
-                  '<div style="font-weight:700; font-size:14px;">' + escapeHtml(u.displayName) + ' <span class="' + (u.active === 'YES' ? 'badge-on' : 'badge-off') + '">' + u.active + '</span></div>' +
-                  '<div style="font-size:12px; color:#64748b;">User: <b>' + escapeHtml(u.username) + '</b> • Pass: <b>' + escapeHtml(u.password) + '</b> • ' + escapeHtml(u.role) + '</div>' +
+                  '<div style="font-weight:700; font-size:14px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                    escapeHtml(u.displayName) + ' ' + roleBadgeHtml +
+                    ' <span class="' + (u.active === 'YES' ? 'badge-on' : 'badge-off') + '">' + u.active + '</span>' +
+                  '</div>' +
+                  '<div style="font-size:12px; color:#64748b; margin-top:2px;">User: <b>' + escapeHtml(u.username) + '</b> • Pass: <b>' + escapeHtml(u.password) + '</b></div>' +
                   '<div style="font-size:11px; color:#94a3b8; margin-top:2px; word-break:break-word;">' + escapeHtml(u.assignments) + '</div>' +
                 '</div>' +
-                '<div style="display:flex; gap:6px; flex-shrink:0;">' +
-                  (u.role.toUpperCase() !== "ADMIN" ? ('<button class="btn btn-green btn-sm" title="មើលប្រព័ន្ធក្នុងនាមគណនីនេះ (View As)" onclick="startViewAsUser(\'' + escapeHtml(u.username).replace(/'/g, "\\'") + '\')">👁️</button>') : '') +
-                  '<button class="btn btn-outline btn-sm" onclick="editUser(' + idx + ')">✏️</button>' +
-                  '<button class="btn btn-danger btn-sm" onclick="deleteUser(' + u.rowNum + ')">🗑️</button>' +
-                '</div>' +
+                '<div style="display:flex; gap:6px; flex-shrink:0; align-items:center;">' + actionsHtml + '</div>' +
               '</div>';
           });
           document.getElementById("adminUsersList").innerHTML = uHtml || '<div class="loader">គ្មានគណនី</div>';
@@ -10197,18 +10470,25 @@
 
     function editUser(idx) {
       var u = STATE.adminUsers[idx];
-      document.getElementById("formTitle").textContent = "✏️ កែប្រែគណនី៖ " + u.username;
+      if (!u || !u.canEdit) {
+        showToast("🔒 មានតែម្ចាស់ប្រព័ន្ធ (OWNER) ប៉ុណ្ណោះដែលអាចកែប្រែគណនីនេះបាន!", "err");
+        return;
+      }
+      var rUp = String(u.role || "").toUpperCase();
+      document.getElementById("formTitle").textContent = (rUp === "OWNER" && !u.isSelf)
+        ? ("⚖️ សំណើកែតួនាទី OWNER៖ " + u.username + " (ត្រូវការការយល់ព្រមពីគាត់)")
+        : ("✏️ កែប្រែគណនី៖ " + u.username);
       document.getElementById("editRowNum").value = u.rowNum;
       document.getElementById("uName").value = u.username;
       document.getElementById("uPass").value = u.password;
       document.getElementById("uDisplay").value = u.displayName;
-      document.getElementById("uRole").value = u.role;
+      document.getElementById("uRole").value = rUp;
       document.getElementById("uActive").value = u.active;
       var btnPrev = document.getElementById("btnPreviewEditedUser");
-      if (btnPrev) btnPrev.classList.toggle("hidden", String(u.role || "").toUpperCase() === "ADMIN");
+      if (btnPrev) btnPrev.classList.toggle("hidden", !u.canViewAs);
 
       STATE.selectedAssignments = {};
-      if (u.role === "ADMIN" || (u.assignments || "").toUpperCase() === "ALL") {
+      if (rUp === "ADMIN" || rUp === "OWNER" || (u.assignments || "").toUpperCase() === "ALL") {
         STATE.assignmentCatalog.forEach(function(k) { STATE.selectedAssignments[k] = true; });
       } else {
         (u.assignments || "").split(/[;\n,]+/).forEach(function(item) {
@@ -10403,13 +10683,18 @@
         .apiAdminSaveUser(STATE.token, payload);
     }
 
-    function deleteUser(rowNum) {
-      if (!confirm("តើអ្នកពិតជាចង់លុបគណនីនេះមែនទេ?")) return;
+    function deleteUser(rowNum, roleOpt, nameOpt) {
+      var isTargetOwner = String(roleOpt || "").toUpperCase() === "OWNER";
+      var msg = isTargetOwner
+        ? ("🚨 គណនី " + (nameOpt || "នេះ") + " ជាម្ចាស់ប្រព័ន្ធ (OWNER)!\n\nប្រព័ន្ធនឹងផ្ញើសំណើទៅគាត់ដើម្បីចុច «យល់ព្រម» ឬ «បដិសេធ» ជាមុនសិន។ តើអ្នកចង់ផ្ញើសំណើដក OWNER នេះមែនទេ?")
+        : "តើអ្នកពិតជាចង់លុបគណនីនេះមែនទេ?";
+      if (!confirm(msg)) return;
       google.script.run
         .withSuccessHandler(function(res) {
           if (!res || !res.ok) { showToast((res && res.error) || "Error", "err"); return; }
           showToast(res.message, "ok");
           loadAdminDashboard();
+          loadOwnerGovernance(true);
         })
         .apiAdminDeleteUser(STATE.token, rowNum);
     }
