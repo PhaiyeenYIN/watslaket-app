@@ -63,6 +63,9 @@
                   if (!parsed || !parsed.ok) {
                     throw new Error((parsed && parsed.error) || "Server API error");
                   }
+                  if (parsed.result && parsed.result.expired && !parsed.result.temporary && prop !== "apiLogin" && typeof window.doLogout === "function") {
+                    window.doLogout(window.REVOKED_SESSION_MSG_KH_ || "ឧបករណ៍នេះត្រូវបានដកចេញ សូមចូលម្តងទៀត");
+                  }
                   if (typeof opts.ok === "function") opts.ok(parsed.result, opts.userObj);
                 })
                 .catch(function(err) {
@@ -3226,8 +3229,8 @@
         </div>
       </div>
       <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--muted); margin:-2px 0 14px; cursor:pointer; user-select:none;">
-        <input id="chkRememberMe" type="checkbox" checked style="width:16px; height:16px; accent-color:#2E8B22; margin:0; cursor:pointer;">
-        <span>ចងចាំគណនីលើកម្មវិធីរុករកនេះ (មិនបាច់ចូលម្តងទៀតពេល Refresh)</span>
+        <input id="chkRememberMe" type="checkbox" style="width:16px; height:16px; accent-color:#2E8B22; margin:0; cursor:pointer;">
+        <span>ចងចាំគណនីលើឧបករណ៍នេះ (បើមិនគូស នឹងចេញស្វ័យប្រវត្តិពេលបិទផ្ទាំង Browser)</span>
       </label>
       <button id="btnLogin" type="submit" class="btn btn-primary">ចូលប្រព័ន្ធ (Login)</button>
     </form>
@@ -4357,6 +4360,7 @@
     <div id="userSettingsSection" class="container hidden" style="padding-bottom:16px;">
       <div class="settings-hub-bar" role="tablist" aria-label="ការកំណត់">
         <button type="button" class="settings-hub-tab active" data-stab="notifications" onclick="switchSettingsHubTab('notifications')">🔔 ការជូនដំណឹង</button>
+        <button type="button" id="btnSettingsTabDevices" class="settings-hub-tab" data-stab="devices" onclick="switchSettingsHubTab('devices')">📱 ឧបករណ៍ &amp; ប្រវត្តិ</button>
         <button type="button" id="btnSettingsTabAdmin" class="settings-hub-tab hidden" data-stab="admin" onclick="switchSettingsHubTab('admin')">🔐 ការកំណត់ប្រព័ន្ធ (Admin)</button>
         <button type="button" class="settings-hub-tab" data-stab="appearance" onclick="switchSettingsHubTab('appearance')">🎨 រូបរាង &amp; គណនី</button>
       </div>
@@ -4375,6 +4379,57 @@
             </div>
           </div>
           <div id="notifPrefsList"><div class="loader loader-anim">សូមរងចាំ</div></div>
+        </div>
+      </div>
+
+      <div id="settingsPaneDevices" class="hidden">
+        <div class="panel" style="margin-bottom:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;font-size:16.5px;">📱 ឧបករណ៍របស់ខ្ញុំ (My Devices)</h3>
+              <div id="myDevicesLimitNote" style="font-size:12px;color:var(--muted);margin-top:3px;"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadMyDevicesUI_()">🔄 ផ្ទុកឡើងវិញ</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="revokeMyOtherDevicesUI_()">🚫 ដកឧបករណ៍ផ្សេងទាំងអស់</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#475569;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:8px 11px;margin-bottom:12px;">
+            ℹ️ <b>ចំណាំ៖</b> ឈ្មោះឧបករណ៍ត្រូវបានរាយការណ៍ដោយកម្មវិធីរុករក (អាចក្លែងបន្លំបាន)។ ប្រព័ន្ធ Google Apps Script មិនផ្ដល់អាសយដ្ឋាន IP ឬទីតាំងទេ ដូច្នេះប្រព័ន្ធមិនបង្ហាញ IP ឬទីតាំងឡើយ។
+          </div>
+          <div id="myDevicesListBox"><div class="loader loader-anim">សូមរងចាំ</div></div>
+        </div>
+
+        <div id="secAllDevicesCard" class="panel hidden" style="margin-bottom:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;font-size:16.5px;">🛡️ ឧបករណ៍អ្នកប្រើប្រាស់ទាំងអស់ (All Devices)</h3>
+              <div id="allDevicesScopeNote" style="font-size:12px;color:var(--muted);margin-top:3px;"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btnRevokeEveryoneExceptMe" class="btn btn-danger btn-sm hidden" onclick="revokeAllDevicesExceptMeUI_()">🚨 ដកឧបករណ៍គ្រប់គ្នាលើកលែងតែខ្ញុំ</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <input id="inpAllDevicesFilter" type="text" placeholder="🔍 ស្វែងរកតាមឈ្មោះ ឬ ឧបករណ៍..." style="flex:1;min-width:180px;" onkeydown="if(event.key==='Enter') loadAdminAllDevicesUI_()">
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminAllDevicesUI_()">🔍 ស្វែងរក</button>
+          </div>
+          <div id="allDevicesListBox"><div class="loader loader-anim">សូមរងចាំ</div></div>
+        </div>
+
+        <div id="secOwnerLoginHistoryCard" class="panel hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;font-size:16.5px;">📜 ប្រវត្តិចូលប្រព័ន្ធ &amp; សុវត្ថិភាព (OWNER Only)</h3>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">រក្សាទុក ១៨០ ថ្ងៃ (មិនកត់ត្រាពាក្យសម្ងាត់ទេ • Username មិនមានក្នុងប្រព័ន្ធកត់ត្រាជា unknown)</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadOwnerLoginHistoryUI_()">🔄 ផ្ទុកឡើងវិញ</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <input id="inpLoginHistoryFilter" type="text" placeholder="🔍 ស្វែងរកតាមគណនី ព្រឹត្តិការណ៍ ឬ ឧបករណ៍..." style="flex:1;min-width:180px;" onkeydown="if(event.key==='Enter') loadOwnerLoginHistoryUI_()">
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadOwnerLoginHistoryUI_()">🔍 ស្វែងរក</button>
+          </div>
+          <div id="ownerLoginHistoryBox"><div class="loader loader-anim">សូមរងចាំ</div></div>
         </div>
       </div>
 
@@ -5028,6 +5083,25 @@
         <div class="admin-modal-ft">
           <button type="button" class="btn btn-outline btn-sm" onclick="loadBackupRestoreList_()">🔄 ផ្ទុកឡើងវិញ</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeBackupRestoreModal()">បិទ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1I: CURRENT PASSWORD RE-AUTHENTICATION MODAL FOR SENSITIVE ACTIONS -->
+    <div id="reauthPassModal" class="confirm-modal-bg hidden" onclick="if(event.target===this) resolveReauthModal_(null)">
+      <div class="confirm-modal-box">
+        <div class="confirm-modal-hd">
+          <span style="font-size:22px;">🔐</span>
+          <div id="reauthModalTitle" style="font-size:15.5px;font-weight:800;color:var(--ink);">បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន</div>
+        </div>
+        <div class="confirm-modal-body">
+          <div id="reauthModalMsg" style="margin-bottom:10px;">សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីបន្តសកម្មភាពសំខាន់នេះ៖</div>
+          <input id="inpReauthCurrentPass" type="password" autocomplete="current-password" placeholder="បញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន..." style="width:100%;" onkeydown="if(event.key==='Enter'){event.preventDefault();resolveReauthModal_(true);}">
+          <div id="reauthModalErr" class="err-box hidden" style="margin-top:8px;"></div>
+        </div>
+        <div class="confirm-modal-ft">
+          <button type="button" class="btn btn-outline btn-sm" onclick="resolveReauthModal_(null)">❌ បោះបង់</button>
+          <button type="button" id="btnReauthModalOk" class="btn btn-primary btn-sm" onclick="resolveReauthModal_(true)">🔐 បញ្ជាក់ &amp; បន្ត</button>
         </div>
       </div>
     </div>
@@ -5937,7 +6011,7 @@
           btnSave.disabled = false; btnPick.disabled = false; btnRem.disabled = false;
           btnSave.textContent = "💾 រក្សាទុករូបភាព";
           if (!res || !res.ok) {
-            if (res && res.expired) { closeProfilePhotoModal(); doLogout(); return; }
+            if (res && res.expired) { closeProfilePhotoModal(); doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
             showToast((res && res.error) || "រក្សាទុករូបភាពបរាជ័យ!", "err");
             return;
           }
@@ -5970,7 +6044,7 @@
           btnSave.disabled = false; btnPick.disabled = false; btnRem.disabled = false;
           btnRem.textContent = "🗑️ ប្រើរូបភាពដើមវិញ";
           if (!res || !res.ok) {
-            if (res && res.expired) { closeProfilePhotoModal(); doLogout(); return; }
+            if (res && res.expired) { closeProfilePhotoModal(); doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
             showToast((res && res.error) || "លុបរូបភាពបរាជ័យ!", "err");
             return;
           }
@@ -6045,56 +6119,128 @@
       inp.type = (inp.type === "password") ? "text" : "password";
     }
 
-    function setSessionCookie_(name, val, maxAgeSec) {
+    var REVOKED_SESSION_MSG_KH_ = "ឧបករណ៍នេះត្រូវបានដកចេញ សូមចូលម្តងទៀត";
+    window.REVOKED_SESSION_MSG_KH_ = REVOKED_SESSION_MSG_KH_;
+
+    function expireLegacySessionCookies_() {
       try {
-        var encoded = encodeURIComponent(val || "");
-        var age = (typeof maxAgeSec === "number") ? maxAgeSec : (30 * 86400);
-        document.cookie = name + "=" + encoded + "; max-age=" + age + "; path=/; SameSite=Lax";
+        document.cookie = "wat_slaket_token=; max-age=0; path=/; SameSite=Lax";
+        document.cookie = "wat_slaket_view=; max-age=0; path=/; SameSite=Lax";
       } catch (ignore) {}
     }
 
-    function getSessionCookie_(name) {
-      try {
-        var parts = String(document.cookie || "").split(";");
-        for (var i = 0; i < parts.length; i++) {
-          var kv = parts[i].trim();
-          if (kv.indexOf(name + "=") === 0) {
-            return decodeURIComponent(kv.slice(name.length + 1));
+    function getOrCreateClientDeviceId_() {
+      var id = "";
+      try { id = localStorage.getItem("wat_slaket_device_id") || ""; } catch (ignore) {}
+      if (!id) {
+        try { id = sessionStorage.getItem("wat_slaket_device_id") || ""; } catch (ignore) {}
+      }
+      if (!id || id.length < 16) {
+        var bytes = new Uint8Array(16);
+        try {
+          if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+            window.crypto.getRandomValues(bytes);
+          } else {
+            for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
           }
+        } catch (ignore) {
+          for (var j = 0; j < bytes.length; j++) bytes[j] = Math.floor(Math.random() * 256);
+        }
+        id = "d_";
+        for (var k = 0; k < bytes.length; k++) id += (bytes[k] < 16 ? "0" : "") + bytes[k].toString(16);
+        try { localStorage.setItem("wat_slaket_device_id", id); } catch (ignore) {}
+        try { sessionStorage.setItem("wat_slaket_device_id", id); } catch (ignore) {}
+      }
+      return id;
+    }
+
+    function getClientDeviceLabel_() {
+      try {
+        var ua = String(navigator.userAgent || "");
+        var os = "Unknown OS";
+        if (/Android/i.test(ua)) os = "Android";
+        else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+        else if (/Windows/i.test(ua)) os = "Windows";
+        else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+        else if (/CrOS/i.test(ua)) os = "ChromeOS";
+        else if (/Linux/i.test(ua)) os = "Linux";
+
+        var br = "Browser";
+        if (/Edg\//i.test(ua)) br = "Edge";
+        else if (/OPR\/|Opera/i.test(ua)) br = "Opera";
+        else if (/Firefox\//i.test(ua)) br = "Firefox";
+        else if (/Chrome\//i.test(ua) || /CriOS\//i.test(ua)) br = "Chrome";
+        else if (/Safari\//i.test(ua)) br = "Safari";
+        return (os + ", " + br).slice(0, 48);
+      } catch (e) {
+        return "Unknown device";
+      }
+    }
+
+    function cleanLegacyUrlToken_() {
+      try {
+        var hasDirtyHash = /(?:^|[#&])(?:s|t)=/i.test(String(window.location.hash || ""));
+        var hasDirtySearch = /(?:^|[?&])(?:s|t)=/i.test(String(window.location.search || ""));
+        if ((hasDirtyHash || hasDirtySearch) && window.history && typeof window.history.replaceState === "function") {
+          var cleanSearch = "";
+          try {
+            var sp = new URLSearchParams(window.location.search || "");
+            sp.delete("s");
+            sp.delete("t");
+            var qs = sp.toString();
+            cleanSearch = qs ? ("?" + qs) : "";
+          } catch (ignoreSp) { cleanSearch = ""; }
+          var cleanHash = "";
+          if (window.location.hash) {
+            var parsedV = parseSessionHash(window.location.hash);
+            if (parsedV.view) cleanHash = "#v=" + encodeURIComponent(parsedV.view);
+          }
+          window.history.replaceState(null, "", window.location.pathname + cleanSearch + cleanHash);
         }
       } catch (ignore) {}
-      return "";
+      try {
+        if (typeof google !== "undefined" && google.script && google.script.history && typeof google.script.history.replace === "function") {
+          google.script.history.replace(null, null, "");
+        }
+      } catch (ignore) {}
     }
 
     function syncTopUrlSessionHash(token, viewName) {
+      // 1H: NEVER place login tokens in the URL hash or query string! Keep only view name.
       var v = viewName || STATE.activeView || "attendance";
       if (token) {
-        try { localStorage.setItem("wat_slaket_view", v); } catch (ignore) {}
         try { sessionStorage.setItem("wat_slaket_view", v); } catch (ignore) {}
+        if (STATE.rememberMe) {
+          try { localStorage.setItem("wat_slaket_view", v); } catch (ignore) {}
+        }
       }
       try {
         if (typeof google !== "undefined" && google.script && google.script.history && typeof google.script.history.replace === "function") {
-          if (!token) {
-            google.script.history.replace(null, null, "");
-          } else {
-            google.script.history.replace(null, null, "s=" + encodeURIComponent(token) + "&v=" + encodeURIComponent(v));
-          }
+          google.script.history.replace(null, null, token ? ("v=" + encodeURIComponent(v)) : "");
           return;
         }
       } catch (ignore) {}
       try {
         if (window.__STANDALONE_HOST__ && window.history && typeof window.history.replaceState === "function") {
-          var base = window.location.pathname + window.location.search;
+          var cleanSearch = "";
+          try {
+            var sp = new URLSearchParams(window.location.search || "");
+            sp.delete("s"); sp.delete("t");
+            var qs = sp.toString();
+            cleanSearch = qs ? ("?" + qs) : "";
+          } catch (ignoreSp) {}
           var hashPart = token ? ("#v=" + encodeURIComponent(v)) : "";
-          window.history.replaceState(null, "", base + hashPart);
+          window.history.replaceState(null, "", window.location.pathname + cleanSearch + hashPart);
         }
       } catch (ignore) {}
     }
 
     function saveLocalSession(token, expiresAt, viewName) {
       var chkEl = document.getElementById("chkRememberMe");
-      var remember = chkEl ? !!chkEl.checked : true;
+      var remember = (typeof STATE.rememberMe === "boolean") ? STATE.rememberMe : (chkEl ? !!chkEl.checked : false);
+      STATE.rememberMe = remember;
       var v = viewName || STATE.activeView || "attendance";
+      expireLegacySessionCookies_();
       syncTopUrlSessionHash(token, v);
       try {
         sessionStorage.setItem("wat_slaket_token", token);
@@ -6104,22 +6250,34 @@
         try {
           localStorage.setItem("wat_slaket_token", token);
           localStorage.setItem("wat_slaket_view", v);
-          localStorage.removeItem("wat_slaket_exp"); // Never let client clock skew wipe a valid server token!
+          localStorage.removeItem("wat_slaket_exp");
         } catch (ignore) {}
-        setSessionCookie_("wat_slaket_token", token, 30 * 86400);
-        setSessionCookie_("wat_slaket_view", v, 30 * 86400);
       } else {
         try {
           localStorage.removeItem("wat_slaket_token");
           localStorage.removeItem("wat_slaket_exp");
           localStorage.removeItem("wat_slaket_view");
         } catch (ignore) {}
-        setSessionCookie_("wat_slaket_token", "", 0);
-        setSessionCookie_("wat_slaket_view", "", 0);
       }
     }
 
+    function clearPrivateClientCache_() {
+      try {
+        var toDel = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf("wslk_swr_") === 0) toDel.push(k);
+        }
+        for (var j = 0; j < toDel.length; j++) localStorage.removeItem(toDel[j]);
+      } catch (ignore) {}
+      try {
+        if (typeof BANK_STATE !== "undefined" && BANK_STATE) BANK_STATE.data = null;
+        if (typeof DASH_STATE !== "undefined" && DASH_STATE) DASH_STATE.data = null;
+      } catch (ignore) {}
+    }
+
     function clearLocalSession() {
+      STATE.rememberMe = false;
       syncTopUrlSessionHash("", "");
       try {
         localStorage.removeItem("wat_slaket_token");
@@ -6131,11 +6289,12 @@
         sessionStorage.removeItem("wat_slaket_exp");
         sessionStorage.removeItem("wat_slaket_view");
       } catch (ignore) {}
-      setSessionCookie_("wat_slaket_token", "", 0);
-      setSessionCookie_("wat_slaket_view", "", 0);
+      expireLegacySessionCookies_();
+      clearPrivateClientCache_();
     }
 
     function parseSessionHash(hashStr) {
+      // 1H: Ignore #s= and #t= completely (NEVER read login tokens from URL!)
       var out = { token: "", view: "" };
       if (!hashStr) return out;
       var clean = String(hashStr).replace(/^#/, "");
@@ -6143,9 +6302,9 @@
         var idx = part.indexOf("=");
         if (idx === -1) return;
         var k = part.slice(0, idx).trim();
-        var val = decodeURIComponent(part.slice(idx + 1).trim());
-        if (k === "s" || k === "t") out.token = val;
-        else if (k === "v") out.view = val;
+        var val = "";
+        try { val = decodeURIComponent(part.slice(idx + 1).trim()); } catch (e) { val = part.slice(idx + 1).trim(); }
+        if (k === "v") out.view = val;
       });
       return out;
     }
@@ -6270,6 +6429,8 @@
       if (hoBankNote) hoBankNote.classList.toggle("hidden", !(!isAdmin && !!res.user.canManageBank));
       var btnTabAdm = document.getElementById("btnSettingsTabAdmin");
       if (btnTabAdm) btnTabAdm.classList.toggle("hidden", !isAdmin);
+      var btnTabDev = document.getElementById("btnSettingsTabDevices");
+      if (btnTabDev) btnTabDev.classList.toggle("hidden", isImpersonating);
       ["sbAdminDivider", "sbAdminGroupLbl"].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.classList.toggle("hidden", !(isAdmin || canManageBank));
@@ -6359,10 +6520,16 @@
     function doLogin() {
       var u = document.getElementById("inpUser").value.trim();
       var p = document.getElementById("inpPass").value.trim();
+      var chkEl = document.getElementById("chkRememberMe");
+      STATE.rememberMe = chkEl ? !!chkEl.checked : false;
       var errEl = document.getElementById("loginError");
       errEl.classList.add("hidden");
       var btn = document.getElementById("btnLogin");
       btn.disabled = true; btn.textContent = "សូមរងចាំ";
+      var devInfo = {
+        deviceId: getOrCreateClientDeviceId_(),
+        deviceLabel: getClientDeviceLabel_()
+      };
 
       google.script.run
         .withSuccessHandler(function(res) {
@@ -6377,12 +6544,14 @@
           btn.disabled = false; btn.textContent = "ចូលប្រព័ន្ធ (Login)";
           errEl.textContent = "កំហុសតភ្ជាប់៖ " + err.message; errEl.classList.remove("hidden");
         })
-        .apiLogin(u, p);
+        .apiLogin(u, p, devInfo);
     }
 
-    // Auto-resume saved 30-day browser session seamlessly on page open/refresh
-    // Checks URL hash + localStorage + cookie + sessionStorage; NEVER wipes token based on client clock skew!
+    // 1H: Auto-resume ONLY from sessionStorage or localStorage (NEVER URL #s=/?s=/?t= or cookies!)
     (function tryAutoResume() {
+      expireLegacySessionCookies_();
+      cleanLegacyUrlToken_();
+
       var showResumingUI_ = function(show) {
         var rEl = document.getElementById("sessionResumeView");
         var lEl = document.getElementById("loginView");
@@ -6394,26 +6563,40 @@
         if (lEl) lEl.classList.toggle("hidden", !!show);
       };
 
-      var resumeWithToken = function(tok, savedView, attempt) {
+      var resumeWithToken = function(tok, savedView, fromLocalStorage, attempt) {
         if (!tok) { showResumingUI_(false); return; }
         var tryNum = attempt || 1;
+        STATE.rememberMe = !!fromLocalStorage;
         showResumingUI_(true);
         google.script.run
           .withSuccessHandler(function(res) {
             if (res && res.ok) {
               applyLoggedInSession(res, savedView);
+            } else if (res && res.temporary) {
+              // Fix 3: Temporary Google Sheets read error — KEEP saved token, retry once, NEVER log out!
+              if (tryNum < 2) {
+                setTimeout(function() { resumeWithToken(tok, savedView, fromLocalStorage, tryNum + 1); }, 1200);
+              } else {
+                showResumingUI_(false);
+                var tmpMsg = (res && res.error) || "⚠️ ប្រព័ន្ធផ្ទៀងផ្ទាត់គណនីកំពុងរវល់បណ្តោះអាសន្ន — សូម Refresh ឬព្យាយាមម្តងទៀត!";
+                var errElT = document.getElementById("loginError");
+                if (errElT) { errElT.textContent = tmpMsg; errElT.classList.remove("hidden"); }
+                showToast(tmpMsg, "err");
+              }
             } else if (res && res.expired) {
               showResumingUI_(false);
               clearLocalSession();
-              if (res.error) showToast(res.error, "err");
+              var msg = (res && res.error) || REVOKED_SESSION_MSG_KH_;
+              var errEl = document.getElementById("loginError");
+              if (errEl) { errEl.textContent = msg; errEl.classList.remove("hidden"); }
+              showToast(msg, "err");
             } else {
               showResumingUI_(false);
             }
           })
           .withFailureHandler(function() {
-            // Retry once on transient network hiccup; NEVER delete saved token on offline/network error!
             if (tryNum < 2) {
-              setTimeout(function() { resumeWithToken(tok, savedView, tryNum + 1); }, 1200);
+              setTimeout(function() { resumeWithToken(tok, savedView, fromLocalStorage, tryNum + 1); }, 1200);
             } else {
               showResumingUI_(false);
               showToast("⚠️ ការតភ្ជាប់អ៊ីនធឺណិតយឺត — សូម Refresh ម្តងទៀត ឬចូលប្រព័ន្ធ!", "err");
@@ -6422,51 +6605,25 @@
           .apiResumeSession(tok);
       };
 
-      var fallbackFromStorage = function(urlViewOpt) {
-        var tok = "", savedView = urlViewOpt || "";
-        try {
-          tok = localStorage.getItem("wat_slaket_token") || "";
-          if (!savedView) savedView = localStorage.getItem("wat_slaket_view") || "";
-        } catch (ignore) {}
-        if (!tok) {
-          tok = getSessionCookie_("wat_slaket_token") || "";
-          if (!savedView) savedView = getSessionCookie_("wat_slaket_view") || "";
-        }
-        if (!tok) {
-          try {
-            tok = sessionStorage.getItem("wat_slaket_token") || "";
-            if (!savedView) savedView = sessionStorage.getItem("wat_slaket_view") || "";
-          } catch (ignore) {}
-        }
-        if (!tok) {
-          showResumingUI_(false);
-          return;
-        }
-        resumeWithToken(tok, savedView, 1);
-      };
-
-      // Check standalone browser URL hash first (e.g., #s=...&v=admin or #v=admin)
       var winParsed = parseSessionHash(window.location.hash || "");
-      if (winParsed.token) {
-        resumeWithToken(winParsed.token, winParsed.view || "", 1);
-        return;
-      }
-
+      var tok = "", savedView = winParsed.view || "", fromLocal = false;
       try {
-        if (typeof google !== "undefined" && google.script && google.script.url && typeof google.script.url.getLocation === "function") {
-          google.script.url.getLocation(function(loc) {
-            var parsed = parseSessionHash((loc && loc.hash) || "");
-            var tok = parsed.token || (loc && loc.parameter && (loc.parameter.s || loc.parameter.t)) || "";
-            if (tok) {
-              resumeWithToken(tok, parsed.view || winParsed.view || "", 1);
-            } else {
-              fallbackFromStorage(parsed.view || winParsed.view || "");
-            }
-          });
-          return;
+        tok = sessionStorage.getItem("wat_slaket_token") || "";
+        if (!savedView) savedView = sessionStorage.getItem("wat_slaket_view") || "";
+      } catch (ignore) {}
+      try {
+        var lsTok = localStorage.getItem("wat_slaket_token") || "";
+        if (lsTok) {
+          if (!tok) tok = lsTok;
+          fromLocal = true;
+          if (!savedView) savedView = localStorage.getItem("wat_slaket_view") || "";
         }
       } catch (ignore) {}
-      fallbackFromStorage(winParsed.view || "");
+      if (!tok) {
+        showResumingUI_(false);
+        return;
+      }
+      resumeWithToken(tok, savedView, fromLocal, 1);
     })();
 
     // Dynamic 30+ Year Range Generator (auto-expands forever: 2025..2058+ so no UI selector ever expires!)
@@ -6586,17 +6743,33 @@
       loadScoreList();
     }
 
-    function doLogout() {
+    function doLogout(reasonMsgOpt) {
       var tok = STATE.token;
       clearLocalSession();
       STATE.token = null; STATE.user = null; STATE.students = []; STATE.scoreStudents = [];
-      document.getElementById("inpPass").value = "";
+      var inpP = document.getElementById("inpPass");
+      if (inpP) inpP.value = "";
+      var chkR = document.getElementById("chkRememberMe");
+      if (chkR) chkR.checked = false;
       var rEl = document.getElementById("sessionResumeView");
       if (rEl) rEl.classList.add("hidden");
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
+      var errEl = document.getElementById("loginError");
+      if (errEl) {
+        if (reasonMsgOpt) {
+          errEl.textContent = (reasonMsgOpt.indexOf("សម័យប្រើប្រាស់ផុតកំណត់") !== -1) ? REVOKED_SESSION_MSG_KH_ : reasonMsgOpt;
+          errEl.classList.remove("hidden");
+        } else {
+          errEl.classList.add("hidden");
+        }
+      }
       applyAppTheme_(APP_THEME_MODE);
-      if (tok) google.script.run.apiLogout(tok);
+      if (tok) {
+        try {
+          google.script.run.withFailureHandler(function() {}).apiLogout(tok);
+        } catch (ignoreOff) {}
+      }
     }
 
     function toggleDesktopSidebarCollapse() {
@@ -6939,16 +7112,20 @@
 
     function switchSettingsHubTab(tabKey) {
       var isAdm = !!(STATE.user && STATE.user.role === "ADMIN");
+      var isImp = !!(STATE.user && STATE.user.isImpersonating);
       if (tabKey === "admin" && !isAdm) tabKey = "notifications";
+      if (tabKey === "devices" && isImp) tabKey = "notifications";
       ACTIVE_SETTINGS_TAB = tabKey || "notifications";
       var tabs = document.querySelectorAll(".settings-hub-tab[data-stab]");
       for (var i = 0; i < tabs.length; i++) {
         tabs[i].classList.toggle("active", tabs[i].getAttribute("data-stab") === ACTIVE_SETTINGS_TAB);
       }
       var pNotif = document.getElementById("settingsPaneNotif");
+      var pDev = document.getElementById("settingsPaneDevices");
       var pAppear = document.getElementById("settingsPaneAppear");
       var pAdmin = document.getElementById("adminSection");
       if (pNotif) pNotif.classList.toggle("hidden", ACTIVE_SETTINGS_TAB !== "notifications");
+      if (pDev) pDev.classList.toggle("hidden", ACTIVE_SETTINGS_TAB !== "devices");
       if (pAppear) pAppear.classList.toggle("hidden", ACTIVE_SETTINGS_TAB !== "appearance");
       if (pAdmin) {
         pAdmin.classList.toggle("hidden", ACTIVE_SETTINGS_TAB !== "admin");
@@ -6957,10 +7134,291 @@
       if (ACTIVE_SETTINGS_TAB === "notifications") {
         renderNotificationPrefsPage_();
         fetchNotifications_(true);
+      } else if (ACTIVE_SETTINGS_TAB === "devices") {
+        loadDevicesSecurityTabUI_();
       } else if (ACTIVE_SETTINGS_TAB === "admin") {
         loadAdminDashboard();
       }
     }
+
+    // ==================== PART 1D & 1E UI: DEVICES & LOGIN HISTORY ====================
+    function loadDevicesSecurityTabUI_() {
+      var isAdm = !!(STATE.user && STATE.user.role === "ADMIN" && !STATE.user.isImpersonating);
+      var isOwn = !!(STATE.user && STATE.user.isOwner && !STATE.user.isImpersonating);
+      var allCard = document.getElementById("secAllDevicesCard");
+      var histCard = document.getElementById("secOwnerLoginHistoryCard");
+      var btnRevAll = document.getElementById("btnRevokeEveryoneExceptMe");
+      var scopeNote = document.getElementById("allDevicesScopeNote");
+      if (allCard) allCard.classList.toggle("hidden", !isAdm);
+      if (histCard) histCard.classList.toggle("hidden", !isOwn);
+      if (btnRevAll) btnRevAll.classList.toggle("hidden", !isOwn);
+      if (scopeNote) {
+        scopeNote.textContent = isOwn
+          ? "OWNER៖ អាចមើល និងដកឧបករណ៍គ្រប់គណនីទាំងអស់"
+          : "ADMIN៖ អាចមើល និងដកតែឧបករណ៍ TEACHER / CHECKER ប៉ុណ្ណោះ (មិនបង្ហាញ OWNER ឬ ADMIN ទេ)";
+      }
+      loadMyDevicesUI_();
+      if (isAdm) loadAdminAllDevicesUI_();
+      if (isOwn) loadOwnerLoginHistoryUI_();
+    }
+
+    function loadMyDevicesUI_() {
+      var box = document.getElementById("myDevicesListBox");
+      if (!box) return;
+      box.innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res || !res.ok) {
+            box.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "មិនអាចផ្ទុកបញ្ជីឧបករណ៍បានទេ!") + '</div>';
+            return;
+          }
+          var limEl = document.getElementById("myDevicesLimitNote");
+          if (limEl && res.limits) {
+            limEl.textContent = res.limits.isPrivileged
+              ? "🔒 គណនីសំខាន់៖ ផុតកំណត់ពេលមិនប្រើ ១២ ម៉ោង • អតិបរមា ៧ ថ្ងៃ"
+              : "⏱️ គណនីទូទៅ៖ ផុតកំណត់ពេលមិនប្រើ ៧ ថ្ងៃ • អតិបរមា ៣០ ថ្ងៃ";
+          }
+          var list = res.devices || [];
+          if (list.length === 0) {
+            box.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:10px 0;">មិនមានឧបករណ៍សកម្មទេ។</div>';
+            return;
+          }
+          var html = list.map(function(d) {
+            var badge = d.isThisDevice
+              ? '<span style="background:#DCFCE7;color:#166534;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;">ឧបករណ៍នេះ</span>'
+              : '';
+            return '<div class="bank-acc-card" style="padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+              '<div>' +
+                '<div style="font-weight:800;font-size:13.5px;">📱 ' + escapeHtml(d.deviceLabel || "Unknown device") + badge + '</div>' +
+                '<div style="font-size:11.5px;color:var(--muted);margin-top:3px;">ចូលប្រព័ន្ធ៖ ' + escapeHtml(d.createdStr || "") + ' • ប្រើចុងក្រោយ៖ ' + escapeHtml(d.lastActiveStr || "") + ' • ID: ' + escapeHtml(d.publicId || "") + '</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-my-revoke-pid="' + escapeHtml(d.publicId || "") + '" data-my-revoke-self="' + (d.isThisDevice ? "1" : "0") + '" style="color:#DC2626;border-color:#FCA5A5;">ដកចេញ</button>' +
+            '</div>';
+          }).join("");
+          box.innerHTML = html;
+        })
+        .withFailureHandler(function(err) {
+          box.innerHTML = '<div class="err-box">' + escapeHtml(err.message || "Error") + '</div>';
+        })
+        .apiGetMyDevices(STATE.token);
+    }
+
+    function revokeMyOtherDevicesUI_() {
+      askYesNoConfirm_({
+        icon: "🚫",
+        title: "ដកឧបករណ៍ផ្សេងទាំងអស់",
+        message: "តើអ្នកពិតជាចង់ដកឧបករណ៍ផ្សេងទាំងអស់របស់គណនីអ្នក (រក្សាទុកតែឧបករណ៍នេះ) មែនទេ?",
+        yesLabel: "🚫 បាទ/ចាស — ដកចេញ",
+        danger: true,
+        showBackupNote: false
+      }).then(function(ok) {
+        if (!ok) return;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+            if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+            showToast(res.message, "ok");
+            loadMyDevicesUI_();
+          })
+          .withFailureHandler(function(err) { showToast(err.message, "err"); })
+          .apiRevokeMyOtherDevices(STATE.token);
+      });
+    }
+
+    function loadAdminAllDevicesUI_() {
+      var box = document.getElementById("allDevicesListBox");
+      if (!box) return;
+      var qEl = document.getElementById("inpAllDevicesFilter");
+      var q = qEl ? qEl.value.trim() : "";
+      box.innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res || !res.ok) {
+            box.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "មិនអាចផ្ទុកបានទេ!") + '</div>';
+            return;
+          }
+          var list = res.devices || [];
+          if (list.length === 0) {
+            box.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:10px 0;">មិនមានឧបករណ៍សកម្មតាមលក្ខខណ្ឌនេះទេ។</div>';
+            return;
+          }
+          box.innerHTML = list.map(function(d) {
+            var badge = d.isThisDevice
+              ? '<span style="background:#DCFCE7;color:#166534;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;">ឧបករណ៍នេះ</span>'
+              : '';
+            return '<div class="bank-acc-card" style="padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+              '<div>' +
+                '<div style="font-weight:800;font-size:13.5px;">👤 ' + escapeHtml(d.displayName || d.username) + ' <span style="font-size:12px;color:var(--muted);">(@' + escapeHtml(d.username) + ')</span>' + badge + '</div>' +
+                '<div style="font-size:12px;color:#334155;margin-top:2px;">📱 ' + escapeHtml(d.deviceLabel || "Unknown device") + ' • ID: ' + escapeHtml(d.publicId || "") + '</div>' +
+                '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">ចូលប្រព័ន្ធ៖ ' + escapeHtml(d.createdStr || "") + ' • ប្រើចុងក្រោយ៖ ' + escapeHtml(d.lastActiveStr || "") + '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-admin-revoke-pid="' + escapeHtml(d.publicId || "") + '" style="color:#DC2626;border-color:#FCA5A5;">ដកឧបករណ៍នេះ</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-admin-revoke-user="' + escapeHtml(d.username || "") + '" data-admin-revoke-name="' + escapeHtml(d.displayName || d.username || "") + '" style="color:#B91C1C;border-color:#FCA5A5;">ដកទាំងអស់របស់គាត់</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+        })
+        .withFailureHandler(function(err) {
+          box.innerHTML = '<div class="err-box">' + escapeHtml(err.message || "Error") + '</div>';
+        })
+        .apiAdminGetAllDevices(STATE.token, q);
+    }
+
+    function revokeAllDevicesExceptMeUI_() {
+      askYesNoConfirm_({
+        icon: "🚨",
+        title: "ដកឧបករណ៍គ្រប់គ្នាលើកលែងតែខ្ញុំ",
+        message: "តើអ្នកពិតជាចង់ដកឧបករណ៍សកម្មរបស់អ្នកប្រើប្រាស់គ្រប់គ្នា (លើកលែងតែឧបករណ៍អ្នក) ចេញពីប្រព័ន្ធភ្លាមៗមែនទេ?",
+        yesLabel: "🚨 បន្តបញ្ជាក់ពាក្យសម្ងាត់",
+        danger: true,
+        showBackupNote: false
+      }).then(function(ok) {
+        if (!ok) return;
+        askCurrentPasswordConfirm_({
+          title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ OWNER",
+          message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីដកឧបករណ៍គ្រប់គ្នា៖"
+        }).then(function(curPass) {
+          if (!curPass) return;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+              if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+              showToast(res.message, "ok");
+              loadDevicesSecurityTabUI_();
+            })
+            .withFailureHandler(function(err) { showToast(err.message, "err"); })
+            .apiAdminRevokeAllDevicesExceptMe(STATE.token, curPass);
+        });
+      });
+    }
+
+    function loadOwnerLoginHistoryUI_() {
+      var box = document.getElementById("ownerLoginHistoryBox");
+      if (!box) return;
+      var qEl = document.getElementById("inpLoginHistoryFilter");
+      var q = qEl ? qEl.value.trim() : "";
+      box.innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res || !res.ok) {
+            box.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "មិនអាចផ្ទុកប្រវត្តិបានទេ!") + '</div>';
+            return;
+          }
+          var rows = res.rows || [];
+          if (rows.length === 0) {
+            box.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:10px 0;">មិនទាន់មានប្រវត្តិចូលប្រព័ន្ធទេ។</div>';
+            return;
+          }
+          var evColors = {
+            login: "#166534", new_device: "#1D4ED8", logout: "#475569",
+            removed_device: "#B45309", removed_all_devices: "#B91C1C",
+            password_changed: "#7C3AED", role_or_permission_changed: "#0369A1",
+            account_disabled: "#DC2626", login_blocked: "#DC2626", login_failed: "#EA580C"
+          };
+          var html = '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">' +
+            '<thead><tr style="background:#F8FAFC;text-align:left;border-bottom:1px solid var(--border);">' +
+              '<th style="padding:7px 8px;">ម៉ោង</th>' +
+              '<th style="padding:7px 8px;">គណនី</th>' +
+              '<th style="padding:7px 8px;">ព្រឹត្តិការណ៍</th>' +
+              '<th style="padding:7px 8px;">ឧបករណ៍</th>' +
+              '<th style="padding:7px 8px;">ID</th>' +
+              '<th style="padding:7px 8px;">អ្នកអនុវត្ត</th>' +
+            '</tr></thead><tbody>';
+          rows.forEach(function(r) {
+            var clr = evColors[r.event] || "#334155";
+            html += '<tr style="border-bottom:1px solid var(--border);">' +
+              '<td style="padding:6px 8px;white-space:nowrap;">' + escapeHtml(r.time) + '</td>' +
+              '<td style="padding:6px 8px;font-weight:700;">' + escapeHtml(r.username) + '</td>' +
+              '<td style="padding:6px 8px;font-weight:800;color:' + clr + ';">' + escapeHtml(r.event) + '</td>' +
+              '<td style="padding:6px 8px;">' + escapeHtml(r.deviceLabel) + '</td>' +
+              '<td style="padding:6px 8px;font-family:monospace;">' + escapeHtml(r.publicId) + '</td>' +
+              '<td style="padding:6px 8px;">' + escapeHtml(r.actor) + '</td>' +
+            '</tr>';
+          });
+          html += '</tbody></table></div>';
+          box.innerHTML = html;
+        })
+        .withFailureHandler(function(err) {
+          box.innerHTML = '<div class="err-box">' + escapeHtml(err.message || "Error") + '</div>';
+        })
+        .apiOwnerGetLoginHistory(STATE.token, q);
+    }
+
+    // Delegated click handler for Device Management buttons (zero inline onclick with user data!)
+    document.addEventListener("click", function(ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button[data-my-revoke-pid], button[data-admin-revoke-pid], button[data-admin-revoke-user]") : null;
+      if (!btn) return;
+      if (btn.hasAttribute("data-my-revoke-pid")) {
+        var pid = btn.getAttribute("data-my-revoke-pid");
+        var isSelf = btn.getAttribute("data-my-revoke-self") === "1";
+        askYesNoConfirm_({
+          icon: "🚫",
+          title: "ដកឧបករណ៍ចេញ",
+          message: isSelf ? "ឧបករណ៍នេះជាឧបករណ៍ដែលអ្នកកំពុងប្រើ — ដកចេញនឹងចេញពីប្រព័ន្ធភ្លាម! តើអ្នកយល់ព្រមមែនទេ?" : "តើអ្នកចង់ដកឧបករណ៍នេះចេញមែនទេ?",
+          yesLabel: "🚫 ដកចេញ",
+          danger: true,
+          showBackupNote: false
+        }).then(function(ok) {
+          if (!ok) return;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && (res.expired || res.isSelfRevoked)) { doLogout(REVOKED_SESSION_MSG_KH_); return; }
+              if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+              showToast(res.message, "ok");
+              loadMyDevicesUI_();
+            })
+            .withFailureHandler(function(err) { showToast(err.message, "err"); })
+            .apiRevokeMyDevice(STATE.token, pid);
+        });
+      } else if (btn.hasAttribute("data-admin-revoke-pid")) {
+        var apid = btn.getAttribute("data-admin-revoke-pid");
+        askYesNoConfirm_({
+          icon: "🚫",
+          title: "ដកឧបករណ៍អ្នកប្រើប្រាស់",
+          message: "តើអ្នកពិតជាចង់ដកឧបករណ៍នេះចេញពីប្រព័ន្ធមែនទេ?",
+          yesLabel: "🚫 ដកចេញ",
+          danger: true,
+          showBackupNote: false
+        }).then(function(ok) {
+          if (!ok) return;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && (res.expired || res.isSelfRevoked)) { doLogout(REVOKED_SESSION_MSG_KH_); return; }
+              if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+              showToast(res.message, "ok");
+              loadDevicesSecurityTabUI_();
+            })
+            .withFailureHandler(function(err) { showToast(err.message, "err"); })
+            .apiAdminRevokeDevice(STATE.token, apid);
+        });
+      } else if (btn.hasAttribute("data-admin-revoke-user")) {
+        var tUser = btn.getAttribute("data-admin-revoke-user");
+        var tName = btn.getAttribute("data-admin-revoke-name") || tUser;
+        askYesNoConfirm_({
+          icon: "🚫",
+          title: "ដកឧបករណ៍ទាំងអស់របស់គណនី",
+          message: "តើអ្នកពិតជាចង់ដកឧបករណ៍សកម្មទាំងអស់របស់ «" + tName + "» ចេញមែនទេ?",
+          yesLabel: "🚫 ដកទាំងអស់",
+          danger: true,
+          showBackupNote: false
+        }).then(function(ok) {
+          if (!ok) return;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+              if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+              showToast(res.message, "ok");
+              loadDevicesSecurityTabUI_();
+            })
+            .withFailureHandler(function(err) { showToast(err.message, "err"); })
+            .apiAdminRevokeUserDevices(STATE.token, tUser);
+        });
+      }
+    });
 
     // ==================== NATIVE APP-STYLE BACK STACK, MODAL CLOSE & SWIPE-BACK ENGINE ====================
     var WSLK_NAV_HISTORY = [];
@@ -6987,6 +7445,7 @@
       }
       // 3. Any open modal overlays (newest/highest priority first)
       var modalClosers = [
+        ["reauthPassModal", function() { if (typeof resolveReauthModal_ === "function") resolveReauthModal_(null); }],
         ["bankApproveWdModal", function() { if (typeof closeBankApproveModal === "function") closeBankApproveModal(); }],
         ["bankTxModal", function() { if (typeof closeBankTxModal === "function") closeBankTxModal(); }],
         ["bankPassbookModal", function() { if (typeof closeBankPassbookModal === "function") closeBankPassbookModal(); }],
@@ -7279,7 +7738,7 @@
         .withSuccessHandler(function(res) {
           DASH_STATE.loading = false;
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
             if (!showedCached && wrap) wrap.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "ទាញផ្ទាំងគ្រប់គ្រងបរាជ័យ!") + '</div>';
             return;
           }
@@ -7356,7 +7815,7 @@
         .withSuccessHandler(function(res) {
           FLOW_STATE.loading = false;
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
             if (host) host.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "ទាញលំហូរទិន្នន័យបរាជ័យ!") + '</div>';
             return;
           }
@@ -8722,7 +9181,7 @@
       google.script.run
         .withSuccessHandler(function(res) {
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
             wrap.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "Error") + '</div>';
             return;
           }
@@ -9255,7 +9714,7 @@
       google.script.run
         .withSuccessHandler(function(res) {
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
             detailEl.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "Error") + '</div>';
             return;
           }
@@ -9287,7 +9746,7 @@
           CC_STATE.busy = false;
           btnPdf.disabled = false; btnTg.disabled = false;
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); showToast(res.error, "err"); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); showToast(res.error || REVOKED_SESSION_MSG_KH_, "err"); return; }
             body.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "Error") + '</div>';
             return;
           }
@@ -9560,7 +10019,7 @@
           CC_STATE.busy = false;
           btnPdf.disabled = false; btnTg.disabled = false;
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); showToast(res.error, "err"); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); showToast(res.error || REVOKED_SESSION_MSG_KH_, "err"); return; }
             if (!keepNativeHtml) body.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "មានបញ្ហាក្នុងការដំណើរការ!") + '</div>';
             showToast((res && res.error) || "Error", "err");
             return;
@@ -9732,7 +10191,7 @@
           if (res && res.ok) swrSave(attCacheKey, res);
           if (res && res.currentTargets) syncLiveTargets(res.currentTargets);
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); showToast(res.error, "err"); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); showToast(res.error || REVOKED_SESSION_MSG_KH_, "err"); return; }
             if (res && res.revoked) { showToast(res.error, "err"); if (STATE.targets.length > 0) loadCurrentTarget(); else document.getElementById("studentList").innerHTML = '<div class="err-box">' + escapeHtml(res.error) + '</div>'; return; }
             if (!silent) document.getElementById("studentList").innerHTML = '<div class="err-box">' + ((res && res.error) || "Error") + '</div>';
             return;
@@ -10386,7 +10845,7 @@
           }
           renderStudents();
           if (res && res.currentTargets) syncLiveTargets(res.currentTargets);
-          if (!res || !res.ok) { if (res && res.expired) doLogout(); showToast((res && res.error) || "Error", "err"); return; }
+          if (!res || !res.ok) { if (res && res.expired) doLogout(res.error || REVOKED_SESSION_MSG_KH_); showToast((res && res.error) || "Error", "err"); return; }
           if (Array.isArray(res.homeLeaveWarnings) && res.homeLeaveWarnings.length > 0) {
             showToast(res.homeLeaveWarnings.join(" "), "err");
           } else {
@@ -10429,7 +10888,7 @@
           if (myScoreSeq !== STATE.scoreLoadSeq) return;
           if (res && res.currentTargets) syncLiveTargets(res.currentTargets);
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); showToast(res.error, "err"); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); showToast(res.error || REVOKED_SESSION_MSG_KH_, "err"); return; }
             if (res && res.revoked) { showToast(res.error, "err"); }
             if (!paintedFromCache) document.getElementById("scoreList").innerHTML = '<div class="err-box">' + ((res && res.error) || "Error") + '</div>';
             return;
@@ -10529,7 +10988,7 @@
           }
           updateScoreSubmitLabel();
           if (res && res.currentTargets) syncLiveTargets(res.currentTargets);
-          if (!res || !res.ok) { if (res && res.expired) doLogout(); showToast((res && res.error) || "Error", "err"); return; }
+          if (!res || !res.ok) { if (res && res.expired) doLogout(res.error || REVOKED_SESSION_MSG_KH_); showToast((res && res.error) || "Error", "err"); return; }
           showToast(res.message, "ok");
         })
         .withFailureHandler(function(err) { btn.disabled = false; updateScoreSubmitLabel(); showToast(err.message, "err"); })
@@ -10642,7 +11101,7 @@
           if (myRepSeq !== STATE.myRepLoadSeq) return;
           if (res && res.currentTargets) syncLiveTargets(res.currentTargets);
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); showToast(res.error, "err"); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); showToast(res.error || REVOKED_SESSION_MSG_KH_, "err"); return; }
             if (res && res.revoked) {
               showToast(res.error, "err");
               if (STATE.targets.length > 0) {
@@ -11941,24 +12400,31 @@
 
     function claimFirstOwnerAccount() {
       if (!confirm("👑 តើអ្នកចង់កំណត់គណនីបច្ចុប្បន្ននេះជា ម្ចាស់ប្រព័ន្ធដំបូង (Supreme OWNER) មែនទេ?\n\n• មានតែម្តងគត់ — បន្ទាប់ពីនេះ មានតែ OWNER ទេដែលអាចគ្រប់គ្រង ADMIN បាន!")) return;
-      var btn = document.getElementById("btnClaimFirstOwner");
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងដំឡើងជា OWNER..."; }
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (btn) { btn.disabled = false; btn.textContent = "👑 ក្លាយជា OWNER ដំបូង"; }
-          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
-          showToast(res.message, "ok");
-          if (STATE.user) { STATE.user.isOwner = true; STATE.user.actualRole = "OWNER"; }
-          document.getElementById("lblDisplayName").textContent = cleanPersonDisplayName_(STATE.user.displayName) || STATE.user.displayName || "";
-          document.getElementById("lblRole").textContent = "";
-          loadAdminDashboard();
-          loadOwnerGovernance(true);
-        })
-        .withFailureHandler(function(err) {
-          if (btn) { btn.disabled = false; btn.textContent = "👑 ក្លាយជា OWNER ដំបូង"; }
-          showToast(err.message, "err");
-        })
-        .apiClaimFirstOwner(STATE.token);
+      askCurrentPasswordConfirm_({
+        title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+        message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីក្លាយជា OWNER ដំបូង៖"
+      }).then(function(curPass) {
+        if (!curPass) return;
+        var btn = document.getElementById("btnClaimFirstOwner");
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងដំឡើងជា OWNER..."; }
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (btn) { btn.disabled = false; btn.textContent = "👑 ក្លាយជា OWNER ដំបូង"; }
+            if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+            if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+            showToast(res.message, "ok");
+            if (STATE.user) { STATE.user.isOwner = true; STATE.user.actualRole = "OWNER"; }
+            document.getElementById("lblDisplayName").textContent = cleanPersonDisplayName_(STATE.user.displayName) || STATE.user.displayName || "";
+            document.getElementById("lblRole").textContent = "";
+            loadAdminDashboard();
+            loadOwnerGovernance(true);
+          })
+          .withFailureHandler(function(err) {
+            if (btn) { btn.disabled = false; btn.textContent = "👑 ក្លាយជា OWNER ដំបូង"; }
+            showToast(err.message, "err");
+          })
+          .apiClaimFirstOwner(STATE.token, curPass);
+      });
     }
 
     function respondOwnerGovRequest(reqId, decision, actionType) {
@@ -11968,36 +12434,50 @@
           : "⚠️ តើអ្នកពិតជាយល់ព្រមលើការដក/បន្ថយសិទ្ធិ OWNER របស់អ្នកមែនទេ?")
         : "❌ តើអ្នកចង់បដិសេធសំណើនេះមែនទេ?";
       if (!confirm(confirmMsg)) return;
-      OWNER_GOV_STATE.busyId = reqId;
-      renderOwnerGovTopBanner_();
-      google.script.run
-        .withSuccessHandler(function(res) {
-          OWNER_GOV_STATE.busyId = "";
-          if (!res || !res.ok) {
+      var executeGovResponse_ = function(curPassOpt) {
+        OWNER_GOV_STATE.busyId = reqId;
+        renderOwnerGovTopBanner_();
+        google.script.run
+          .withSuccessHandler(function(res) {
+            OWNER_GOV_STATE.busyId = "";
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+            if (!res || !res.ok) {
+              renderOwnerGovTopBanner_();
+              showToast((res && res.error) || "បរាជ័យ!", "err");
+              return;
+            }
+            showToast(res.message, "ok");
+            if (res.forceLogout) {
+              doLogout();
+              return;
+            }
+            if (res.reloadSession && STATE.token) {
+              google.script.run.withSuccessHandler(function(sRes) {
+                if (sRes && sRes.ok) applyLoggedInSession(sRes, STATE.activeView);
+              }).apiResumeSession(STATE.token);
+            } else {
+              loadOwnerGovernance(true);
+              if (STATE.activeView === "admin") loadAdminDashboard();
+            }
+          })
+          .withFailureHandler(function(err) {
+            OWNER_GOV_STATE.busyId = "";
             renderOwnerGovTopBanner_();
-            showToast((res && res.error) || "បរាជ័យ!", "err");
-            return;
-          }
-          showToast(res.message, "ok");
-          if (res.forceLogout) {
-            doLogout();
-            return;
-          }
-          if (res.reloadSession && STATE.token) {
-            google.script.run.withSuccessHandler(function(sRes) {
-              if (sRes && sRes.ok) applyLoggedInSession(sRes, STATE.activeView);
-            }).apiResumeSession(STATE.token);
-          } else {
-            loadOwnerGovernance(true);
-            if (STATE.activeView === "admin") loadAdminDashboard();
-          }
-        })
-        .withFailureHandler(function(err) {
-          OWNER_GOV_STATE.busyId = "";
-          renderOwnerGovTopBanner_();
-          showToast(err.message, "err");
-        })
-        .apiRespondOwnerGovernance(STATE.token, reqId, decision);
+            showToast(err.message, "err");
+          })
+          .apiRespondOwnerGovernance(STATE.token, reqId, decision, curPassOpt || "");
+      };
+      if (decision === "ACCEPT") {
+        askCurrentPasswordConfirm_({
+          title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+          message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីអនុវត្តការផ្លាស់ប្តូរតួនាទី OWNER៖"
+        }).then(function(curPass) {
+          if (!curPass) return;
+          executeGovResponse_(curPass);
+        });
+      } else {
+        executeGovResponse_("");
+      }
     }
 
     function cancelOwnerGovRequest(reqId) {
@@ -12343,6 +12823,52 @@
       startViewAsUser(u);
     }
 
+    var _REAUTH_RESOLVER = null;
+    function askCurrentPasswordConfirm_(opts) {
+      return new Promise(function(resolve) {
+        _REAUTH_RESOLVER = resolve;
+        var modal = document.getElementById("reauthPassModal");
+        var inp = document.getElementById("inpReauthCurrentPass");
+        var errEl = document.getElementById("reauthModalErr");
+        if (!modal || !inp) {
+          var v = window.prompt((opts && opts.message) || "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នក៖");
+          resolve(v ? String(v).trim() : null);
+          return;
+        }
+        document.getElementById("reauthModalTitle").textContent = (opts && opts.title) || "🔐 បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន";
+        document.getElementById("reauthModalMsg").textContent = (opts && opts.message) || "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីបន្ត៖";
+        inp.value = "";
+        if (errEl) { errEl.textContent = ""; errEl.classList.add("hidden"); }
+        modal.classList.remove("hidden");
+        setTimeout(function() { try { inp.focus(); } catch (ignore) {} }, 30);
+      });
+    }
+
+    function resolveReauthModal_(submitted) {
+      var modal = document.getElementById("reauthPassModal");
+      var inp = document.getElementById("inpReauthCurrentPass");
+      var errEl = document.getElementById("reauthModalErr");
+      if (submitted) {
+        var val = inp ? inp.value.trim() : "";
+        if (!val) {
+          if (errEl) { errEl.textContent = "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន!"; errEl.classList.remove("hidden"); }
+          if (inp) inp.focus();
+          return;
+        }
+        if (inp) inp.value = "";
+        if (modal) modal.classList.add("hidden");
+        var fnOk = _REAUTH_RESOLVER;
+        _REAUTH_RESOLVER = null;
+        if (typeof fnOk === "function") fnOk(val);
+      } else {
+        if (inp) inp.value = "";
+        if (modal) modal.classList.add("hidden");
+        var fnCancel = _REAUTH_RESOLVER;
+        _REAUTH_RESOLVER = null;
+        if (typeof fnCancel === "function") fnCancel(null);
+      }
+    }
+
     var _CONFIRM_RESOLVER = null;
     function askYesNoConfirm_(opts) {
       return new Promise(function(resolve) {
@@ -12421,6 +12947,7 @@
             var lbl = typeLabelMap[bk.actionType] || bk.actionType;
             var idEsc = escapeHtml(bk.id).replace(/'/g, "\\'");
             var sumEsc = escapeHtml(bk.summary).replace(/'/g, "\\'");
+            var actEsc = escapeHtml(bk.actionType || "").replace(/'/g, "\\'");
             return '<div class="bk-row">' +
               '<div style="min-width:0; flex:1;">' +
                 '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
@@ -12431,7 +12958,7 @@
                   (bk.restoredAt ? (' • <span style="color:#15803d;font-weight:700;">✅ បានស្តារនៅ ' + escapeHtml(bk.restoredAt) + '</span>') : '') +
                 '</div>' +
               '</div>' +
-              '<button type="button" class="btn btn-green btn-sm" onclick="restoreBackupById(\'' + idEsc + '\', \'' + sumEsc + '\')">♻️ ស្តារត្រឡប់វិញ</button>' +
+              '<button type="button" class="btn btn-green btn-sm" onclick="restoreBackupById(\'' + idEsc + '\', \'' + sumEsc + '\', \'' + actEsc + '\')">♻️ ស្តារត្រឡប់វិញ</button>' +
             '</div>';
           }).join("");
         })
@@ -12441,7 +12968,9 @@
         .apiAdminListBackups(STATE.token);
     }
 
-    function restoreBackupById(backupId, summary) {
+    function restoreBackupById(backupId, summary, actionType) {
+      var actUp = String(actionType || "").toUpperCase();
+      var needsPass = (actUp === "DELETE_USER" || actUp === "EDIT_USER" || actUp === "CREATE_USER");
       askYesNoConfirm_({
         icon: "♻️",
         title: "បញ្ជាក់ការស្តារទិន្នន័យ (Restore Backup)",
@@ -12450,18 +12979,32 @@
         showBackupNote: false
       }).then(function(ok) {
         if (!ok) return;
-        showToast("⏳ កំពុងស្តារទិន្នន័យ Backup...", "");
-        google.script.run
-          .withSuccessHandler(function(res) {
-            if (!res || !res.ok) { showToast((res && res.error) || "ស្តារបរាជ័យ!", "err"); return; }
-            showToast(res.message, "ok");
-            loadBackupRestoreList_();
-            loadAdminDashboard();
-            if (ADMIN_SUBJECTS_STATE.loaded) loadAdminClassSubjects(true);
-            if (TT_STATE && TT_STATE.data) loadTimetableView();
-          })
-          .withFailureHandler(function(err) { showToast(err.message, "err"); })
-          .apiAdminRestoreBackup(STATE.token, backupId);
+        var runRestore_ = function(curPassOpt) {
+          showToast("⏳ កំពុងស្តារទិន្នន័យ Backup...", "");
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+              if (!res || !res.ok) { showToast((res && res.error) || "ស្តារបរាជ័យ!", "err"); return; }
+              showToast(res.message, "ok");
+              loadBackupRestoreList_();
+              loadAdminDashboard();
+              if (ADMIN_SUBJECTS_STATE.loaded) loadAdminClassSubjects(true);
+              if (TT_STATE && TT_STATE.data) loadTimetableView();
+            })
+            .withFailureHandler(function(err) { showToast(err.message, "err"); })
+            .apiAdminRestoreBackup(STATE.token, backupId, curPassOpt || "");
+        };
+        if (needsPass) {
+          askCurrentPasswordConfirm_({
+            title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+            message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីស្តារគណនី៖ «" + summary + "»"
+          }).then(function(curPass) {
+            if (!curPass) return;
+            runRestore_(curPass);
+          });
+        } else {
+          runRestore_("");
+        }
       });
     }
 
@@ -12491,35 +13034,42 @@
         yesLabel: "✅ បាទ/ចាស — រក្សាទុក"
       }).then(function(ok) {
         if (!ok) return;
-        var payload = {
-          rowNum: document.getElementById("editRowNum").value,
-          username: uName,
-          password: uPass,
-          displayName: uDisplay,
-          role: uRole,
-          active: uActive,
-          selectedAssignments: selectedArr
-        };
-        var btn = document.getElementById("btnSaveUser");
-        btn.disabled = true;
-        btn.textContent = "⏳ កំពុងរក្សាទុក...";
-        google.script.run
-          .withSuccessHandler(function(res) {
-            btn.disabled = false;
-            btn.textContent = "💾 រក្សាទុកគណនី & សិទ្ធិ";
-            if (!res || !res.ok) { showToast((res && res.error) || "Error", "err"); return; }
-            showToast(res.message, "ok");
-            closeUserEditorModal();
-            clearUserForm();
-            loadAdminDashboard();
-            if (ADMIN_SUBJECTS_STATE.loaded) loadAdminClassSubjects(true);
-          })
-          .withFailureHandler(function(err) {
-            btn.disabled = false;
-            btn.textContent = "💾 រក្សាទុកគណនី & សិទ្ធិ";
-            showToast(err.message, "err");
-          })
-          .apiAdminSaveUser(STATE.token, payload);
+        askCurrentPasswordConfirm_({
+          title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+          message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីរក្សាទុកការផ្លាស់ប្តូរគណនី «" + uDisplay + "»៖"
+        }).then(function(curPass) {
+          if (!curPass) return;
+          var payload = {
+            rowNum: document.getElementById("editRowNum").value,
+            username: uName,
+            password: uPass,
+            displayName: uDisplay,
+            role: uRole,
+            active: uActive,
+            selectedAssignments: selectedArr
+          };
+          var btn = document.getElementById("btnSaveUser");
+          btn.disabled = true;
+          btn.textContent = "⏳ កំពុងរក្សាទុក...";
+          google.script.run
+            .withSuccessHandler(function(res) {
+              btn.disabled = false;
+              btn.textContent = "💾 រក្សាទុកគណនី & សិទ្ធិ";
+              if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+              if (!res || !res.ok) { showToast((res && res.error) || "Error", "err"); return; }
+              showToast(res.message, "ok");
+              closeUserEditorModal();
+              clearUserForm();
+              loadAdminDashboard();
+              if (ADMIN_SUBJECTS_STATE.loaded) loadAdminClassSubjects(true);
+            })
+            .withFailureHandler(function(err) {
+              btn.disabled = false;
+              btn.textContent = "💾 រក្សាទុកគណនី & សិទ្ធិ";
+              showToast(err.message, "err");
+            })
+            .apiAdminSaveUser(STATE.token, payload, curPass);
+        });
       });
     }
 
@@ -12535,15 +13085,22 @@
         danger: true
       }).then(function(ok) {
         if (!ok) return;
-        google.script.run
-          .withSuccessHandler(function(res) {
-            if (!res || !res.ok) { showToast((res && res.error) || "Error", "err"); return; }
-            showToast(res.message, "ok");
-            loadAdminDashboard();
-            if (ADMIN_SUBJECTS_STATE.loaded) loadAdminClassSubjects(true);
-          })
-          .withFailureHandler(function(err) { showToast(err.message, "err"); })
-          .apiAdminDeleteUser(STATE.token, rowNum);
+        askCurrentPasswordConfirm_({
+          title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+          message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីលុបគណនី «" + (nameOpt || "") + "»៖"
+        }).then(function(curPass) {
+          if (!curPass) return;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+              if (!res || !res.ok) { showToast((res && res.error) || "Error", "err"); return; }
+              showToast(res.message, "ok");
+              loadAdminDashboard();
+              if (ADMIN_SUBJECTS_STATE.loaded) loadAdminClassSubjects(true);
+            })
+            .withFailureHandler(function(err) { showToast(err.message, "err"); })
+            .apiAdminDeleteUser(STATE.token, rowNum, curPass);
+        });
       });
     }
 
@@ -14435,7 +14992,7 @@
         .withSuccessHandler(function(res) {
           if (btn) btn.disabled = false;
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); }
             updateDbSaveButtonCount(containerId);
             showToast((res && res.error) || "រក្សាទុកបរាជ័យ!", "err");
             return;
@@ -16449,7 +17006,7 @@
       google.script.run
         .withSuccessHandler(function(res) {
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
             body.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "Error") + '</div>';
             return;
           }
@@ -20279,7 +20836,7 @@
         .withSuccessHandler(function(res) {
           BANK_STATE.loadingOverview = false;
           if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(); showToast(res.error, "err"); return; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); showToast(res.error || REVOKED_SESSION_MSG_KH_, "err"); return; }
             BANK_STATE.lastError = (res && res.error) || "មិនអាចទាញបញ្ជីធនាគារបានទេ!";
             if (!painted) {
               var accBox2 = document.getElementById("bankAccountsList");
@@ -20638,32 +21195,46 @@
       var sel = document.getElementById("selBankGrantUser");
       var u = sel ? sel.value.trim() : "";
       if (!u) { showToast("⚠️ សូមជ្រើសរើសអ្នកប្រើប្រាស់សិន!", "err"); return; }
-      var btn = document.getElementById("btnBankGrantSteward");
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងរក្សាទុក..."; }
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (btn) { btn.disabled = false; btn.textContent = "➕ អនុញ្ញាតសិទ្ធិធនាគារ"; }
-          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
-          showToast(res.message, "ok");
-          loadBankOverview(false);
-        })
-        .withFailureHandler(function(err) {
-          if (btn) { btn.disabled = false; btn.textContent = "➕ អនុញ្ញាតសិទ្ធិធនាគារ"; }
-          showToast("កំហុស៖ " + err.message, "err");
-        })
-        .apiBankSetSteward(STATE.token, u, true);
+      askCurrentPasswordConfirm_({
+        title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+        message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីផ្តល់សិទ្ធិគ្រប់គ្រងធនាគារ៖"
+      }).then(function(curPass) {
+        if (!curPass) return;
+        var btn = document.getElementById("btnBankGrantSteward");
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងរក្សាទុក..."; }
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (btn) { btn.disabled = false; btn.textContent = "➕ អនុញ្ញាតសិទ្ធិធនាគារ"; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+            if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+            showToast(res.message, "ok");
+            loadBankOverview(false);
+          })
+          .withFailureHandler(function(err) {
+            if (btn) { btn.disabled = false; btn.textContent = "➕ អនុញ្ញាតសិទ្ធិធនាគារ"; }
+            showToast("កំហុស៖ " + err.message, "err");
+          })
+          .apiBankSetSteward(STATE.token, u, true, curPass);
+      });
     }
 
     function revokeBankStewardNow(username, displayName) {
       if (!confirm("🚫 តើអ្នកពិតជាចង់ដកសិទ្ធិគ្រប់គ្រងធនាគារពី «" + displayName + "» មែនទេ?")) return;
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
-          showToast(res.message, "ok");
-          loadBankOverview(false);
-        })
-        .withFailureHandler(function(err) { showToast("កំហុស៖ " + err.message, "err"); })
-        .apiBankSetSteward(STATE.token, username, false);
+      askCurrentPasswordConfirm_({
+        title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+        message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីដកសិទ្ធិធនាគារពី «" + displayName + "»៖"
+      }).then(function(curPass) {
+        if (!curPass) return;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+            if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+            showToast(res.message, "ok");
+            loadBankOverview(false);
+          })
+          .withFailureHandler(function(err) { showToast("កំហុស៖ " + err.message, "err"); })
+          .apiBankSetSteward(STATE.token, username, false, curPass);
+      });
     }
 
     // ==================== STRICT 6-CATEGORY CHOOSABLE + SEARCHABLE ACCOUNT SELECTOR ====================
@@ -21832,43 +22403,58 @@
         return;
       }
 
-      var btn = document.getElementById("btnSaveBankTg");
-      var origTxt = btn ? btn.textContent : "";
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងរក្សាទុក..."; }
-      var payload = {
-        botToken: document.getElementById("inpBankTgToken").value.trim(),
-        recipientsList: (BANK_TG_DRAFT_LIST_ || []).map(function(r) {
-          return { id: String(r.id || "").trim(), name: String(r.name || "").trim() };
-        }),
-        notifyAllDeposits: document.getElementById("chkBankTgAllDeposits").checked
-      };
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (btn) { btn.disabled = false; btn.textContent = origTxt || "💾 រក្សាទុក"; }
-          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
-          document.getElementById("inpBankTgToken").value = "";
-          if (BANK_STATE.data && Array.isArray(res.recipients)) {
-            BANK_STATE.data.bankTgRecipients = res.recipients;
-          }
-          closeBankTgModal();
-          showToast(res.message, "ok");
-        })
-        .withFailureHandler(function(err) {
-          if (btn) { btn.disabled = false; btn.textContent = origTxt || "💾 រក្សាទុក"; }
-          showToast(err.message, "err");
-        })
-        .apiBankSaveTelegramConfig(STATE.token, payload);
+      askCurrentPasswordConfirm_({
+        title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+        message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីរក្សាទុកការកំណត់ Telegram ធនាគារ៖"
+      }).then(function(curPass) {
+        if (!curPass) return;
+        var btn = document.getElementById("btnSaveBankTg");
+        var origTxt = btn ? btn.textContent : "";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងរក្សាទុក..."; }
+        var payload = {
+          botToken: document.getElementById("inpBankTgToken").value.trim(),
+          recipientsList: (BANK_TG_DRAFT_LIST_ || []).map(function(r) {
+            return { id: String(r.id || "").trim(), name: String(r.name || "").trim() };
+          }),
+          notifyAllDeposits: document.getElementById("chkBankTgAllDeposits").checked
+        };
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (btn) { btn.disabled = false; btn.textContent = origTxt || "💾 រក្សាទុក"; }
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+            if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+            document.getElementById("inpBankTgToken").value = "";
+            if (BANK_STATE.data && Array.isArray(res.recipients)) {
+              BANK_STATE.data.bankTgRecipients = res.recipients;
+            }
+            closeBankTgModal();
+            showToast(res.message, "ok");
+          })
+          .withFailureHandler(function(err) {
+            if (btn) { btn.disabled = false; btn.textContent = origTxt || "💾 រក្សាទុក"; }
+            showToast(err.message, "err");
+          })
+          .apiBankSaveTelegramConfig(STATE.token, payload, curPass);
+      });
     }
 
     function clearBankDedicatedBot() {
       if (!confirm("ត្រឡប់ទៅប្រើ Bot បច្ចុប្បន្ន (Private DM) វិញ?")) return;
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
-          showToast(res.message, "ok");
-          openBankTgModal();
-        })
-        .apiBankSaveTelegramConfig(STATE.token, { botToken: "__CLEAR__" });
+      askCurrentPasswordConfirm_({
+        title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+        message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នរបស់អ្នកដើម្បីលុប Dedicated Bank Bot៖"
+      }).then(function(curPass) {
+        if (!curPass) return;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+            if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+            showToast(res.message, "ok");
+            openBankTgModal();
+          })
+          .withFailureHandler(function(err) { showToast(err.message, "err"); })
+          .apiBankSaveTelegramConfig(STATE.token, { botToken: "__CLEAR__" }, curPass);
+      });
     }
 
     function testBankTgAlert() {
