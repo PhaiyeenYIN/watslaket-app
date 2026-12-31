@@ -5000,14 +5000,14 @@
           <div class="grid-2">
             <div class="field">
               <label>💱 រូបិយប័ណ្ណ (Currency)</label>
-              <select id="bankTxCurrency" onchange="renderBankQuickChips_()">
+              <select id="bankTxCurrency" onchange="onBankTxCurrencyChanged_()">
                 <option value="KHR">🇰🇭 រៀល (KHR ៛)</option>
                 <option value="USD">🇺🇸 ដុល្លារ (USD $)</option>
               </select>
             </div>
             <div class="field">
               <label>💵 ចំនួនទឹកប្រាក់</label>
-              <input id="bankTxAmount" type="number" step="any" min="0" inputmode="decimal" placeholder="ឧ. 50000">
+              <input id="bankTxAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="ឧ. 50,000" style="font-variant-numeric:tabular-nums;font-weight:700;" oninput="formatBankAmountInput_(this)">
             </div>
           </div>
           <div id="bankTxQuickChips" class="bank-quick-chips" style="margin:-6px 0 12px;"></div>
@@ -19888,7 +19888,7 @@
       document.getElementById("bankTxAmount").value = "";
       document.getElementById("bankTxSource").value = "";
       document.getElementById("bankTxNote").value = "";
-      renderBankQuickChips_();
+      onBankTxCurrencyChanged_();
       onBankTxStudentChanged();
       document.getElementById("bankTxModal").classList.remove("hidden");
     }
@@ -19897,12 +19897,79 @@
       document.getElementById("bankTxModal").classList.add("hidden");
     }
 
+    function parseBankAmountInput_(raw) {
+      var khDigits = "០១២៣៤៥៦៧៨៩";
+      var s = String(raw == null ? "" : raw)
+        .replace(/[០-៩]/g, function(ch) { return String(khDigits.indexOf(ch)); })
+        .replace(/[,\s៛$]/g, "")
+        .trim();
+      return s;
+    }
+
+    function formatBankAmountValue_(raw, cur) {
+      var isUsd = String(cur || "KHR").toUpperCase() === "USD";
+      var s = parseBankAmountInput_(raw);
+      if (!s) return "";
+      if (isUsd) {
+        s = s.replace(/[^0-9.]/g, "");
+        var dotIdx = s.indexOf(".");
+        var intPart = dotIdx === -1 ? s : s.slice(0, dotIdx);
+        var decPart = dotIdx === -1 ? null : s.slice(dotIdx + 1).replace(/\./g, "").slice(0, 2);
+        intPart = intPart.replace(/^0+(?=\d)/, "");
+        if (!intPart && decPart !== null) intPart = "0";
+        var fmtInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return decPart !== null ? (fmtInt + "." + decPart) : fmtInt;
+      }
+      var digits = s.replace(/\..*$/, "").replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+      if (!digits) return "";
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function formatBankAmountInput_(el) {
+      if (!el) return;
+      var cur = (document.getElementById("bankTxCurrency") && document.getElementById("bankTxCurrency").value) || "KHR";
+      var oldVal = el.value || "";
+      var selStart = (typeof el.selectionStart === "number") ? el.selectionStart : oldVal.length;
+      var rawBefore = parseBankAmountInput_(oldVal.slice(0, selStart)).replace(/[^0-9.]/g, "");
+      var formatted = formatBankAmountValue_(oldVal, cur);
+      if (oldVal === formatted) return;
+      el.value = formatted;
+      if (typeof el.setSelectionRange === "function") {
+        var targetCount = rawBefore.length;
+        var pos = 0;
+        var seen = 0;
+        while (pos < formatted.length && seen < targetCount) {
+          if (formatted.charAt(pos) !== ",") seen++;
+          pos++;
+        }
+        el.setSelectionRange(pos, pos);
+      }
+    }
+
+    function setBankQuickAmount_(v) {
+      var el = document.getElementById("bankTxAmount");
+      var cur = (document.getElementById("bankTxCurrency") && document.getElementById("bankTxCurrency").value) || "KHR";
+      if (!el) return;
+      el.value = formatBankAmountValue_(String(v), cur);
+    }
+
+    function onBankTxCurrencyChanged_() {
+      var cur = (document.getElementById("bankTxCurrency") && document.getElementById("bankTxCurrency").value) || "KHR";
+      var el = document.getElementById("bankTxAmount");
+      if (el) {
+        el.placeholder = (cur === "USD") ? "ឧ. 1,250.00" : "ឧ. 50,000";
+        el.inputMode = (cur === "USD") ? "decimal" : "numeric";
+        if (el.value) el.value = formatBankAmountValue_(el.value, cur);
+      }
+      renderBankQuickChips_();
+    }
+
     function renderBankQuickChips_() {
       var cur = document.getElementById("bankTxCurrency").value;
       var box = document.getElementById("bankTxQuickChips");
       var opts = (cur === "USD") ? [1, 5, 10, 20, 50, 100] : [5000, 10000, 20000, 50000, 100000, 200000];
       box.innerHTML = opts.map(function(v) {
-        return '<button type="button" class="bank-chip-btn" onclick="document.getElementById(\'bankTxAmount\').value=\'' + v + '\'">' + fmtBankAmt_(cur, v) + '</button>';
+        return '<button type="button" class="bank-chip-btn" onclick="setBankQuickAmount_(' + v + ')">' + fmtBankAmt_(cur, v) + '</button>';
       }).join("");
     }
 
@@ -19928,7 +19995,7 @@
       var st1 = document.getElementById("bankTxStudentSearch").value.trim();
       var st2 = document.getElementById("bankTxToStudent").value.trim();
       var cur = document.getElementById("bankTxCurrency").value;
-      var amt = document.getElementById("bankTxAmount").value.trim();
+      var amt = parseBankAmountInput_(document.getElementById("bankTxAmount").value);
       var cat = document.getElementById("bankTxCategory").value;
       var src = document.getElementById("bankTxSource").value.trim();
       var note = document.getElementById("bankTxNote").value.trim();
