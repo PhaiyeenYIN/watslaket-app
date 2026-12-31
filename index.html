@@ -2263,6 +2263,91 @@
       border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); cursor: pointer;
     }
     .bank-chip-btn:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
+    /* Mode-specific Banking Modal Themes (Deposit = Green, Withdraw = Warning Red, Transfer = Blue) */
+    #bankTxModalCard.bank-modal-deposit {
+      border: 2.5px solid #16A34A;
+      box-shadow: 0 22px 55px rgba(22, 163, 74, 0.2), 0 0 0 4px rgba(187, 247, 208, 0.45);
+    }
+    #bankTxModalCard.bank-modal-deposit .viewas-modal-hd {
+      background: linear-gradient(135deg, #F0FDF4, #DCFCE7);
+      border-bottom: 1.5px solid #BBF7D0;
+    }
+    #bankTxModalCard.bank-modal-deposit #bankTxModalTitle { color: #166534 !important; }
+    #bankTxModalCard.bank-modal-deposit #bankTxAmount {
+      border-color: #22C55E; background: #F0FDF4; color: #15803D;
+    }
+    #bankTxModalCard.bank-modal-deposit .bank-chip-btn:hover {
+      background: #DCFCE7; border-color: #16A34A; color: #166534;
+    }
+    #bankTxModalCard.bank-modal-deposit #btnBankTxSubmit {
+      background: linear-gradient(135deg, #16A34A, #15803D); border-color: #15803D; color: #fff;
+    }
+
+    #bankTxModalCard.bank-modal-withdraw {
+      border: 2.5px solid #DC2626;
+      box-shadow: 0 22px 55px rgba(220, 38, 38, 0.24), 0 0 0 4px rgba(254, 202, 202, 0.55);
+    }
+    #bankTxModalCard.bank-modal-withdraw .viewas-modal-hd {
+      background: linear-gradient(135deg, #FEF2F2, #FEE2E2);
+      border-bottom: 1.5px solid #FECACA;
+    }
+    #bankTxModalCard.bank-modal-withdraw #bankTxModalTitle { color: #991B1B !important; }
+    #bankTxModalCard.bank-modal-withdraw .viewas-modal-body { background: linear-gradient(180deg, #FFFBFB 0%, var(--surface) 38%); }
+    #bankTxModalCard.bank-modal-withdraw input,
+    #bankTxModalCard.bank-modal-withdraw select {
+      border-color: #FCA5A5;
+    }
+    #bankTxModalCard.bank-modal-withdraw input:focus,
+    #bankTxModalCard.bank-modal-withdraw select:focus {
+      border-color: #DC2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    }
+    #bankTxModalCard.bank-modal-withdraw #bankTxAmount {
+      border-color: #EF4444; background: #FEF2F2; color: #B91C1C;
+    }
+    #bankTxModalCard.bank-modal-withdraw .bank-chip-btn {
+      border-color: #FECACA; background: #FFF5F5; color: #991B1B;
+    }
+    #bankTxModalCard.bank-modal-withdraw .bank-chip-btn:hover {
+      background: #FEE2E2; border-color: #DC2626; color: #7F1D1D;
+    }
+    #bankTxModalCard.bank-modal-withdraw #btnBankTxSubmit {
+      background: linear-gradient(135deg, #DC2626, #B91C1C); border-color: #991B1B; color: #fff;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.28);
+    }
+    .bank-withdraw-warn {
+      display: flex; gap: 9px; align-items: flex-start;
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;
+      background: linear-gradient(135deg, #FEF2F2, #FFF7ED);
+      border: 1.5px solid #FCA5A5; border-left: 4px solid #DC2626;
+      color: #991B1B; font-size: 12.2px; line-height: 1.5; font-weight: 600;
+    }
+
+    #bankTxModalCard.bank-modal-transfer {
+      border: 2.5px solid #2563EB;
+      box-shadow: 0 22px 55px rgba(37, 99, 235, 0.2), 0 0 0 4px rgba(191, 219, 254, 0.45);
+    }
+    #bankTxModalCard.bank-modal-transfer .viewas-modal-hd {
+      background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+      border-bottom: 1.5px solid #BFDBFE;
+    }
+    #bankTxModalCard.bank-modal-transfer #bankTxModalTitle { color: #1E40AF !important; }
+    #bankTxModalCard.bank-modal-transfer #bankTxAmount {
+      border-color: #3B82F6; background: #EFF6FF; color: #1D4ED8;
+    }
+    #bankTxModalCard.bank-modal-transfer #btnBankTxSubmit {
+      background: linear-gradient(135deg, #2563EB, #1D4ED8); border-color: #1D4ED8; color: #fff;
+    }
+    html[data-theme="dark"] #bankTxModalCard.bank-modal-withdraw .viewas-modal-hd { background: rgba(127,29,29,0.45); border-bottom-color: #991B1B; }
+    html[data-theme="dark"] #bankTxModalCard.bank-modal-withdraw #bankTxModalTitle { color: #FCA5A5 !important; }
+    html[data-theme="dark"] #bankTxModalCard.bank-modal-withdraw .viewas-modal-body { background: var(--surface); }
+    html[data-theme="dark"] #bankTxModalCard.bank-modal-withdraw #bankTxAmount { background: rgba(127,29,29,0.3); color: #FCA5A5; }
+    html[data-theme="dark"] .bank-withdraw-warn { background: rgba(127,29,29,0.32); border-color: #991B1B; color: #FECACA; }
+    html[data-theme="dark"] #bankTxModalCard.bank-modal-deposit .viewas-modal-hd { background: rgba(20,83,45,0.45); border-bottom-color: #166534; }
+    html[data-theme="dark"] #bankTxModalCard.bank-modal-deposit #bankTxModalTitle { color: #86EFAC !important; }
+    html[data-theme="dark"] #bankTxModalCard.bank-modal-deposit #bankTxAmount { background: rgba(20,83,45,0.3); color: #86EFAC; }
+    html[data-theme="dark"] #bankTxModalCard.bank-modal-transfer .viewas-modal-hd { background: rgba(30,58,138,0.45); border-bottom-color: #1E40AF; }
+    html[data-theme="dark"] #bankTxModalCard.bank-modal-transfer #bankTxModalTitle { color: #93C5FD !important; }
+    html[data-theme="dark"] #bankTxModalCard.bank-modal-transfer #bankTxAmount { background: rgba(30,58,138,0.3); color: #93C5FD; }
     html[data-theme="dark"] .bank-bal-pill.khr { background: rgba(22,163,74,0.2); color: #86EFAC; border-color: #22C55E; }
     html[data-theme="dark"] .bank-bal-pill.usd { background: rgba(37,99,235,0.22); color: #93C5FD; border-color: #3B82F6; }
     html[data-theme="dark"] .bank-bal-pill.zero { background: #1E293B; color: #94A3B8; border-color: #334155; }
@@ -4976,13 +5061,20 @@
 
     <!-- BANKING TRANSACTION MODAL (DEPOSIT / WITHDRAW / TRANSFER) -->
     <div id="bankTxModal" class="viewas-modal-bg hidden" onclick="if(event.target===this) closeBankTxModal()">
-      <div class="viewas-modal" style="max-width:520px;">
+      <div id="bankTxModalCard" class="viewas-modal bank-modal-deposit" style="max-width:520px;">
         <div class="viewas-modal-hd">
           <div id="bankTxModalTitle" style="font-size:15.5px;font-weight:800;color:var(--ink);">➕ ដាក់ប្រាក់</div>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeBankTxModal()">✖️</button>
         </div>
         <div class="viewas-modal-body" style="padding:16px;">
           <input type="hidden" id="bankTxMode" value="DEPOSIT">
+
+          <div id="bankTxWithdrawWarn" class="bank-withdraw-warn hidden">
+            <span style="font-size:18px;line-height:1.1;">⚠️</span>
+            <div>
+              <b>ប្រុងប្រយ័ត្នមុនដកប្រាក់៖</b> ប្រព័ន្ធលើកទឹកចិត្តការសន្សំបច្ច័យសមណសិស្ស។ សូមពិនិត្យឱ្យច្បាស់ថាជា <b>ចំណាយចាំបាច់ពិតប្រាកដ</b> (សៀវភៅ ថ្នាំពេទ្យ វិក្កយបត្រ) មុននឹងបញ្ជាក់ការដកប្រាក់!
+            </div>
+          </div>
 
           <div class="field">
             <label id="bankTxStudentLbl">👤 ជ្រើសរើសសមណសិស្ស</label>
@@ -5010,7 +5102,8 @@
               <input id="bankTxAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="ឧ. 50,000 ៛" style="font-variant-numeric:tabular-nums;font-weight:700;" oninput="formatBankAmountInput_(this)" onclick="clampBankAmountCaret_(this)" onfocus="clampBankAmountCaret_(this)" onkeyup="clampBankAmountCaret_(this)">
             </div>
           </div>
-          <div id="bankTxQuickChips" class="bank-quick-chips" style="margin:-6px 0 12px;"></div>
+          <div id="bankTxQuickChips" class="bank-quick-chips" style="margin:-6px 0 8px;"></div>
+          <div id="bankTxAfterHint" style="font-size:12.2px;font-weight:700;margin-bottom:10px;min-height:16px;"></div>
 
           <div id="bankTxCatWrap" class="field">
             <label id="bankTxCatLbl">🏷️ ប្រភេទ</label>
@@ -5112,8 +5205,8 @@
           </div>
           <div class="field">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-              <input id="chkBankTgAllDeposits" type="checkbox" style="width:18px;height:18px;">
-              <span>ផ្ញើសារឯកជនសម្រាប់ <b>គ្រប់ការដាក់ប្រាក់ទាំងអស់</b> (បើមិនធីក = ផ្ញើតែដកប្រាក់ ផ្ទេរ ត្រឡប់ និងដាក់ប្រាក់ ≥ ២០០,០០០៛ / $៥០)</span>
+              <input id="chkBankTgAllDeposits" type="checkbox" style="width:18px;height:18px;" checked>
+              <span>ផ្ញើសារឯកជនសម្រាប់ <b>គ្រប់ការដាក់ប្រាក់ទាំងអស់</b> (បើកជាលំនាំដើម — រាល់ការដាក់ប្រាក់ ដកប្រាក់ ផ្ទេរ និងត្រឡប់ នឹងផ្ញើសារឯកជនភ្លាមៗ!)</span>
             </label>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:12px;">
@@ -19865,12 +19958,27 @@
       box.innerHTML = h;
     }
 
+    function getBankSubmitLabel_(m) {
+      if (m === "WITHDRAW") return "⚠️ បញ្ជាក់ការដកប្រាក់";
+      if (m === "TRANSFER") return "🔄 បញ្ជាក់ការផ្ទេរប្រាក់";
+      return "➕ បញ្ជាក់ការដាក់ប្រាក់";
+    }
+
     function openBankTxModal(mode, prefillStudent) {
       var m = (mode === "WITHDRAW" || mode === "TRANSFER") ? mode : "DEPOSIT";
       document.getElementById("bankTxMode").value = m;
+      var card = document.getElementById("bankTxModalCard");
+      if (card) {
+        card.classList.remove("bank-modal-deposit", "bank-modal-withdraw", "bank-modal-transfer");
+        card.classList.add(m === "WITHDRAW" ? "bank-modal-withdraw" : (m === "TRANSFER" ? "bank-modal-transfer" : "bank-modal-deposit"));
+      }
+      var warnEl = document.getElementById("bankTxWithdrawWarn");
+      if (warnEl) warnEl.classList.toggle("hidden", m !== "WITHDRAW");
       document.getElementById("bankTxModalTitle").textContent =
         m === "DEPOSIT" ? "➕ ដាក់ប្រាក់ចូលគណនីសមណសិស្ស"
-          : (m === "WITHDRAW" ? "➖ ដកប្រាក់ / ទូទាត់វិក្កយបត្រ" : "🔄 ផ្ទេរប្រាក់រវាងសមណសិស្ស");
+          : (m === "WITHDRAW" ? "⚠️ ដកប្រាក់ / ទូទាត់វិក្កយបត្រ" : "🔄 ផ្ទេរប្រាក់រវាងសមណសិស្ស");
+      var submitBtn = document.getElementById("btnBankTxSubmit");
+      if (submitBtn) submitBtn.textContent = getBankSubmitLabel_(m);
       document.getElementById("bankTxStudentLbl").textContent = (m === "TRANSFER") ? "📤 ផ្ទេរពីសមណសិស្ស (អ្នកផ្ទេរ)" : "👤 ជ្រើសរើសសមណសិស្ស";
       document.getElementById("bankTxToWrap").classList.toggle("hidden", m !== "TRANSFER");
       document.getElementById("bankTxSourceWrap").classList.toggle("hidden", m !== "DEPOSIT");
@@ -19890,6 +19998,7 @@
       document.getElementById("bankTxNote").value = "";
       onBankTxCurrencyChanged_();
       onBankTxStudentChanged();
+      updateBankAfterBalancePreview_();
       document.getElementById("bankTxModal").classList.remove("hidden");
     }
 
@@ -19975,6 +20084,7 @@
         }
         el.setSelectionRange(pos, pos);
       }
+      updateBankAfterBalancePreview_();
     }
 
     function setBankQuickAmount_(v) {
@@ -19984,6 +20094,7 @@
       var formatted = formatBankAmountValue_(String(v), cur);
       el.value = formatted;
       if (el.dataset) el.dataset.prevBankAmt = formatted;
+      updateBankAfterBalancePreview_();
     }
 
     function onBankTxCurrencyChanged_() {
@@ -20000,6 +20111,37 @@
         }
       }
       renderBankQuickChips_();
+      updateBankAfterBalancePreview_();
+    }
+
+    function updateBankAfterBalancePreview_() {
+      var box = document.getElementById("bankTxAfterHint");
+      if (!box) return;
+      var mode = (document.getElementById("bankTxMode") && document.getElementById("bankTxMode").value) || "DEPOSIT";
+      var cur = (document.getElementById("bankTxCurrency") && document.getElementById("bankTxCurrency").value) || "KHR";
+      var amtNum = Number(parseBankAmountInput_(document.getElementById("bankTxAmount") && document.getElementById("bankTxAmount").value));
+      var stName = (document.getElementById("bankTxStudentSearch") && document.getElementById("bankTxStudentSearch").value || "").trim();
+      var accs = (BANK_STATE.data && BANK_STATE.data.accounts) || [];
+      var acc = accs.find(function(a) { return a.name === stName; }) || null;
+      if (!acc || !amtNum || isNaN(amtNum) || amtNum <= 0) {
+        box.textContent = "";
+        return;
+      }
+      var curBal = (cur === "USD") ? (Number(acc.usd) || 0) : (Number(acc.khr) || 0);
+      if (mode === "DEPOSIT") {
+        var afterDep = (cur === "USD") ? Math.round((curBal + amtNum) * 100) / 100 : Math.round(curBal + amtNum);
+        box.style.color = "#15803D";
+        box.textContent = "📈 សមតុល្យថ្មីក្រោយដាក់៖ " + fmtBankAmt_(cur, afterDep);
+      } else {
+        var afterWd = (cur === "USD") ? Math.round((curBal - amtNum) * 100) / 100 : Math.round(curBal - amtNum);
+        if (afterWd < 0) {
+          box.style.color = "#DC2626";
+          box.textContent = "🚫 សមតុល្យមិនគ្រប់គ្រាន់! (មានសល់តែ " + fmtBankAmt_(cur, curBal) + " ប៉ុណ្ណោះ)";
+        } else {
+          box.style.color = (mode === "WITHDRAW") ? "#B91C1C" : "#1D4ED8";
+          box.textContent = (mode === "WITHDRAW" ? "📉 សមតុល្យសល់ក្រោយដក៖ " : "📤 សមតុល្យអ្នកផ្ទេរនៅសល់៖ ") + fmtBankAmt_(cur, afterWd);
+        }
+      }
     }
 
     function renderBankQuickChips_() {
@@ -20025,6 +20167,7 @@
       document.getElementById("bankTxToBalHint").textContent = a2
         ? ("🏦 សមតុល្យអ្នកទទួល៖ " + fmtBankKhr_(a2.khr) + "  |  " + fmtBankUsd_(a2.usd))
         : "";
+      updateBankAfterBalancePreview_();
     }
 
     function submitBankTx() {
@@ -20049,7 +20192,7 @@
 
       var onDone = function(res) {
         BANK_STATE.busy = false;
-        btn.disabled = false; btn.textContent = "✅ បញ្ជាក់ប្រតិបត្តិការ";
+        btn.disabled = false; btn.textContent = getBankSubmitLabel_(mode);
         if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
         closeBankTxModal();
         showToast(res.message, "ok");
@@ -20058,7 +20201,7 @@
       };
       var onErr = function(err) {
         BANK_STATE.busy = false;
-        btn.disabled = false; btn.textContent = "✅ បញ្ជាក់ប្រតិបត្តិការ";
+        btn.disabled = false; btn.textContent = getBankSubmitLabel_(mode);
         showToast("កំហុស៖ " + err.message, "err");
       };
 
