@@ -5079,6 +5079,7 @@
         <div class="bank-actions-bar">
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-green btn-sm" onclick="openBankTxModal('DEPOSIT', '')">➕ ដាក់ប្រាក់ (Deposit)</button>
+            <button type="button" class="btn btn-outline btn-sm" style="border-color:#15803D;color:#15803D;background:#F0FDF4;font-weight:800;" onclick="openBankBulkDepositModal()" title="ដាក់ប្រាក់ព្រមគ្នាច្រើនអង្គ (ឧ. ១០ ឬ ១០០ អង្គ × ២០,០០០ ៛)">👥 ដាក់ប្រាក់ព្រមគ្នា (ច្រើនអង្គ)</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="openBankTxModal('WITHDRAW', '')">➖ ដកប្រាក់ / ទូទាត់វិក្កយបត្រ</button>
             <button id="btnBankApproveWithdraw" type="button" class="btn btn-sm hidden" style="background:linear-gradient(135deg,#D97706,#B45309);border:1px solid #92400E;color:#fff;font-weight:800;" onclick="openBankApproveModal('')">🔑 អនុញ្ញាតដក/ផ្ទេរ (៥ ថ្នាក់ • ១២ម៉)</button>
             <button type="button" class="btn btn-primary btn-sm" style="background:#2563EB;border-color:#1D4ED8;" onclick="openBankTxModal('TRANSFER', '')">🔄 ផ្ទេរប្រាក់ (Transfer)</button>
@@ -5234,6 +5235,79 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="closeBankTxModal()">បោះបង់</button>
             <button id="btnBankTxDelegateApprove" type="button" class="btn btn-sm hidden" style="background:linear-gradient(135deg,#D97706,#B45309);border:1px solid #92400E;color:#fff;font-weight:800;" onclick="delegateWithdrawFromTxModal_()">🔑 អនុញ្ញាតឱ្យអ្នកកាន់ប្រាក់ដក/ផ្ទេរ (១២ម៉)</button>
             <button id="btnBankTxSubmit" type="button" class="btn btn-primary" onclick="submitBankTx()">✅ បញ្ជាក់ប្រតិបត្តិការ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BULK / GROUP DEPOSIT MODAL (SELECT 5, 10, 100+ MONKS AT ONCE WITH AUTO TOTAL!) -->
+    <div id="bankBulkDepModal" class="viewas-modal-bg hidden" onclick="if(event.target===this) closeBankBulkDepositModal()">
+      <div class="viewas-modal" style="max-width:680px;border:2.5px solid #16A34A;box-shadow:0 22px 55px rgba(22,163,74,0.2);">
+        <div class="viewas-modal-hd" style="background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border-bottom:1.5px solid #86EFAC;">
+          <div style="font-size:15.5px;font-weight:800;color:#166534;">👥 ដាក់ប្រាក់ព្រមគ្នាច្រើនអង្គ (Bulk Deposit)</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeBankBulkDepositModal()">✖️</button>
+        </div>
+        <div class="viewas-modal-body" style="padding:14px 16px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">⚡ ជ្រើសរហ័សតាមថ្នាក់ / ប្រភេទ (ចុច ១ ដង = ជ្រើស/ដកជ្រើសទាំងថ្នាក់)៖</div>
+          <div id="bankBulkClassPills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <input id="inpBankBulkSearch" name="bank_bulk_search_nopw" type="search" autocomplete="off" data-lpignore="true" placeholder="🔍 ស្វែងរកឈ្មោះសមណសិស្ស ឬកុដិ..." oninput="renderBankBulkMonkList_()" onkeyup="renderBankBulkMonkList_()" style="flex:1;min-width:170px;padding:8px 10px;font-size:13.5px;">
+            <select id="selBankBulkViewCls" onchange="renderBankBulkMonkList_()" style="width:175px;padding:8px 10px;font-size:13px;">
+              <option value="ALL">🏫 បង្ហាញគ្រប់ថ្នាក់</option>
+              <option value="SELECTED">✅ តែអ្នកបានជ្រើស</option>
+              <option value="ថ្នាក់ទី ១ ក">ថ្នាក់ទី ១ ក</option>
+              <option value="ថ្នាក់ទី ១ ខ">ថ្នាក់ទី ១ ខ</option>
+              <option value="ថ្នាក់ទី ១ គ">ថ្នាក់ទី ១ គ</option>
+              <option value="ថ្នាក់ទី ២">ថ្នាក់ទី ២</option>
+              <option value="ថ្នាក់ទី ៣">ថ្នាក់ទី ៣</option>
+              <option value="ក្រុមការងារ">ក្រុមការងារ</option>
+              <option value="__CUSTOM__">🏷️ គណនីភារកិច្ច</option>
+            </select>
+          </div>
+          <div id="bankBulkMonkList" style="max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--border-strong);border-radius:12px;padding:6px;background:var(--card);margin-bottom:12px;"></div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>💱 រូបិយប័ណ្ណ (Currency)</label>
+              <select id="selBankBulkCur" onchange="onBankBulkCurChanged_()">
+                <option value="KHR">🇰🇭 រៀល (KHR ៛)</option>
+                <option value="USD">🇺🇸 ដុល្លារ (USD $)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>💵 ចំនួនទឹកប្រាក់ក្នុង ១ អង្គ *</label>
+              <input id="inpBankBulkAmt" name="bank_bulk_amt_nopw" type="text" inputmode="numeric" autocomplete="off" data-lpignore="true" placeholder="ឧ. 20,000 ៛" style="font-variant-numeric:tabular-nums;font-weight:800;border-color:#16A34A;background:#F0FDF4;color:#166534;" oninput="formatBankBulkAmtInput_(this)" onclick="clampBankBulkAmtCaret_(this)" onfocus="clampBankBulkAmtCaret_(this)" onkeyup="clampBankBulkAmtCaret_(this)">
+            </div>
+          </div>
+          <div id="bankBulkQuickChips" class="bank-quick-chips" style="margin:-6px 0 10px;"></div>
+
+          <div id="bankBulkTotalBox" style="padding:11px 14px;border-radius:12px;background:linear-gradient(135deg,#ECFDF5,#DCFCE7);border:1.5px solid #22C55E;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:#166534;">🧮 ការគណនាសរុបសាច់ប្រាក់ត្រូវទទួល</div>
+              <div id="bankBulkFormulaTxt" style="font-size:13px;font-weight:700;color:#15803D;margin-top:2px;">០ អង្គ × 0 ៛</div>
+            </div>
+            <div id="bankBulkGrandTotal" style="font-size:20px;font-weight:900;color:#15803D;font-variant-numeric:tabular-nums;">0 ៛</div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>🏷️ ប្រភេទបច្ច័យ</label>
+              <select id="selBankBulkCat"></select>
+            </div>
+            <div class="field">
+              <label>📨 ប្រភព / ម្ចាស់បច្ច័យ (ឧ. ពុទ្ធបរិស័ទប្រគេន)</label>
+              <input id="inpBankBulkSource" type="text" placeholder="ឧ. ពុទ្ធបរិស័ទ / គ្រួសារឧបាសក...">
+            </div>
+          </div>
+          <div class="field">
+            <label>📝 កំណត់ចំណាំ (ស្រេចចិត្ត)</label>
+            <input id="inpBankBulkNote" type="text" maxlength="160" placeholder="ឧ. បុណ្យកឋិន / ប្រគេនបច្ច័យចង្ហាន់...">
+          </div>
+
+          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeBankBulkDepositModal()">បោះបង់</button>
+            <button id="btnBankBulkSubmit" type="button" class="btn btn-green" onclick="submitBankBulkDeposit()" disabled>➕ បញ្ជាក់ដាក់ប្រាក់ព្រមគ្នា</button>
           </div>
         </div>
       </div>
@@ -20151,6 +20225,10 @@
     function refreshOpenBankPickerDDs_() {
       if (typeof populateAllBankPickerSelects_ === "function") populateAllBankPickerSelects_();
       if (typeof renderBankBalanceReportTable_ === "function") renderBankBalanceReportTable_();
+      if (typeof renderBankBulkDepositUi_ === "function") {
+        var bm = document.getElementById("bankBulkDepModal");
+        if (bm && !bm.classList.contains("hidden")) renderBankBulkDepositUi_();
+      }
       Object.keys(BANK_PICKER_CFG).forEach(function(slot) {
         var dd = document.getElementById(BANK_PICKER_CFG[slot].ddId);
         if (dd && !dd.classList.contains("hidden")) openBankPickerDD_(slot);
@@ -21678,6 +21756,302 @@
           showToast("កំហុស៖ " + err.message, "err");
         })
         .apiBankSendBackupNow(STATE.token);
+    }
+
+    // ==================== BULK / GROUP DEPOSIT TO MULTIPLE MONKS ====================
+    var BANK_BULK_SEL_ = {}; // exactName -> true
+
+    function getBankBulkEligibleAccounts_() {
+      var accs = (BANK_STATE.data && Array.isArray(BANK_STATE.data.accounts)) ? BANK_STATE.data.accounts : [];
+      return accs.filter(function(a) {
+        return !a.isDroppedOut && !a.isMissingFromMaster;
+      }).slice().sort(function(a, b) {
+        return String(a.name || "").localeCompare(String(b.name || ""), "km");
+      });
+    }
+
+    function openBankBulkDepositModal() {
+      BANK_BULK_SEL_ = {};
+      BANK_STATE.currentBulkDepRequestId = genBankRequestId_("BULKDEP");
+      var catSel = document.getElementById("selBankBulkCat");
+      if (catSel) {
+        catSel.innerHTML = BANK_DEPOSIT_CATS.map(function(c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join("");
+        if (BANK_DEPOSIT_CATS.indexOf("ពុទ្ធបរិស័ទប្រគេន") !== -1) catSel.value = "ពុទ្ធបរិស័ទប្រគេន";
+      }
+      var sInp = document.getElementById("inpBankBulkSearch");
+      if (sInp) sInp.value = "";
+      var vSel = document.getElementById("selBankBulkViewCls");
+      if (vSel) vSel.value = "ALL";
+      var curSel = document.getElementById("selBankBulkCur");
+      if (curSel) curSel.value = "KHR";
+      var amtEl = document.getElementById("inpBankBulkAmt");
+      if (amtEl) { amtEl.value = ""; if (amtEl.dataset) amtEl.dataset.prevBankAmt = ""; }
+      var srcEl = document.getElementById("inpBankBulkSource");
+      if (srcEl) srcEl.value = "";
+      var noteEl = document.getElementById("inpBankBulkNote");
+      if (noteEl) noteEl.value = "";
+      document.getElementById("bankBulkDepModal").classList.remove("hidden");
+      if (!BANK_STATE.data || !Array.isArray(BANK_STATE.data.accounts)) {
+        var fast = (typeof swrLoad === "function") ? swrLoad("bank_overview", 600000) : null;
+        if (fast && fast.ok && Array.isArray(fast.accounts)) BANK_STATE.data = fast;
+        else loadBankOverview(true);
+      }
+      onBankBulkCurChanged_();
+      renderBankBulkDepositUi_();
+    }
+
+    function closeBankBulkDepositModal() {
+      BANK_STATE.currentBulkDepRequestId = "";
+      document.getElementById("bankBulkDepModal").classList.add("hidden");
+    }
+
+    function renderBankBulkDepositUi_() {
+      renderBankBulkClassPills_();
+      renderBankBulkMonkList_();
+      updateBankBulkTotalPreview_();
+    }
+
+    function toggleBankBulkAll_(selectAll) {
+      var pool = getBankBulkEligibleAccounts_();
+      if (!selectAll) {
+        BANK_BULK_SEL_ = {};
+      } else {
+        // Select all active monks (excluding custom purchasing accounts unless manually picked)
+        pool.forEach(function(a) { if (!a.isCustom) BANK_BULK_SEL_[a.name] = true; });
+      }
+      renderBankBulkDepositUi_();
+    }
+
+    function toggleBankBulkCategory_(catKey) {
+      var items = getBankBulkEligibleAccounts_().filter(function(a) { return getBankAccountCategoryKey_(a) === catKey; });
+      if (!items.length) return;
+      var allPicked = items.every(function(a) { return !!BANK_BULK_SEL_[a.name]; });
+      items.forEach(function(a) {
+        if (allPicked) delete BANK_BULK_SEL_[a.name];
+        else BANK_BULK_SEL_[a.name] = true;
+      });
+      renderBankBulkDepositUi_();
+    }
+
+    function toggleBankBulkMonkByIdx_(idx) {
+      var list = window.__BANK_BULK_VISIBLE__ || [];
+      var a = list[idx];
+      if (!a) return;
+      if (BANK_BULK_SEL_[a.name]) delete BANK_BULK_SEL_[a.name];
+      else BANK_BULK_SEL_[a.name] = true;
+      renderBankBulkDepositUi_();
+    }
+
+    function renderBankBulkClassPills_() {
+      var box = document.getElementById("bankBulkClassPills");
+      if (!box) return;
+      var pool = getBankBulkEligibleAccounts_();
+      var activeMonks = pool.filter(function(a) { return !a.isCustom; });
+      var selCount = Object.keys(BANK_BULK_SEL_).length;
+      var allSelected = activeMonks.length > 0 && activeMonks.every(function(a) { return !!BANK_BULK_SEL_[a.name]; });
+
+      var h = '<button type="button" class="class-pill ' + (allSelected ? 'active' : '') + '" onclick="toggleBankBulkAll_(' + (!allSelected) + ')">' +
+        (allSelected ? '✓ ' : '') + 'គ្រប់អង្គទាំងអស់ (' + toKhmer(activeMonks.length) + ')</button>';
+      if (selCount > 0) {
+        h += '<button type="button" class="class-pill" style="border-color:#FCA5A5;color:#DC2626;" onclick="toggleBankBulkAll_(false)">✕ ដកជ្រើសទាំងអស់ (' + toKhmer(selCount) + ')</button>';
+      }
+      var cats = BANK_SIX_CATEGORIES_.concat([{ key: "__CUSTOM__", label: "🏷️ គណនីភារកិច្ច" }]);
+      cats.forEach(function(c) {
+        var items = pool.filter(function(a) { return getBankAccountCategoryKey_(a) === c.key; });
+        if (!items.length) return;
+        var pickedInCat = items.filter(function(a) { return !!BANK_BULK_SEL_[a.name]; }).length;
+        var isFull = (pickedInCat === items.length);
+        var isPartial = (pickedInCat > 0 && pickedInCat < items.length);
+        var stStyle = isPartial ? 'border-color:#16A34A;color:#15803D;background:#F0FDF4;' : '';
+        h += '<button type="button" class="class-pill ' + (isFull ? 'active' : '') + '" style="' + stStyle + '" onclick="toggleBankBulkCategory_(\'' + escapeHtml(c.key).replace(/'/g, "\\'") + '\')">' +
+          (isFull ? '✓ ' : '') + escapeHtml(c.key === "__CUSTOM__" ? "គណនីភារកិច្ច" : c.key) + ' (' + toKhmer(pickedInCat) + '/' + toKhmer(items.length) + ')' +
+        '</button>';
+      });
+      box.innerHTML = h;
+    }
+
+    function renderBankBulkMonkList_() {
+      var box = document.getElementById("bankBulkMonkList");
+      if (!box) return;
+      if (!BANK_STATE.data || !Array.isArray(BANK_STATE.data.accounts)) {
+        box.innerHTML = BANK_STATE.lastError
+          ? ('<div class="err-box">' + escapeHtml(BANK_STATE.lastError) + '</div>')
+          : '<div class="loader loader-anim" style="padding:14px;">សូមរងចាំ</div>';
+        return;
+      }
+      var q = normBankPickerText_((document.getElementById("inpBankBulkSearch") && document.getElementById("inpBankBulkSearch").value) || "");
+      var viewCls = (document.getElementById("selBankBulkViewCls") && document.getElementById("selBankBulkViewCls").value) || "ALL";
+      var pool = getBankBulkEligibleAccounts_().filter(function(a) {
+        if (viewCls === "SELECTED" && !BANK_BULK_SEL_[a.name]) return false;
+        if (viewCls !== "ALL" && viewCls !== "SELECTED" && getBankAccountCategoryKey_(a) !== viewCls) return false;
+        if (!q) return true;
+        return normBankPickerText_(a.name + " " + (a.className || "") + " " + (a.kuti || "")).indexOf(q) !== -1;
+      });
+      window.__BANK_BULK_VISIBLE__ = pool;
+      if (!pool.length) {
+        box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;">មិនមានឈ្មោះត្រូវនឹងការស្វែងរកទេ</div>';
+        return;
+      }
+      box.innerHTML = pool.map(function(a, idx) {
+        var checked = !!BANK_BULK_SEL_[a.name];
+        var meta = a.isCustom ? "🏷️ គណនីភារកិច្ច" : [a.className, a.kuti].filter(Boolean).join(" • ");
+        return '<button type="button" class="bank-picker-item" style="' + (checked ? 'background:#F0FDF4;border:1px solid #86EFAC;margin-bottom:4px;' : '') + '" onclick="toggleBankBulkMonkByIdx_(' + idx + ')">' +
+          '<div style="display:flex;align-items:center;gap:9px;min-width:0;">' +
+            '<input type="checkbox" style="width:18px;height:18px;accent-color:#16A34A;pointer-events:none;flex-shrink:0;" ' + (checked ? 'checked' : '') + '>' +
+            '<div style="min-width:0;"><div style="font-weight:800;color:var(--ink);">' + escapeHtml(a.name) + '</div>' +
+            (meta ? ('<div style="font-size:11px;color:var(--muted);">' + escapeHtml(meta) + '</div>') : '') + '</div>' +
+          '</div>' +
+          '<div style="font-size:11.5px;font-weight:700;color:#0F766E;white-space:nowrap;">' + fmtBankKhr_(a.khr) + (a.usd ? (' | ' + fmtBankUsd_(a.usd)) : '') + '</div>' +
+        '</button>';
+      }).join("");
+    }
+
+    function onBankBulkCurChanged_() {
+      var cur = (document.getElementById("selBankBulkCur") && document.getElementById("selBankBulkCur").value) || "KHR";
+      var el = document.getElementById("inpBankBulkAmt");
+      if (el) {
+        el.placeholder = (cur === "USD") ? "ឧ. 10 $" : "ឧ. 20,000 ៛";
+        el.inputMode = (cur === "USD") ? "decimal" : "numeric";
+        if (el.value) {
+          el.value = formatBankAmountValue_(el.value, cur);
+          if (el.dataset) el.dataset.prevBankAmt = el.value;
+        }
+      }
+      var chipBox = document.getElementById("bankBulkQuickChips");
+      if (chipBox) {
+        var opts = (cur === "USD") ? [1, 5, 10, 20, 50, 100] : [5000, 10000, 20000, 50000, 100000, 200000];
+        chipBox.innerHTML = opts.map(function(v) {
+          return '<button type="button" class="bank-chip-btn" onclick="setBankBulkQuickAmt_(' + v + ')">' + fmtBankAmt_(cur, v) + '</button>';
+        }).join("");
+      }
+      updateBankBulkTotalPreview_();
+    }
+
+    function setBankBulkQuickAmt_(v) {
+      var cur = (document.getElementById("selBankBulkCur") && document.getElementById("selBankBulkCur").value) || "KHR";
+      var el = document.getElementById("inpBankBulkAmt");
+      if (!el) return;
+      el.value = formatBankAmountValue_(String(v), cur);
+      if (el.dataset) el.dataset.prevBankAmt = el.value;
+      updateBankBulkTotalPreview_();
+    }
+
+    function formatBankBulkAmtInput_(el) {
+      if (!el) return;
+      var cur = (document.getElementById("selBankBulkCur") && document.getElementById("selBankBulkCur").value) || "KHR";
+      var suffix = getBankCurrencySuffix_(cur);
+      var prev = el.dataset ? (el.dataset.prevBankAmt || "") : "";
+      var oldVal = el.value || "";
+      var selStart = (typeof el.selectionStart === "number") ? el.selectionStart : oldVal.length;
+      if (prev && prev.slice(-suffix.length) === suffix && (oldVal === prev.slice(0, -1) || oldVal === prev.slice(0, -suffix.length))) {
+        oldVal = parseBankAmountInput_(prev).slice(0, -1);
+        selStart = oldVal.length;
+      }
+      var rawBefore = parseBankAmountInput_(oldVal.slice(0, selStart)).replace(/[^0-9.]/g, "");
+      var formatted = formatBankAmountValue_(oldVal, cur);
+      if (el.dataset) el.dataset.prevBankAmt = formatted;
+      if (el.value !== formatted) el.value = formatted;
+      if (typeof el.setSelectionRange === "function" && formatted) {
+        var maxPos = Math.max(0, formatted.length - suffix.length);
+        var pos = 0, seen = 0;
+        while (pos < maxPos && seen < rawBefore.length) {
+          if (formatted.charAt(pos) !== ",") seen++;
+          pos++;
+        }
+        el.setSelectionRange(pos, pos);
+      }
+      updateBankBulkTotalPreview_();
+    }
+
+    function clampBankBulkAmtCaret_(el) {
+      if (!el || typeof el.selectionStart !== "number" || typeof el.setSelectionRange !== "function") return;
+      var cur = (document.getElementById("selBankBulkCur") && document.getElementById("selBankBulkCur").value) || "KHR";
+      var suffix = getBankCurrencySuffix_(cur);
+      var val = el.value || "";
+      if (!val || val.slice(-suffix.length) !== suffix) return;
+      var maxPos = val.length - suffix.length;
+      if (el.selectionStart === el.selectionEnd && el.selectionStart > maxPos) {
+        el.setSelectionRange(maxPos, maxPos);
+      }
+    }
+
+    function updateBankBulkTotalPreview_() {
+      var cur = (document.getElementById("selBankBulkCur") && document.getElementById("selBankBulkCur").value) || "KHR";
+      var amtNum = Number(parseBankAmountInput_(document.getElementById("inpBankBulkAmt") && document.getElementById("inpBankBulkAmt").value));
+      var count = Object.keys(BANK_BULK_SEL_).length;
+      var validAmt = (!isNaN(amtNum) && amtNum > 0) ? amtNum : 0;
+      var total = (cur === "USD") ? Math.round((validAmt * count) * 100) / 100 : Math.round(validAmt * count);
+      var fEl = document.getElementById("bankBulkFormulaTxt");
+      var tEl = document.getElementById("bankBulkGrandTotal");
+      var btn = document.getElementById("btnBankBulkSubmit");
+      if (fEl) fEl.textContent = toKhmer(count) + " អង្គ × " + fmtBankAmt_(cur, validAmt);
+      if (tEl) tEl.textContent = fmtBankAmt_(cur, total);
+      if (btn && !BANK_STATE.busy) {
+        btn.disabled = !(count > 0 && validAmt > 0);
+        btn.textContent = (count > 0 && validAmt > 0)
+          ? ("➕ បញ្ជាក់ដាក់ប្រាក់ " + toKhmer(count) + " អង្គ (" + fmtBankAmt_(cur, total) + ")")
+          : "➕ បញ្ជាក់ដាក់ប្រាក់ព្រមគ្នា";
+      }
+    }
+
+    function submitBankBulkDeposit() {
+      if (BANK_STATE.busy) return;
+      var names = Object.keys(BANK_BULK_SEL_);
+      var cur = (document.getElementById("selBankBulkCur") && document.getElementById("selBankBulkCur").value) || "KHR";
+      var amtStr = parseBankAmountInput_(document.getElementById("inpBankBulkAmt") && document.getElementById("inpBankBulkAmt").value);
+      var amtNum = Number(amtStr);
+      var cat = (document.getElementById("selBankBulkCat") && document.getElementById("selBankBulkCat").value) || "ពុទ្ធបរិស័ទប្រគេន";
+      var source = (document.getElementById("inpBankBulkSource") && document.getElementById("inpBankBulkSource").value.trim()) || "";
+      var note = (document.getElementById("inpBankBulkNote") && document.getElementById("inpBankBulkNote").value.trim()) || "";
+
+      if (!names.length) { showToast("⚠️ សូមជ្រើសរើសយ៉ាងតិច ១ អង្គ!", "err"); return; }
+      if (!amtNum || isNaN(amtNum) || amtNum <= 0) { showToast("⚠️ សូមបញ្ចូលចំនួនទឹកប្រាក់ក្នុង ១ អង្គ!", "err"); return; }
+
+      var total = (cur === "USD") ? Math.round((amtNum * names.length) * 100) / 100 : Math.round(amtNum * names.length);
+      var okConfirm = confirm(
+        "💰 បញ្ជាក់ការដាក់ប្រាក់ព្រមគ្នាច្រើនអង្គ៖\n" +
+        "• ចំនួនសមណសិស្ស៖ " + toKhmer(names.length) + " អង្គ\n" +
+        "• ក្នុង ១ អង្គ៖ " + fmtBankAmt_(cur, amtNum) + "\n" +
+        "• សរុបសាច់ប្រាក់ត្រូវទទួល៖ " + fmtBankAmt_(cur, total) + "\n" +
+        (source ? ("• ប្រភព៖ " + source + "\n") : "") +
+        "\nតើអ្នកបានរាប់សាច់ប្រាក់គ្រប់ចំនួនហើយមែនទេ?"
+      );
+      if (!okConfirm) return;
+
+      var reqId = BANK_STATE.currentBulkDepRequestId || (BANK_STATE.currentBulkDepRequestId = genBankRequestId_("BULKDEP"));
+      var btn = document.getElementById("btnBankBulkSubmit");
+      BANK_STATE.busy = true;
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងកត់ត្រា " + toKhmer(names.length) + " អង្គ..."; }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          BANK_STATE.busy = false;
+          if (!res || !res.ok) {
+            updateBankBulkTotalPreview_();
+            showToast((res && res.error) || "ដាក់ប្រាក់ព្រមគ្នាបរាជ័យ!", "err");
+            return;
+          }
+          closeBankBulkDepositModal();
+          showToast(res.message, "ok");
+          loadBankOverview(false);
+          fetchNotifications_(true);
+        })
+        .withFailureHandler(function(err) {
+          BANK_STATE.busy = false;
+          updateBankBulkTotalPreview_();
+          showToast("កំហុស៖ " + err.message, "err");
+        })
+        .apiBankBulkDeposit(STATE.token, {
+          studentNames: names,
+          currency: cur,
+          amountPerStudent: amtStr,
+          category: cat,
+          source: source,
+          note: note,
+          requestId: reqId
+        });
     }
 
     // ==================== BALANCE-ONLY REPORT (ASCENDING NAMES + KHR & USD — NO HISTORY!) ====================
