@@ -2339,30 +2339,33 @@
     .bank-picker-input.picked { border-color: #16A34A !important; background: #F0FDF4 !important; font-weight: 700; }
     .bank-picker-input.invalid { border-color: #DC2626 !important; background: #FEF2F2 !important; }
     .bank-picker-dd {
-      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 9999;
-      max-height: 240px; overflow-y: auto; border-radius: 12px;
+      position: relative; width: 100%; margin-top: 6px; z-index: 50;
+      max-height: 220px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
       background: var(--card, #FFFFFF) !important;
       border: 1.5px solid #94A3B8;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24); padding: 6px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14); padding: 6px;
     }
     .bank-picker-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 9px 11px; border-radius: 9px; cursor: pointer;
+      width: 100%; text-align: left; font-family: inherit;
+      min-height: 44px; padding: 9px 11px; border: none; border-radius: 9px; cursor: pointer;
       background: var(--card, #FFFFFF); color: var(--ink);
       border-bottom: 1px solid var(--border); font-size: 13.5px;
+      -webkit-tap-highlight-color: rgba(46, 139, 34, 0.18);
     }
     .bank-picker-item:last-child { border-bottom: none; }
-    .bank-picker-item:hover { background: var(--brand-soft); }
+    .bank-picker-item:hover, .bank-picker-item:active { background: var(--brand-soft); }
     .bank-picker-empty {
       padding: 10px 12px; text-align: center; font-size: 12.2px; font-weight: 700; color: #DC2626;
       background: var(--card, #FFFFFF);
     }
     html[data-theme="dark"] .bank-picker-dd {
       background: #111827 !important; border-color: #475569;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
-    html[data-theme="dark"] .bank-picker-item { background: #111827; }
-    html[data-theme="dark"] .bank-picker-item:hover { background: #1E293B; }
+    html[data-theme="dark"] .bank-picker-item { background: #111827; color: #F1F5F9; }
+    html[data-theme="dark"] .bank-picker-item:hover, html[data-theme="dark"] .bank-picker-item:active { background: #1E293B; }
     html[data-theme="dark"] .bank-picker-empty { background: #111827; }
     html[data-theme="dark"] .bank-picker-input.picked { background: rgba(20,83,45,0.28) !important; }
     html[data-theme="dark"] .bank-picker-input.invalid { background: rgba(127,29,29,0.28) !important; }
@@ -5153,7 +5156,7 @@
           <div class="field">
             <label id="bankTxStudentLbl">👤 ជ្រើសរើសសមណសិស្ស (ជ្រើសពីបញ្ជីធំតែប៉ុណ្ណោះ)</label>
             <div class="bank-picker-wrap">
-              <input id="bankTxStudentSearch" name="bank_pick_from_nopw" class="bank-picker-input" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="🔍 វាយ ១-២ អក្សរ រួចចុចជ្រើសឈ្មោះពីបញ្ជី..." oninput="onBankPickerInput_('txFrom')" onfocus="openBankPickerDD_('txFrom')" onblur="scheduleCloseBankPickerDD_('txFrom')">
+              <input id="bankTxStudentSearch" name="bank_pick_from_nopw" class="bank-picker-input" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="🔍 វាយ ១-២ អក្សរ រួចចុចជ្រើសឈ្មោះពីបញ្ជី..." oninput="onBankPickerInput_('txFrom')" onkeyup="onBankPickerInput_('txFrom')" oncompositionend="onBankPickerInput_('txFrom')" onfocus="openBankPickerDD_('txFrom')" onclick="openBankPickerDD_('txFrom')">
               <div id="bankTxFromDD" class="bank-picker-dd hidden"></div>
             </div>
             <div id="bankTxStudentBalHint" style="font-size:12px;color:#0F766E;font-weight:700;margin-top:4px;"></div>
@@ -5162,7 +5165,7 @@
           <div id="bankTxToWrap" class="field hidden">
             <label>📥 ផ្ទេរទៅសមណសិស្ស (ជ្រើសពីបញ្ជីធំតែប៉ុណ្ណោះ)</label>
             <div class="bank-picker-wrap">
-              <input id="bankTxToStudent" name="bank_pick_to_nopw" class="bank-picker-input" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="🔍 វាយ ១-២ អក្សរ រួចចុចជ្រើសអ្នកទទួល..." oninput="onBankPickerInput_('txTo')" onfocus="openBankPickerDD_('txTo')" onblur="scheduleCloseBankPickerDD_('txTo')">
+              <input id="bankTxToStudent" name="bank_pick_to_nopw" class="bank-picker-input" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="🔍 វាយ ១-២ អក្សរ រួចចុចជ្រើសអ្នកទទួល..." oninput="onBankPickerInput_('txTo')" onkeyup="onBankPickerInput_('txTo')" oncompositionend="onBankPickerInput_('txTo')" onfocus="openBankPickerDD_('txTo')" onclick="openBankPickerDD_('txTo')">
               <div id="bankTxToDD" class="bank-picker-dd hidden"></div>
             </div>
             <div id="bankTxToBalHint" style="font-size:12px;color:#1D4ED8;font-weight:700;margin-top:4px;"></div>
@@ -5276,7 +5279,7 @@
           <div class="field">
             <label>👤 ជ្រើសរើសសមណសិស្ស (ថ្នាក់ទាំង ៥ • ជ្រើសពីបញ្ជីតែប៉ុណ្ណោះ) *</label>
             <div class="bank-picker-wrap">
-              <input id="inpBankAppStudent" name="bank_pick_app_nopw" class="bank-picker-input" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="🔍 វាយ ១-២ អក្សរ រួចចុចជ្រើសឈ្មោះសមណសិស្ស..." oninput="onBankPickerInput_('approve5')" onfocus="openBankPickerDD_('approve5')" onblur="scheduleCloseBankPickerDD_('approve5')">
+              <input id="inpBankAppStudent" name="bank_pick_app_nopw" class="bank-picker-input" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="🔍 វាយ ១-២ អក្សរ រួចចុចជ្រើសឈ្មោះសមណសិស្ស..." oninput="onBankPickerInput_('approve5')" onkeyup="onBankPickerInput_('approve5')" oncompositionend="onBankPickerInput_('approve5')" onfocus="openBankPickerDD_('approve5')" onclick="openBankPickerDD_('approve5')">
               <div id="bankAppStudentDD" class="bank-picker-dd hidden"></div>
             </div>
             <div id="bankAppStudentBalHint" style="font-size:12px;color:#0F766E;font-weight:700;margin-top:4px;"></div>
@@ -20454,43 +20457,81 @@
       else onBankTxStudentChanged();
     }
 
+    var BANK_PICKER_POOL_ = {};
+
+    function normBankPickerText_(s) {
+      return String(s == null ? "" : s).replace(/[\u200B-\u200D\uFEFF\u00A0]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+    }
+
+    function pickBankAccountByIdx_(slot, idx) {
+      var list = BANK_PICKER_POOL_[slot] || [];
+      var item = list[idx];
+      if (!item) return;
+      setBankPickerSelection_(slot, item.name);
+    }
+
+    function closeAllBankPickerDDs_() {
+      Object.keys(BANK_PICKER_CFG).forEach(function(k) {
+        var dd = document.getElementById(BANK_PICKER_CFG[k].ddId);
+        if (dd) dd.classList.add("hidden");
+      });
+    }
+
+    (function installBankPickerOutsideClose_() {
+      if (window.__BANK_PICKER_OUTSIDE_BOUND__) return;
+      window.__BANK_PICKER_OUTSIDE_BOUND__ = true;
+      document.addEventListener("click", function(e) {
+        if (e && e.target && typeof e.target.closest === "function" && e.target.closest(".bank-picker-wrap")) return;
+        closeAllBankPickerDDs_();
+      });
+    })();
+
     function openBankPickerDD_(slot) {
       var cfg = BANK_PICKER_CFG[slot];
       if (!cfg) return;
       if (BANK_PICKER_TIMERS[slot]) { clearTimeout(BANK_PICKER_TIMERS[slot]); BANK_PICKER_TIMERS[slot] = null; }
+      // Close other picker dropdowns when opening this one
+      Object.keys(BANK_PICKER_CFG).forEach(function(k) {
+        if (k !== slot) {
+          var otherDd = document.getElementById(BANK_PICKER_CFG[k].ddId);
+          if (otherDd) otherDd.classList.add("hidden");
+        }
+      });
       var inp = document.getElementById(cfg.inpId);
       var dd = document.getElementById(cfg.ddId);
-      if (!inp || !dd || !BANK_STATE.data) return;
-      var q = (inp.value || "").trim().toLowerCase();
+      if (!inp || !dd) return;
+      if (!BANK_STATE.data || !Array.isArray(BANK_STATE.data.accounts)) {
+        dd.innerHTML = '<div class="bank-picker-empty" style="color:#0F766E;">⏳ កំពុងផ្ទុកបញ្ជីឈ្មោះសមណសិស្ស...</div>';
+        dd.classList.remove("hidden");
+        if (typeof loadBankOverview === "function") loadBankOverview(false);
+        return;
+      }
+      var q = normBankPickerText_(inp.value || "");
       var pool = (BANK_STATE.data.accounts || []).filter(function(a) {
         if (cfg.fiveOnly && (!(a.isFiveClass || a.isDroppedOut || a.hasDuplicateName) || a.isMissingFromMaster)) return false;
         if (!q) return true;
-        var hay = (a.name + " " + (a.className || "") + " " + (a.kuti || "")).toLowerCase();
+        var hay = normBankPickerText_(a.name + " " + (a.className || "") + " " + (a.kuti || ""));
         return hay.indexOf(q) !== -1;
       });
-      if (!pool.length) {
+      var shown = pool.slice(0, 40);
+      BANK_PICKER_POOL_[slot] = shown;
+      if (!shown.length) {
         dd.innerHTML = '<div class="bank-picker-empty">🚫 រកមិនឃើញឈ្មោះ «' + escapeHtml(inp.value.trim()) + '» ក្នុងបញ្ជីធំទេ — សូមជ្រើសឈ្មោះដែលមានក្នុងបញ្ជី!</div>';
       } else {
-        dd.innerHTML = pool.slice(0, 40).map(function(a) {
-          var safeNm = escapeHtml(a.name).replace(/'/g, "\\'");
+        dd.innerHTML = shown.map(function(a, idx) {
           var meta = a.isCustom ? "🏷️ គណនីភារកិច្ច" : [a.className, a.kuti].filter(Boolean).join(" • ");
-          return '<div class="bank-picker-item" onmousedown="event.preventDefault(); setBankPickerSelection_(\'' + slot + '\', \'' + safeNm + '\')">' +
+          return '<button type="button" class="bank-picker-item" onclick="pickBankAccountByIdx_(\'' + slot + '\', ' + idx + ')">' +
             '<div style="min-width:0;"><div style="font-weight:800;color:var(--ink);">' + escapeHtml(a.name) + '</div>' +
             (meta ? ('<div style="font-size:11px;color:var(--muted);">' + escapeHtml(meta) + '</div>') : '') + '</div>' +
             '<div style="font-size:11.5px;font-weight:700;color:#0F766E;white-space:nowrap;">' + fmtBankKhr_(a.khr) + (a.usd > 0 ? (' | ' + fmtBankUsd_(a.usd)) : '') + '</div>' +
-          '</div>';
+          '</button>';
         }).join("") + (pool.length > 40 ? '<div style="text-align:center;font-size:11px;color:var(--muted);padding:6px;">វាយអក្សរបន្ថែមដើម្បីបង្រួមបញ្ជី (' + toKhmer(pool.length) + ' ឈ្មោះ)...</div>' : '');
       }
       dd.classList.remove("hidden");
     }
 
     function scheduleCloseBankPickerDD_(slot) {
-      var cfg = BANK_PICKER_CFG[slot];
-      if (!cfg) return;
-      BANK_PICKER_TIMERS[slot] = setTimeout(function() {
-        var dd = document.getElementById(cfg.ddId);
-        if (dd) dd.classList.add("hidden");
-      }, 180);
+      // Kept as no-op for backward compatibility: dropdown closes on item pick or outside tap (mobile-safe!)
     }
 
     function onBankPickerInput_(slot) {
@@ -20535,10 +20576,12 @@
       onBankAppCurrencyChanged_();
       onBankAppStudentChanged_();
       document.getElementById("bankApproveWdModal").classList.remove("hidden");
+      if (!prefillStudent) openBankPickerDD_("approve5");
     }
 
     function closeBankApproveModal() {
       BANK_STATE.currentApproveRequestId = "";
+      closeAllBankPickerDDs_();
       document.getElementById("bankApproveWdModal").classList.add("hidden");
     }
 
@@ -20722,10 +20765,12 @@
       onBankTxStudentChanged();
       updateBankAfterBalancePreview_();
       document.getElementById("bankTxModal").classList.remove("hidden");
+      if (!prefillStudent) openBankPickerDD_("txFrom");
     }
 
     function closeBankTxModal() {
       BANK_STATE.currentTxRequestId = "";
+      closeAllBankPickerDDs_();
       document.getElementById("bankTxModal").classList.add("hidden");
     }
 
