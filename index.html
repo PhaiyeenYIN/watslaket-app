@@ -20257,17 +20257,104 @@
       if (!pb) return;
       var w = window.open("", "_blank");
       if (!w) { showToast("សូមអនុញ្ញាត Popup ដើម្បីបោះពុម្ព!", "err"); return; }
+      var b = pb.balances || {};
+      var khTypeMeta = function(t, amt) {
+        var u = String(t || "").toUpperCase();
+        if (u === "DEPOSIT")      return { cls: "row-dep", pill: "pill-dep", label: "➕ ដាក់ប្រាក់",       sign: "+" };
+        if (u === "TRANSFER_IN")  return { cls: "row-dep", pill: "pill-dep", label: "📥 ទទួលផ្ទេរប្រាក់", sign: "+" };
+        if (u === "WITHDRAW")     return { cls: "row-wd",  pill: "pill-wd",  label: "➖ ដកប្រាក់",         sign: "-" };
+        if (u === "TRANSFER_OUT") return { cls: "row-wd",  pill: "pill-wd",  label: "📤 ផ្ទេរប្រាក់ចេញ",  sign: "-" };
+        if (u === "REVERSAL")     return { cls: "row-rev", pill: "pill-rev", label: "↩️ ត្រឡប់ប្រតិបត្តិការ", sign: (Number(amt) >= 0 ? "+" : "") };
+        return { cls: "row-dep", pill: "pill-dep", label: u || "ប្រតិបត្តិការ", sign: "" };
+      };
       var rowsHtml = (pb.transactions || []).map(function(tx, i) {
-        return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(tx.timestamp) + '</td><td>' + escapeHtml(tx.type) + '</td><td>' +
-          fmtBankAmt_(tx.currency, tx.amount) + '</td><td>' + fmtBankAmt_(tx.currency, tx.balanceAfter) + '</td><td>' +
-          escapeHtml(tx.note || tx.category || "") + '</td><td>' + escapeHtml(tx.actor) + '</td></tr>';
+        var meta = khTypeMeta(tx.type, tx.amount);
+        var amtText = meta.sign + fmtBankAmt_(tx.currency, Math.abs(Number(tx.amount) || 0));
+        if (String(tx.type || "").toUpperCase() === "REVERSAL") {
+          amtText = (Number(tx.amount) >= 0 ? "+" : "-") + fmtBankAmt_(tx.currency, Math.abs(Number(tx.amount) || 0));
+        }
+        var revTag = tx.reversedBy ? ' <span class="rev-tag">(បានត្រឡប់)</span>' : "";
+        return '<tr class="' + meta.cls + (tx.reversedBy ? " is-rev" : "") + '">' +
+          '<td class="col-num">' + (i + 1) + '</td>' +
+          '<td class="col-ts">' + escapeHtml(tx.timestamp) + '</td>' +
+          '<td><span class="type-pill ' + meta.pill + '">' + meta.label + '</span>' + revTag + '</td>' +
+          '<td class="col-amt">' + escapeHtml(amtText) + '</td>' +
+          '<td class="col-bal">' + escapeHtml(fmtBankAmt_(tx.currency, tx.balanceAfter)) + '</td>' +
+          '<td>' + escapeHtml(tx.note || tx.category || "") + '</td>' +
+          '<td class="col-actor">' + escapeHtml(tx.actor) + '</td>' +
+        '</tr>';
       }).join("");
-      w.document.write('<!DOCTYPE html><html lang="km"><head><meta charset="utf-8"><title>សៀវភៅគណនី - ' + escapeHtml(pb.student.name) + '</title>' +
-        '<style>body{font-family:"Battambang",sans-serif;padding:20px;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}</style></head><body>' +
-        '<h2>🏦 សៀវភៅគណនីសមណសិស្ស៖ ' + escapeHtml(pb.student.name) + '</h2>' +
-        '<p>សមតុល្យបច្ចុប្បន្ន៖ <b>' + fmtBankKhr_(pb.balances.khr) + '</b> | <b>' + fmtBankUsd_(pb.balances.usd) + '</b></p>' +
-        '<table><thead><tr><th>#</th><th>កាលបរិច្ឆេទ</th><th>ប្រភេទ</th><th>ចំនួន</th><th>សមតុល្យសល់</th><th>មូលហេតុ/វិក្កយបត្រ</th><th>អ្នកទទួលខុសត្រូវ</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<script>window.onload=function(){window.print();};<\/script></body></html>');
+      if (!rowsHtml) {
+        rowsHtml = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px;border:1px solid #cbd5e1;border-radius:8px;">មិនទាន់មានប្រតិបត្តិការនៅឡើយទេ</td></tr>';
+      }
+      var subInfo = [pb.student.className, pb.student.kuti].filter(Boolean).join(" • ");
+      var printedAt = new Date().toLocaleString("en-GB", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      w.document.write(
+        '<!DOCTYPE html><html lang="km"><head><meta charset="utf-8">' +
+        '<title>សៀវភៅគណនី - ' + escapeHtml(pb.student.name) + '</title>' +
+        '<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet">' +
+        '<style>' +
+          '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+          'body { font-family: "Battambang", "Khmer OS Battambang", "Noto Sans Khmer", sans-serif; padding: 26px 28px; color: #0f172a; background: #fff; margin: 0; }' +
+          '.hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px; }' +
+          '.hdr h2 { margin: 0; font-size: 22px; color: #0f172a; line-height: 1.35; }' +
+          '.hdr-sub { font-size: 12.5px; color: #475569; margin-top: 3px; }' +
+          '.hdr-meta { text-align: right; font-size: 11.5px; color: #64748b; white-space: nowrap; }' +
+          '.kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }' +
+          '.kpi { padding: 10px 13px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #f8fafc; }' +
+          '.kpi-lbl { font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 3px; }' +
+          '.kpi-val { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }' +
+          '.kpi.dep { border-color: #16a34a; background: #f0fdf4; } .kpi.dep .kpi-lbl, .kpi.dep .kpi-val { color: #15803d; }' +
+          '.kpi.wd  { border-color: #dc2626; background: #fef2f2; } .kpi.wd  .kpi-lbl, .kpi.wd  .kpi-val { color: #b91c1c; }' +
+          '.kpi.net { border-color: #0f766e; background: #f0fdfa; } .kpi.net .kpi-lbl, .kpi.net .kpi-val { color: #115e59; }' +
+          'table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 12.5px; margin-top: 4px; }' +
+          'thead th { background: #f1f5f9; color: #334155; font-weight: 700; text-align: left; padding: 8px 10px; border-top: 1px solid #cbd5e1; border-bottom: 1.5px solid #cbd5e1; }' +
+          'thead th:first-child { border-left: 1px solid #cbd5e1; border-radius: 8px 0 0 8px; }' +
+          'thead th:last-child { border-right: 1px solid #cbd5e1; border-radius: 0 8px 8px 0; }' +
+          'tbody td { padding: 8px 10px; vertical-align: middle; background: #fff; }' +
+          'tbody tr.row-dep td { background: #f0fdf4; border-top: 1.6px solid #16a34a; border-bottom: 1.6px solid #16a34a; border-right: 1px solid #bbf7d0; }' +
+          'tbody tr.row-dep td:first-child { border-left: 5px solid #16a34a; border-radius: 8px 0 0 8px; }' +
+          'tbody tr.row-dep td:last-child { border-right: 1.6px solid #16a34a; border-radius: 0 8px 8px 0; }' +
+          'tbody tr.row-dep .col-amt { color: #15803d; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }' +
+          'tbody tr.row-wd td { background: #fef2f2; border-top: 1.6px solid #dc2626; border-bottom: 1.6px solid #dc2626; border-right: 1px solid #fecaca; }' +
+          'tbody tr.row-wd td:first-child { border-left: 5px solid #dc2626; border-radius: 8px 0 0 8px; }' +
+          'tbody tr.row-wd td:last-child { border-right: 1.6px solid #dc2626; border-radius: 0 8px 8px 0; }' +
+          'tbody tr.row-wd .col-amt { color: #dc2626; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }' +
+          'tbody tr.row-rev td { background: #fffbeb; border-top: 1.5px dashed #d97706; border-bottom: 1.5px dashed #d97706; border-right: 1px dashed #fde68a; }' +
+          'tbody tr.row-rev td:first-child { border-left: 5px solid #d97706; border-radius: 8px 0 0 8px; }' +
+          'tbody tr.row-rev td:last-child { border-right: 1.5px dashed #d97706; border-radius: 0 8px 8px 0; }' +
+          'tbody tr.row-rev .col-amt { color: #b45309; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }' +
+          'tbody tr.is-rev { opacity: 0.65; }' +
+          '.type-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }' +
+          '.pill-dep { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }' +
+          '.pill-wd  { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }' +
+          '.pill-rev { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }' +
+          '.rev-tag { font-size: 10.5px; color: #b45309; font-weight: 700; }' +
+          '.col-num { text-align: center; font-weight: 700; width: 32px; }' +
+          '.col-ts { white-space: nowrap; font-size: 11.5px; color: #334155; }' +
+          '.col-bal { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: #0f172a; }' +
+          '.col-actor { font-size: 11.5px; color: #334155; }' +
+          '.sign-row { display: flex; justify-content: space-between; margin-top: 28px; padding-top: 10px; font-size: 12px; color: #475569; }' +
+          '.sign-box { text-align: center; width: 210px; } .sign-line { border-top: 1px dashed #94a3b8; margin-top: 38px; padding-top: 4px; }' +
+          '@media print { body { padding: 12px; } @page { margin: 12mm; } }' +
+        '</style></head><body>' +
+        '<div class="hdr">' +
+          '<div><h2>🏦 សៀវភៅគណនីសមណសិស្ស៖ ' + escapeHtml(pb.student.name) + '</h2>' +
+          (subInfo ? '<div class="hdr-sub">' + escapeHtml(subInfo) + '</div>' : '') + '</div>' +
+          '<div class="hdr-meta">វត្តស្លាកែត • ធនាគារសមណសិស្ស<br>បោះពុម្ព៖ ' + escapeHtml(printedAt) + '</div>' +
+        '</div>' +
+        '<div class="kpi-row">' +
+          '<div class="kpi dep"><div class="kpi-lbl">🟢 ដាក់ប្រាក់សរុប (ចូល)</div><div class="kpi-val">+' + escapeHtml(fmtBankKhr_(b.depKhr)) + ' | +' + escapeHtml(fmtBankUsd_(b.depUsd)) + '</div></div>' +
+          '<div class="kpi wd"><div class="kpi-lbl">🔴 ដកប្រាក់សរុប (ចេញ)</div><div class="kpi-val">-' + escapeHtml(fmtBankKhr_(b.wdKhr)) + ' | -' + escapeHtml(fmtBankUsd_(b.wdUsd)) + '</div></div>' +
+          '<div class="kpi net"><div class="kpi-lbl">🏦 សមតុល្យនៅសល់បច្ចុប្បន្ន</div><div class="kpi-val">' + escapeHtml(fmtBankKhr_(b.khr)) + ' | ' + escapeHtml(fmtBankUsd_(b.usd)) + '</div></div>' +
+        '</div>' +
+        '<table><thead><tr><th>#</th><th>កាលបរិច្ឆេទ</th><th>ប្រភេទ</th><th>ចំនួនទឹកប្រាក់</th><th>សមតុល្យសល់</th><th>មូលហេតុ / វិក្កយបត្រ</th><th>អ្នកទទួលខុសត្រូវ</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+        '<div class="sign-row">' +
+          '<div class="sign-box">ហត្ថលេខាម្ចាស់គណនី<div class="sign-line">' + escapeHtml(pb.student.name) + '</div></div>' +
+          '<div class="sign-box">អ្នកគ្រប់គ្រងធនាគារ / ព្រះគ្រូ<div class="sign-line">វត្តស្លាកែត</div></div>' +
+        '</div>' +
+        '<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>'
+      );
       w.document.close();
     }
 
