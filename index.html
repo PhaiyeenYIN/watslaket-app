@@ -5007,7 +5007,7 @@
             </div>
             <div class="field">
               <label>💵 ចំនួនទឹកប្រាក់</label>
-              <input id="bankTxAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="ឧ. 50,000" style="font-variant-numeric:tabular-nums;font-weight:700;" oninput="formatBankAmountInput_(this)">
+              <input id="bankTxAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="ឧ. 50,000 ៛" style="font-variant-numeric:tabular-nums;font-weight:700;" oninput="formatBankAmountInput_(this)" onclick="clampBankAmountCaret_(this)" onfocus="clampBankAmountCaret_(this)" onkeyup="clampBankAmountCaret_(this)">
             </div>
           </div>
           <div id="bankTxQuickChips" class="bank-quick-chips" style="margin:-6px 0 12px;"></div>
@@ -19897,6 +19897,10 @@
       document.getElementById("bankTxModal").classList.add("hidden");
     }
 
+    function getBankCurrencySuffix_(cur) {
+      return (String(cur || "KHR").toUpperCase() === "USD") ? " $" : " ៛";
+    }
+
     function parseBankAmountInput_(raw) {
       var khDigits = "០១២៣៤៥៦៧៨៩";
       var s = String(raw == null ? "" : raw)
@@ -19908,6 +19912,7 @@
 
     function formatBankAmountValue_(raw, cur) {
       var isUsd = String(cur || "KHR").toUpperCase() === "USD";
+      var suffix = getBankCurrencySuffix_(cur);
       var s = parseBankAmountInput_(raw);
       if (!s) return "";
       if (isUsd) {
@@ -19917,28 +19922,54 @@
         var decPart = dotIdx === -1 ? null : s.slice(dotIdx + 1).replace(/\./g, "").slice(0, 2);
         intPart = intPart.replace(/^0+(?=\d)/, "");
         if (!intPart && decPart !== null) intPart = "0";
+        if (!intPart && decPart === null) return "";
         var fmtInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-        return decPart !== null ? (fmtInt + "." + decPart) : fmtInt;
+        return (decPart !== null ? (fmtInt + "." + decPart) : fmtInt) + suffix;
       }
       var digits = s.replace(/\..*$/, "").replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
       if (!digits) return "";
-      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + suffix;
+    }
+
+    function clampBankAmountCaret_(el) {
+      if (!el || typeof el.selectionStart !== "number" || typeof el.setSelectionRange !== "function") return;
+      var cur = (document.getElementById("bankTxCurrency") && document.getElementById("bankTxCurrency").value) || "KHR";
+      var suffix = getBankCurrencySuffix_(cur);
+      var val = el.value || "";
+      if (!val || val.slice(-suffix.length) !== suffix) return;
+      var maxPos = val.length - suffix.length;
+      if (el.selectionStart === el.selectionEnd && el.selectionStart > maxPos) {
+        el.setSelectionRange(maxPos, maxPos);
+      }
     }
 
     function formatBankAmountInput_(el) {
       if (!el) return;
       var cur = (document.getElementById("bankTxCurrency") && document.getElementById("bankTxCurrency").value) || "KHR";
+      var suffix = getBankCurrencySuffix_(cur);
+      var prev = el.dataset ? (el.dataset.prevBankAmt || "") : "";
       var oldVal = el.value || "";
       var selStart = (typeof el.selectionStart === "number") ? el.selectionStart : oldVal.length;
+
+      // Mobile/Desktop friendly Backspace: if user backspaced into the trailing " ៛" / " $", delete the last digit too
+      if (prev && prev.slice(-suffix.length) === suffix && (oldVal === prev.slice(0, -1) || oldVal === prev.slice(0, -suffix.length))) {
+        var strippedPrev = parseBankAmountInput_(prev);
+        oldVal = strippedPrev.slice(0, -1);
+        selStart = oldVal.length;
+      }
+
       var rawBefore = parseBankAmountInput_(oldVal.slice(0, selStart)).replace(/[^0-9.]/g, "");
       var formatted = formatBankAmountValue_(oldVal, cur);
-      if (oldVal === formatted) return;
-      el.value = formatted;
-      if (typeof el.setSelectionRange === "function") {
+      if (el.dataset) el.dataset.prevBankAmt = formatted;
+      if (el.value !== formatted) {
+        el.value = formatted;
+      }
+      if (typeof el.setSelectionRange === "function" && formatted) {
+        var maxPos = Math.max(0, formatted.length - suffix.length);
         var targetCount = rawBefore.length;
         var pos = 0;
         var seen = 0;
-        while (pos < formatted.length && seen < targetCount) {
+        while (pos < maxPos && seen < targetCount) {
           if (formatted.charAt(pos) !== ",") seen++;
           pos++;
         }
@@ -19950,16 +19981,23 @@
       var el = document.getElementById("bankTxAmount");
       var cur = (document.getElementById("bankTxCurrency") && document.getElementById("bankTxCurrency").value) || "KHR";
       if (!el) return;
-      el.value = formatBankAmountValue_(String(v), cur);
+      var formatted = formatBankAmountValue_(String(v), cur);
+      el.value = formatted;
+      if (el.dataset) el.dataset.prevBankAmt = formatted;
     }
 
     function onBankTxCurrencyChanged_() {
       var cur = (document.getElementById("bankTxCurrency") && document.getElementById("bankTxCurrency").value) || "KHR";
       var el = document.getElementById("bankTxAmount");
       if (el) {
-        el.placeholder = (cur === "USD") ? "ឧ. 1,250.00" : "ឧ. 50,000";
+        el.placeholder = (cur === "USD") ? "ឧ. 1,250.00 $" : "ឧ. 50,000 ៛";
         el.inputMode = (cur === "USD") ? "decimal" : "numeric";
-        if (el.value) el.value = formatBankAmountValue_(el.value, cur);
+        if (el.value) {
+          el.value = formatBankAmountValue_(el.value, cur);
+          if (el.dataset) el.dataset.prevBankAmt = el.value;
+        } else if (el.dataset) {
+          el.dataset.prevBankAmt = "";
+        }
       }
       renderBankQuickChips_();
     }
