@@ -3561,7 +3561,7 @@
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:11px;">
           <input id="myRepSearch" type="text" placeholder="🔍 ស្វែងរកឈ្មោះ..." oninput="renderMyReportBody()" style="flex:1; min-width:150px; padding:8px 11px; font-size:13px;">
           <button type="button" class="btn btn-outline btn-sm" onclick="copyMyReportText()">📋 ចម្លង</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ បោះពុម្ព</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="printWithDigitalSignatures_()">🖨️ បោះពុម្ព</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="loadMyReport()">🔄</button>
         </div>
       </div>
@@ -3754,7 +3754,7 @@
           <button id="btnToggleLock" class="btn btn-outline btn-sm" onclick="toggleScorePeriodLock()">🔒 ចាក់សោពិន្ទុ</button>
           <button id="btnEditResSheet" class="btn btn-outline btn-sm" onclick="toggleSheetEditMode('resTableWrap', 'btnEditResSheet', 'btnResetResSheet')">✏️ កែ &amp; រំកិល</button>
           <button id="btnResetResSheet" class="btn btn-outline btn-sm hidden" onclick="resetSheetEdits('resTableWrap')">↺ ដើមវិញ</button>
-          <button id="btnPrintInline" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ បោះពុម្ព</button>
+          <button id="btnPrintInline" class="btn btn-outline btn-sm" onclick="printWithDigitalSignatures_()">🖨️ បោះពុម្ព</button>
           <button class="btn btn-outline btn-sm" onclick="loadAdminResults()">🔄</button>
         </div>
       </div>
@@ -4170,7 +4170,7 @@
           <button id="repBtnCopy" class="btn btn-outline btn-sm hidden" onclick="copyActiveControlText()">📋 ចម្លង</button>
           <button id="btnEditRepSheet" class="btn btn-outline btn-sm" onclick="toggleSheetEditMode('ccOutputBody', 'btnEditRepSheet', 'btnResetRepSheet')">✏️ កែ &amp; រំកិល</button>
           <button id="btnResetRepSheet" class="btn btn-outline btn-sm hidden" onclick="resetSheetEdits('ccOutputBody')">↺ ដើមវិញ</button>
-          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ បោះពុម្ព</button>
+          <button class="btn btn-outline btn-sm" onclick="printWithDigitalSignatures_()">🖨️ បោះពុម្ព</button>
           <button class="btn btn-outline btn-sm" onclick="refreshCurrentReport()">🔄</button>
         </div>
         <div id="ccOutputBody" class="cc-output-body"></div>
@@ -4254,7 +4254,7 @@
           <button class="btn btn-outline btn-sm" onclick="copyAlertsText()">📋 ចម្លង</button>
           <button id="btnEditAlertSheet" class="btn btn-outline btn-sm" onclick="toggleSheetEditMode('alertTableWrap', 'btnEditAlertSheet', 'btnResetAlertSheet')">✏️ កែ &amp; រំកិល</button>
           <button id="btnResetAlertSheet" class="btn btn-outline btn-sm hidden" onclick="resetSheetEdits('alertTableWrap')">↺ ដើមវិញ</button>
-          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ បោះពុម្ព</button>
+          <button class="btn btn-outline btn-sm" onclick="printWithDigitalSignatures_()">🖨️ បោះពុម្ព</button>
           <button class="btn btn-outline btn-sm" onclick="loadAlertsSection()">🔄</button>
         </div>
       </div>
@@ -4379,6 +4379,81 @@
             </div>
           </div>
           <div id="notifPrefsList"><div class="loader loader-anim">សូមរងចាំ</div></div>
+        </div>
+
+        <!-- OWNER-ONLY: MULTI-BOT & RECIPIENT TELEGRAM ROUTER -->
+        <div id="ownerTgRouterCard" class="panel hidden" style="margin-top:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;font-size:17px;">🤖 គ្រប់គ្រង Telegram Bots &amp; អ្នកទទួលសារ (OWNER Only)</h3>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">ជ្រើសរើស Bot និងអ្នកទទួលសម្រាប់ប្រភេទសារនីមួយៗ — បំបែក Bank Bot ដាច់ដោយឡែកពីសារចូលប្រព័ន្ធ និងរបាយការណ៍!</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="reloadOwnerTgRouterWithGuard_()">🔄 ផ្ទុកឡើងវិញ</button>
+          </div>
+
+          <div id="tgRouterFailureBanner" class="hidden" style="background:#FEF2F2;border:1.5px solid #F87171;border-radius:12px;padding:10px 12px;margin-bottom:12px;"></div>
+          <div id="tgRouterUnsavedBanner" class="hidden" style="background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:12px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;color:#92400E;font-weight:700;">
+            ⚠️ អ្នកមានការផ្លាស់ប្តូរការជ្រើសរើស Bot/អ្នកទទួល ដែលមិនទាន់រក្សាទុក — កុំភ្លេចចុចប៊ូតុង «💾 រក្សាទុកការកំណត់ Bot &amp; អ្នកទទួល» ខាងក្រោម!
+          </div>
+          <div id="tgRouterConflictBanner" class="hidden" style="background:#FEF2F2;border:1.5px solid #EF4444;border-radius:12px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;color:#991B1B;font-weight:700;"></div>
+
+          <!-- 1. BOTS LIST -->
+          <div style="border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:6px;">🤖 ១. បញ្ជី Telegram Bots (អតិបរមា ៣០ Bot — Bot ថ្មីសម្រាប់តែផ្ញើសារ មិនប៉ះ Webhook ទេ)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <input id="inpTgNewBotName" type="text" placeholder="ឈ្មោះ Bot (ឧ. Bot សុវត្ថិភាព / Bot របាយការណ៍)..." style="flex:1;min-width:170px;" autocomplete="off">
+              <input id="inpTgNewBotToken" type="password" placeholder="បិទភ្ជាប់ Bot Token ពី @BotFather..." style="flex:1.2;min-width:190px;" autocomplete="new-password">
+              <button type="button" id="btnTgAddBot" class="btn btn-primary btn-sm" onclick="addOwnerTgBotUI_()">➕ បន្ថែម Bot</button>
+            </div>
+            <div id="tgBankBotTokenInlineBox" class="hidden" style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:12px;padding:10px;margin-bottom:10px;">
+              <div style="font-size:12.5px;font-weight:800;color:#166534;margin-bottom:6px;">🔑 កំណត់ Token សម្រាប់ Bank Bot (ប្រអប់សម្ងាត់ — មិនបង្ហាញ Token)</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input id="inpTgBankBotTokenInline" type="password" placeholder="បិទភ្ជាប់ Bank Bot Token ពី @BotFather..." style="flex:1;min-width:200px;" autocomplete="new-password">
+                <button type="button" id="btnTgSaveBankBotInline" class="btn btn-green btn-sm" onclick="submitInlineBankBotTokenUI_()">✅ រក្សាទុក Bank Bot</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeInlineBankBotTokenUI_()">បោះបង់</button>
+              </div>
+            </div>
+            <div id="tgRouterBotsList"><div class="loader loader-anim">សូមរងចាំ</div></div>
+          </div>
+
+          <!-- 1B. PEOPLE & GROUPS LIST -->
+          <div style="border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">👥 ២. បញ្ជីអ្នកទទួល &amp; គ្រុប Telegram (អតិបរមា ១០០)</div>
+            <div style="font-size:12px;color:#475569;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:10px;">
+              ℹ️ <b>វិធីរក Telegram ID៖</b> បើក Telegram → ស្វែងរក <b>@userinfobot</b> ហើយចុច Start ដើម្បីមើលលេខ ID ផ្ទាល់ខ្លួន (លេខសុទ្ធ ឧ. <code>706667988</code>)។ សម្រាប់គ្រុប ID ចាប់ផ្តើមដោយសញ្ញាដក <code>-</code> (ឧ. <code>-1001234567890</code>)។<br>
+              🔒 ការបន្ថែម Telegram ID ផ្តល់តែសារជូនដំណឹងប៉ុណ្ណោះ — មិនអាចប្រើពាក្យបញ្ជា ប៊ូតុង ឬចូលប្រព័ន្ធបានឡើយ។ អ្នកទទួលធនាគារប្រើបញ្ជីតែមួយជាមួយផ្ទាំង Telegram ធនាគារ។
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <input id="inpTgNewPeerName" type="text" placeholder="ឈ្មោះបុគ្គល ឬ ឈ្មោះគ្រុប..." style="flex:1;min-width:160px;" autocomplete="off">
+              <input id="inpTgNewPeerId" type="text" placeholder="Telegram ID (បុគ្គល: 706667988 • គ្រុប: -100...)" style="flex:1;min-width:180px;" autocomplete="off">
+              <button type="button" id="btnTgAddPeer" class="btn btn-primary btn-sm" onclick="addOwnerTgPeerUI_()">➕ បន្ថែមអ្នកទទួល</button>
+            </div>
+            <div id="tgRouterPeersList"><div class="loader loader-anim">សូមរងចាំ</div></div>
+          </div>
+
+          <!-- 2. MESSAGE GROUPS ROUTING -->
+          <div style="border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <div style="font-weight:800;font-size:14.5px;">🧭 ៣. ជ្រើសរើស Bot &amp; អ្នកទទួលតាមប្រភេទសារ</div>
+                <div style="font-size:12px;color:var(--muted);">ប្រភេទធនាគារ និងសុវត្ថិភាព អនុញ្ញាតតែគណនីបុគ្គល (ហាមគ្រុប) ហើយ OWNER ទទួលជានិច្ច។ ប៊ូតុង «សាកល្បង» ផ្ញើតែទៅ OWNER ផ្ទាល់ខ្លួនប៉ុណ្ណោះ។</div>
+              </div>
+              <button type="button" id="btnTgSaveRoutes" class="btn btn-green btn-sm" onclick="saveOwnerTgRoutesUI_()">💾 រក្សាទុកការកំណត់ Bot &amp; អ្នកទទួល</button>
+            </div>
+            <div id="tgRouterGroupsList"><div class="loader loader-anim">សូមរងចាំ</div></div>
+          </div>
+
+          <!-- LOCKED TO MAIN BOT -->
+          <div style="border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px;background:#F8FAFC;">
+            <div style="font-weight:800;font-size:13.5px;margin-bottom:6px;">🔒 ចាក់សោ Bot មេ (មិនអាចប្តូរ Bot បានទេ)</div>
+            <div id="tgRouterLockedList" style="font-size:12.5px;color:#475569;"></div>
+          </div>
+
+          <!-- RECENT AUDIT TRAIL -->
+          <details style="font-size:12px;color:var(--muted);">
+            <summary style="cursor:pointer;font-weight:700;">📜 ប្រវត្តិការកែប្រែ Telegram Router</summary>
+            <div id="tgRouterAuditList" style="margin-top:8px;"></div>
+          </details>
         </div>
       </div>
 
@@ -5564,7 +5639,7 @@
           </div>
           <div class="field">
             <label>🤖 Bank Bot Token ដាច់ដោយឡែក (ទុកទទេ = រក្សា Bot បច្ចុប្បន្ន)</label>
-            <input id="inpBankTgToken" name="bank_tg_bot_token_nopw" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" style="-webkit-text-security:disc;" placeholder="ឧ. 123456789:ABCdef... (ស្រេចចិត្ត)">
+            <input id="inpBankTgToken" name="bank_tg_bot_token_nopw" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="ឧ. 123456789:ABCdef... (ស្រេចចិត្ត)">
           </div>
           <div class="field">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
@@ -6344,6 +6419,7 @@
     }
 
     function applyLoggedInSession(res, initialView) {
+      clearUserSessionMemory_();
       var loginPassEl_ = document.getElementById("inpPass");
       if (loginPassEl_) loginPassEl_.value = "";
       STATE.token = res.token; STATE.user = res.user;
@@ -6357,11 +6433,9 @@
       var canOpenLeaveModal = canViewDash || canManageLeave;
       DASH_STATE.data = null;
       DASH_STATE.lastLoadedDate = "";
-      loadGlobalHeaderStyle();
-      loadIdCardLayoutStyle();
+      DASH_STATE.prefetchTriggered = false;
+      hydrateCachedStartupStyles_();
       if (isAdmin) {
-        loadReportsMenuLayout();
-        loadDigitalSignatures(false);
         installDigitalSignatureObserver();
       }
       installGlobalHeaderObserver();
@@ -6399,8 +6473,7 @@
       var btnTestTg = document.getElementById("btnTestNotifTg");
       if (btnTestTg) btnTestTg.classList.toggle("hidden", !isAdmin);
       startNotificationPolling_();
-      loadHandoverData(true);
-      loadOwnerGovernance(true);
+      loadStartupBundle_();
       document.getElementById("lblDateKhmer").textContent = res.todayKhmer;
       document.getElementById("adminDateWrap").classList.toggle("hidden", !isAdmin);
       if (isAdmin) document.getElementById("inpAdminDate").value = res.todayIso;
@@ -6506,7 +6579,10 @@
       document.getElementById("appView").classList.remove("hidden");
       applyAppTheme_(APP_THEME_MODE);
       switchMainView(startView);
-      scheduleBackgroundPrefetch();
+      if (startView !== "dashboard") {
+        // Non-dashboard landing views do not wait for dashboard; still keep startup clean (no early attendance race!)
+        DASH_STATE.prefetchTriggered = true;
+      }
       if (hasInitQr) {
         var initQrVal = window.__INIT_QR__;
         window.__INIT_QR__ = "";
@@ -6745,6 +6821,11 @@
 
     function doLogout(reasonMsgOpt) {
       var tok = STATE.token;
+      clearUserSessionMemory_();
+      if (typeof NOTIF_STATE === "object" && NOTIF_STATE && NOTIF_STATE.timer) {
+        clearInterval(NOTIF_STATE.timer);
+        NOTIF_STATE.timer = null;
+      }
       clearLocalSession();
       STATE.token = null; STATE.user = null; STATE.students = []; STATE.scoreStudents = [];
       var inpP = document.getElementById("inpPass");
@@ -6830,49 +6911,281 @@
       }
     }
 
+    var SESSION_GEN_ = 0;
+    var STARTUP_BUNDLE_STATE_ = { inFlightGen: 0, fallbackUsedGen: 0, retryUsedGen: 0, retryTimer: null };
+    var POLL_BUNDLE_STATE_ = { inFlightGen: 0, useLegacyFallback: false };
+
+    function isUnknownApiMethodError_(errOrRes) {
+      var txt = "";
+      if (errOrRes && typeof errOrRes === "object") {
+        txt = String(errOrRes.error || errOrRes.message || "");
+      } else {
+        txt = String(errOrRes || "");
+      }
+      return /unknown api method|script function not found/i.test(txt);
+    }
+
+    function clearUserSessionMemory_() {
+      SESSION_GEN_++;
+      if (STARTUP_BUNDLE_STATE_.retryTimer) {
+        clearTimeout(STARTUP_BUNDLE_STATE_.retryTimer);
+        STARTUP_BUNDLE_STATE_.retryTimer = null;
+      }
+      STARTUP_BUNDLE_STATE_.inFlightGen = 0;
+      STARTUP_BUNDLE_STATE_.fallbackUsedGen = 0;
+      STARTUP_BUNDLE_STATE_.retryUsedGen = 0;
+      POLL_BUNDLE_STATE_.inFlightGen = 0;
+      POLL_BUNDLE_STATE_.useLegacyFallback = false;
+
+      if (typeof NOTIF_STATE === "object" && NOTIF_STATE) {
+        NOTIF_STATE.items = [];
+        NOTIF_STATE.unreadCount = 0;
+        NOTIF_STATE.prefs = null;
+        NOTIF_STATE.tgPushPrefs = null;
+        NOTIF_STATE.isAdmin = false;
+        NOTIF_STATE.open = false;
+        NOTIF_STATE.loadedOnce = false;
+        NOTIF_STATE.seenTopId = "";
+        if (typeof updateBellBadgeUI_ === "function") updateBellBadgeUI_();
+        var np = document.getElementById("notifCenterPanel");
+        if (np) np.classList.add("hidden");
+      }
+      if (typeof HANDOVER_STATE === "object" && HANDOVER_STATE) {
+        HANDOVER_STATE.data = null;
+        HANDOVER_STATE.loading = false;
+        if (typeof renderHandoverPendingBanner_ === "function") renderHandoverPendingBanner_();
+      }
+      if (typeof OWNER_GOV_STATE === "object" && OWNER_GOV_STATE) {
+        OWNER_GOV_STATE.incomingPending = [];
+        OWNER_GOV_STATE.outgoingPending = [];
+        OWNER_GOV_STATE.recentHistory = [];
+        OWNER_GOV_STATE.callerIsOwner = false;
+        OWNER_GOV_STATE.hasAnyOwner = true;
+        OWNER_GOV_STATE.busyId = "";
+        if (typeof renderOwnerGovTopBanner_ === "function") renderOwnerGovTopBanner_();
+        if (typeof renderOwnerGovAdminBox_ === "function") renderOwnerGovAdminBox_();
+      }
+      if (typeof DIGISIG_STATE === "object" && DIGISIG_STATE) {
+        DIGISIG_STATE.loaded = false;
+        DIGISIG_STATE.loading = false;
+        DIGISIG_STATE.loadingGen = 0;
+        DIGISIG_STATE._waiters = [];
+        DIGISIG_STATE.dataUris = { principalSig: "", stamp: "", teachers: {} };
+        DIGISIG_STATE.approvals = [];
+        if (DIGISIG_STATE.config && typeof DIGISIG_STATE.config === "object") {
+          DIGISIG_STATE.config.enabled = true;
+          DIGISIG_STATE.config.principalName = "";
+          DIGISIG_STATE.config.principalSigFileId = "";
+          DIGISIG_STATE.config.stampFileId = "";
+          DIGISIG_STATE.config.teachers = {};
+        }
+      }
+      if (typeof LEAVE_PASS_STATE === "object" && LEAVE_PASS_STATE) {
+        LEAVE_PASS_STATE.data = null;
+      }
+      if (typeof BANK_STATE === "object" && BANK_STATE) {
+        BANK_STATE.data = null;
+        BANK_STATE.loadingOverview = false;
+        BANK_STATE.lastError = "";
+      }
+    }
+
+    function hydrateCachedStartupStyles_() {
+      try {
+        var rawH = localStorage.getItem("wslk_global_header_style");
+        if (rawH) {
+          var pH = JSON.parse(rawH);
+          if (pH && typeof pH === "object") GLOBAL_HEADER_STYLE = pH;
+        }
+      } catch (ignoreH) {}
+      try {
+        var rawId = localStorage.getItem("wslk_idcard_layout_style");
+        if (rawId) {
+          var pId = JSON.parse(rawId);
+          if (pId && typeof pId === "object") IDCARD_LAYOUT_STYLE = pId;
+        }
+      } catch (ignoreId) {}
+      try {
+        if (STATE.user && STATE.user.role === "ADMIN") {
+          var rawRep = localStorage.getItem("wat_slaket_reports_menu_v1");
+          if (rawRep) {
+            var pRep = JSON.parse(rawRep);
+            if (pRep && typeof pRep === "object" && typeof applyReportsMenuLayout === "function") applyReportsMenuLayout(pRep);
+          }
+        }
+      } catch (ignoreRep) {}
+    }
+
+    function applyNotificationsRes_(res) {
+      if (!res || !res.ok) return;
+      var prevTopId = NOTIF_STATE.seenTopId;
+      var wasLoaded = NOTIF_STATE.loadedOnce;
+      NOTIF_STATE.items = res.items || [];
+      NOTIF_STATE.unreadCount = res.unreadCount || 0;
+      NOTIF_STATE.prefs = res.prefs || {};
+      NOTIF_STATE.tgPushPrefs = res.tgPushPrefs || {};
+      NOTIF_STATE.isAdmin = !!res.isAdmin;
+      NOTIF_STATE.loadedOnce = true;
+
+      var newest = NOTIF_STATE.items[0];
+      if (newest) NOTIF_STATE.seenTopId = newest.id;
+      updateBellBadgeUI_();
+
+      // Pop up important live announcement if a brand-new unread important alert arrived!
+      if (wasLoaded && newest && newest.id !== prevTopId && !newest.isRead && newest.important) {
+        showToast("🔔 " + newest.title + (newest.body ? (" — " + newest.body) : ""), "ok");
+      }
+
+      if (NOTIF_STATE.open) renderNotifCenterList_();
+      if (STATE.activeView === "userSettings") renderNotificationPrefsPage_();
+    }
+
     function fetchNotifications_(silent) {
       if (!STATE.token) return;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
       google.script.run
         .withSuccessHandler(function(res) {
-          if (!res || !res.ok) return;
-          var prevTopId = NOTIF_STATE.seenTopId;
-          var wasLoaded = NOTIF_STATE.loadedOnce;
-          NOTIF_STATE.items = res.items || [];
-          NOTIF_STATE.unreadCount = res.unreadCount || 0;
-          NOTIF_STATE.prefs = res.prefs || {};
-          NOTIF_STATE.tgPushPrefs = res.tgPushPrefs || {};
-          NOTIF_STATE.isAdmin = !!res.isAdmin;
-          NOTIF_STATE.loadedOnce = true;
-
-          var newest = NOTIF_STATE.items[0];
-          if (newest) NOTIF_STATE.seenTopId = newest.id;
-          updateBellBadgeUI_();
-
-          // Pop up important live announcement if a brand-new unread important alert arrived!
-          if (wasLoaded && newest && newest.id !== prevTopId && !newest.isRead && newest.important) {
-            showToast("🔔 " + newest.title + (newest.body ? (" — " + newest.body) : ""), "ok");
-          }
-
-          if (NOTIF_STATE.open) renderNotifCenterList_();
-          if (STATE.activeView === "userSettings") renderNotificationPrefsPage_();
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          applyNotificationsRes_(res);
         })
         .apiGetNotifications(STATE.token);
+    }
+
+    function runLegacyStartupFallbackOnce_(expectedGen) {
+      var myGen = (typeof expectedGen === "number") ? expectedGen : SESSION_GEN_;
+      if (myGen !== SESSION_GEN_ || STARTUP_BUNDLE_STATE_.fallbackUsedGen === myGen || !STATE.token) return;
+      STARTUP_BUNDLE_STATE_.fallbackUsedGen = myGen;
+      POLL_BUNDLE_STATE_.useLegacyFallback = true;
+      loadGlobalHeaderStyle();
+      loadIdCardLayoutStyle();
+      if (STATE.user && STATE.user.role === "ADMIN") loadReportsMenuLayout();
+      fetchNotifications_(true);
+      loadHandoverData(true);
+      loadOwnerGovernance(true);
+    }
+
+    function scheduleStartupBundleRetryOnce_(myGen) {
+      if (myGen !== SESSION_GEN_ || STARTUP_BUNDLE_STATE_.retryUsedGen === myGen || !STATE.token) return;
+      STARTUP_BUNDLE_STATE_.retryUsedGen = myGen;
+      if (STARTUP_BUNDLE_STATE_.retryTimer) clearTimeout(STARTUP_BUNDLE_STATE_.retryTimer);
+      STARTUP_BUNDLE_STATE_.retryTimer = setTimeout(function() {
+        STARTUP_BUNDLE_STATE_.retryTimer = null;
+        if (myGen !== SESSION_GEN_ || !STATE.token) return;
+        loadStartupBundle_();
+      }, 4000);
+    }
+
+    function applyBundleParts_(res) {
+      if (!res || !res.ok) return;
+      if (res.headerStyle && res.headerStyle.ok && res.headerStyle.style) {
+        GLOBAL_HEADER_STYLE = res.headerStyle.style;
+        try { localStorage.setItem("wslk_global_header_style", JSON.stringify(res.headerStyle.style)); } catch (ignoreH) {}
+        if (typeof applyGlobalHeaderStyleToRoot === "function") applyGlobalHeaderStyleToRoot(document);
+      }
+      if (res.idCardLayout && res.idCardLayout.ok && res.idCardLayout.layout) {
+        IDCARD_LAYOUT_STYLE = res.idCardLayout.layout;
+        try { localStorage.setItem("wslk_idcard_layout_style", JSON.stringify(res.idCardLayout.layout)); } catch (ignoreId) {}
+        if (typeof RESULTS_STATE !== "undefined" && RESULTS_STATE && RESULTS_STATE.mode === "idCards" && typeof renderIdCardsPreview === "function") {
+          renderIdCardsPreview();
+        }
+      }
+      if (res.reportsMenuLayout && res.reportsMenuLayout.ok && res.reportsMenuLayout.layout && STATE.user && STATE.user.role === "ADMIN") {
+        if (typeof applyReportsMenuLayout === "function") applyReportsMenuLayout(res.reportsMenuLayout.layout);
+        try { localStorage.setItem("wat_slaket_reports_menu_v1", JSON.stringify(res.reportsMenuLayout.layout)); } catch (ignoreRp) {}
+      }
+      if (res.notifications && res.notifications.ok) {
+        applyNotificationsRes_(res.notifications);
+      }
+      if (res.handover && res.handover.ok && typeof applyHandoverDataRes_ === "function") {
+        applyHandoverDataRes_(res.handover);
+      }
+      if (res.governance && res.governance.ok && typeof applyOwnerGovernanceRes_ === "function") {
+        applyOwnerGovernanceRes_(res.governance);
+      }
+    }
+
+    function loadStartupBundle_() {
+      if (!STATE.token) return;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      if (STARTUP_BUNDLE_STATE_.inFlightGen === myGen) return;
+      STARTUP_BUNDLE_STATE_.inFlightGen = myGen;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          STARTUP_BUNDLE_STATE_.inFlightGen = 0;
+          if (!res) { scheduleStartupBundleRetryOnce_(myGen); return; }
+          if (res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res.ok) {
+            if (isUnknownApiMethodError_(res)) runLegacyStartupFallbackOnce_(myGen);
+            else scheduleStartupBundleRetryOnce_(myGen);
+            return;
+          }
+          applyBundleParts_(res);
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          STARTUP_BUNDLE_STATE_.inFlightGen = 0;
+          if (isUnknownApiMethodError_(err)) {
+            // Real old server that does not know apiGetStartupBundle: fall back ONCE, never loop!
+            runLegacyStartupFallbackOnce_(myGen);
+          } else {
+            // Internet / transient error: retry the single bundle ONCE after 4s (do not switch to 6 legacy calls!)
+            scheduleStartupBundleRetryOnce_(myGen);
+          }
+        })
+        .apiGetStartupBundle(STATE.token, "startup");
+    }
+
+    function runCombinedMinutePoll_() {
+      if (document.hidden || !STATE.token) return;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      if (POLL_BUNDLE_STATE_.inFlightGen === myGen) return;
+      if (POLL_BUNDLE_STATE_.useLegacyFallback) {
+        fetchNotifications_(true);
+        loadHandoverData(true);
+        loadOwnerGovernance(true);
+        return;
+      }
+      POLL_BUNDLE_STATE_.inFlightGen = myGen;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          POLL_BUNDLE_STATE_.inFlightGen = 0;
+          if (!res) return;
+          if (res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res.ok) {
+            if (isUnknownApiMethodError_(res)) {
+              POLL_BUNDLE_STATE_.useLegacyFallback = true;
+              fetchNotifications_(true);
+              loadHandoverData(true);
+              loadOwnerGovernance(true);
+            }
+            return;
+          }
+          applyBundleParts_(res);
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          POLL_BUNDLE_STATE_.inFlightGen = 0;
+          // Only fall back to 3 legacy requests when server really reports Unknown API method!
+          if (isUnknownApiMethodError_(err)) {
+            POLL_BUNDLE_STATE_.useLegacyFallback = true;
+            fetchNotifications_(true);
+            loadHandoverData(true);
+            loadOwnerGovernance(true);
+          }
+        })
+        .apiGetStartupBundle(STATE.token, "poll");
     }
 
     function startNotificationPolling_() {
       if (NOTIF_STATE.timer) clearInterval(NOTIF_STATE.timer);
       NOTIF_STATE.loadedOnce = false;
       NOTIF_STATE.seenTopId = "";
-      // Stagger initial notification fetch slightly so primary attendance/dashboard loads immediately with zero RPC contention!
-      setTimeout(function() {
-        if (STATE.token) fetchNotifications_(true);
-      }, 1200);
+      POLL_BUNDLE_STATE_.inFlightGen = 0;
       NOTIF_STATE.timer = setInterval(function() {
-        if (!document.hidden && STATE.token) {
-          fetchNotifications_(true);
-          loadHandoverData(true);
-          loadOwnerGovernance(true);
-        }
+        runCombinedMinutePoll_();
       }, 60000);
     }
 
@@ -7134,12 +7447,682 @@
       if (ACTIVE_SETTINGS_TAB === "notifications") {
         renderNotificationPrefsPage_();
         fetchNotifications_(true);
+        var isRealOwnNotif = !!(STATE.user && STATE.user.isOwner && !STATE.user.isImpersonating);
+        var tgCard = document.getElementById("ownerTgRouterCard");
+        if (tgCard) tgCard.classList.toggle("hidden", !isRealOwnNotif);
+        if (isRealOwnNotif) loadOwnerTgRouterUI_();
       } else if (ACTIVE_SETTINGS_TAB === "devices") {
         loadDevicesSecurityTabUI_();
       } else if (ACTIVE_SETTINGS_TAB === "admin") {
         loadAdminDashboard();
       }
     }
+
+    // ==================== OWNER TELEGRAM BOT & RECIPIENT ROUTER UI ====================
+    var TG_ROUTER_UI_STATE_ = { loaded: false, rev: 0, data: null, draftRoutes: {}, serverBaseline: {}, dirty: false, conflictGroups: [] };
+
+    function normalizeTgRouteForCmp_(rt) {
+      var bid = String((rt && rt.botId) || "").trim();
+      var recs = Array.isArray(rt && rt.receivers) ? rt.receivers.map(function(x) { return String(x).trim(); }).filter(Boolean).sort() : [];
+      return bid + "|" + recs.join(",");
+    }
+
+    function recomputeTgRouterDirty_() {
+      var keys = Object.keys(TG_ROUTER_UI_STATE_.serverBaseline || {});
+      var dirty = false;
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (normalizeTgRouteForCmp_(TG_ROUTER_UI_STATE_.draftRoutes[k]) !== normalizeTgRouteForCmp_(TG_ROUTER_UI_STATE_.serverBaseline[k])) {
+          dirty = true;
+          break;
+        }
+      }
+      TG_ROUTER_UI_STATE_.dirty = dirty;
+      updateTgRouterUnsavedBanner_();
+    }
+
+    function updateTgRouterUnsavedBanner_() {
+      var el = document.getElementById("tgRouterUnsavedBanner");
+      if (el) el.classList.toggle("hidden", !TG_ROUTER_UI_STATE_.dirty);
+      var cEl = document.getElementById("tgRouterConflictBanner");
+      if (cEl) {
+        var cg = TG_ROUTER_UI_STATE_.conflictGroups || [];
+        if (cg.length > 0) {
+          cEl.classList.remove("hidden");
+          cEl.innerHTML = "⚠️ ការកំណត់ត្រូវបានកែប្រែនៅផ្ទាំងផ្សេងទៀតព្រមគ្នា! ប្រព័ន្ធបានផ្ទុកតម្លៃថ្មីពី Server សម្រាប់ក្រុមសារខាងក្រោម — សូមជ្រើសរើសម្តងទៀត៖ <b>" + escapeHtml(cg.join(" • ")) + "</b>";
+        } else {
+          cEl.classList.add("hidden");
+          cEl.innerHTML = "";
+        }
+      }
+    }
+
+    function reloadOwnerTgRouterWithGuard_() {
+      if (TG_ROUTER_UI_STATE_.dirty) {
+        if (!confirm("⚠️ អ្នកមានការជ្រើសរើស Bot/អ្នកទទួល ដែលមិនទាន់រក្សាទុក!\n\nតើអ្នកពិតជាចង់ផ្ទុកឡើងវិញ ហើយបោះបង់ការផ្លាស់ប្តូរទាំងនោះមែនទេ?")) return;
+      }
+      TG_ROUTER_UI_STATE_.dirty = false;
+      TG_ROUTER_UI_STATE_.conflictGroups = [];
+      updateTgRouterUnsavedBanner_();
+      loadOwnerTgRouterUI_({ preserveDraft: false });
+    }
+
+    function openInlineBankBotTokenUI_() {
+      var box = document.getElementById("tgBankBotTokenInlineBox");
+      var inp = document.getElementById("inpTgBankBotTokenInline");
+      if (inp) inp.value = "";
+      if (box) box.classList.remove("hidden");
+      if (inp) try { inp.focus(); } catch (ignore) {}
+    }
+
+    function closeInlineBankBotTokenUI_() {
+      var box = document.getElementById("tgBankBotTokenInlineBox");
+      var inp = document.getElementById("inpTgBankBotTokenInline");
+      if (inp) inp.value = "";
+      if (box) box.classList.add("hidden");
+    }
+
+    function submitInlineBankBotTokenUI_() {
+      var inp = document.getElementById("inpTgBankBotTokenInline");
+      var tok = inp ? inp.value.trim() : "";
+      if (!tok) { showToast("⚠️ សូមបញ្ចូល Bank Bot Token ពី @BotFather!", "err"); return; }
+      addOwnerTgBotUI_("bank", tok);
+    }
+
+    // Fix 6: 3-way merge when reloading with unsaved choices (prevDraft vs prevBaseline vs freshServer)
+    function mergeOwnerTgRouterReload_(res, prevDraftSnapshot, prevBaselineSnapshot) {
+      var validBotSet = {};
+      (res.bots || []).forEach(function(b) { if (b.configured) validBotSet[b.id] = true; });
+      var validPeerMap = {};
+      (res.peers || []).forEach(function(p) { validPeerMap[p.id] = p; });
+      var ownerIds = res.ownerIds || [];
+
+      var nextBaseline = {};
+      var nextDraft = {};
+      var conflicts = [];
+
+      (res.groups || []).forEach(function(g) {
+        var serverNow = { botId: g.botId, receivers: (g.receivers || []).slice() };
+        nextBaseline[g.key] = { botId: serverNow.botId, receivers: serverNow.receivers.slice() };
+
+        var prevDraft = prevDraftSnapshot && prevDraftSnapshot[g.key];
+        var prevBase = prevBaselineSnapshot && prevBaselineSnapshot[g.key];
+        if (!prevDraft || !prevBase) {
+          nextDraft[g.key] = { botId: serverNow.botId, receivers: serverNow.receivers.slice() };
+          return;
+        }
+
+        var ownerChanged = normalizeTgRouteForCmp_(prevDraft) !== normalizeTgRouteForCmp_(prevBase);
+        var serverChanged = normalizeTgRouteForCmp_(serverNow) !== normalizeTgRouteForCmp_(prevBase);
+
+        if (!ownerChanged) {
+          // Case 2: Group not changed here -> always adopt server's new value!
+          nextDraft[g.key] = { botId: serverNow.botId, receivers: serverNow.receivers.slice() };
+        } else if (!serverChanged) {
+          // Case 1: Changed here, NOT changed on server -> keep owner's choice (filtering any deleted bot/peer)!
+          var keptBot = validBotSet[prevDraft.botId] ? prevDraft.botId : serverNow.botId;
+          var keptRecs = [];
+          var seenK = {};
+          if (g.lockOwner) {
+            ownerIds.forEach(function(oid) { if (!seenK[oid]) { seenK[oid] = true; keptRecs.push(oid); } });
+          }
+          (prevDraft.receivers || []).forEach(function(rid) {
+            var p = validPeerMap[rid];
+            if (!p || seenK[rid]) return;
+            if (!g.allowGroups && p.type === "group") return;
+            seenK[rid] = true;
+            keptRecs.push(rid);
+          });
+          if (keptRecs.length === 0) keptRecs = serverNow.receivers.slice();
+          nextDraft[g.key] = { botId: keptBot, receivers: keptRecs };
+        } else {
+          // Case 3: Changed in BOTH places -> take server's value and clearly tell owner which group must be chosen again!
+          nextDraft[g.key] = { botId: serverNow.botId, receivers: serverNow.receivers.slice() };
+          conflicts.push(g.khName || g.key);
+        }
+      });
+
+      return { nextBaseline: nextBaseline, nextDraft: nextDraft, conflicts: conflicts };
+    }
+
+    function loadOwnerTgRouterUI_(opts) {
+      var preserveDraft = !!(opts && opts.preserveDraft);
+      var prevDraftSnapshot = (preserveDraft && TG_ROUTER_UI_STATE_.dirty)
+        ? JSON.parse(JSON.stringify(TG_ROUTER_UI_STATE_.draftRoutes || {}))
+        : null;
+      var prevBaselineSnapshot = (preserveDraft && TG_ROUTER_UI_STATE_.dirty)
+        ? JSON.parse(JSON.stringify(TG_ROUTER_UI_STATE_.serverBaseline || {}))
+        : null;
+      var card = document.getElementById("ownerTgRouterCard");
+      if (!card) return;
+      var isRealOwn = !!(STATE.user && STATE.user.isOwner && !STATE.user.isImpersonating);
+      card.classList.toggle("hidden", !isRealOwn);
+      if (!isRealOwn) return;
+      var botsBox = document.getElementById("tgRouterBotsList");
+      var peersBox = document.getElementById("tgRouterPeersList");
+      var grpBox = document.getElementById("tgRouterGroupsList");
+      if (!preserveDraft) {
+        if (botsBox) botsBox.innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
+        if (peersBox) peersBox.innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
+        if (grpBox) grpBox.innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res || !res.ok) {
+            var errHtml = '<div class="err-box">' + escapeHtml((res && res.error) || "មិនអាចផ្ទុកការកំណត់ Telegram Router បានទេ!") + '</div>';
+            if (botsBox) botsBox.innerHTML = errHtml;
+            return;
+          }
+          TG_ROUTER_UI_STATE_.loaded = true;
+          TG_ROUTER_UI_STATE_.rev = res.rev || 1;
+          TG_ROUTER_UI_STATE_.data = res;
+
+          var merged = mergeOwnerTgRouterReload_(res, prevDraftSnapshot, prevBaselineSnapshot);
+          TG_ROUTER_UI_STATE_.serverBaseline = merged.nextBaseline;
+          TG_ROUTER_UI_STATE_.draftRoutes = merged.nextDraft;
+          TG_ROUTER_UI_STATE_.conflictGroups = merged.conflicts;
+          recomputeTgRouterDirty_();
+          if (merged.conflicts.length > 0) {
+            showToast("⚠️ ក្រុមសារត្រូវបានកែប្រែនៅផ្ទាំងផ្សេងទៀត — សូមជ្រើសរើសម្តងទៀត៖ " + merged.conflicts.join(", "), "err");
+          }
+          renderOwnerTgRouterAll_();
+        })
+        .withFailureHandler(function(err) {
+          if (botsBox) botsBox.innerHTML = '<div class="err-box">' + escapeHtml(err.message || "Error") + '</div>';
+        })
+        .apiOwnerTgGetRouterConfig(STATE.token);
+    }
+
+    function renderOwnerTgRouterAll_() {
+      var d = TG_ROUTER_UI_STATE_.data;
+      if (!d) return;
+      updateTgRouterUnsavedBanner_();
+
+      // 0. Failure banner
+      var failEl = document.getElementById("tgRouterFailureBanner");
+      if (failEl) {
+        var fails = d.failures || [];
+        if (fails.length === 0) {
+          failEl.classList.add("hidden");
+          failEl.innerHTML = "";
+        } else {
+          failEl.classList.remove("hidden");
+          var fh = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+            '<b style="color:#B91C1C;font-size:13.5px;">🚨 ព្រមាន៖ មានការផ្ញើសារ Telegram បរាជ័យថ្មីៗ (' + toKhmer(fails.length) + ')</b>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="clearOwnerTgFailuresUI_()" style="color:#B91C1C;border-color:#FCA5A5;">សម្អាតការព្រមាន</button>' +
+          '</div>';
+          fails.slice(0, 6).forEach(function(f) {
+            fh += '<div style="font-size:12px;color:#7F1D1D;margin-top:3px;">• <b>' + escapeHtml(f.timeStr || "") + '</b> [' + escapeHtml(f.groupKey || "") + '] Bot: <b>' + escapeHtml(f.botName || f.botId || "") + '</b> — ' + escapeHtml(f.reason || "") + '</div>';
+          });
+          failEl.innerHTML = fh;
+        }
+      }
+
+      // 1. Bots list (Repair 6: Honest 3-state health + last check time + explicit Check button!)
+      var botsBox = document.getElementById("tgRouterBotsList");
+      var configuredBots = (d.bots || []).filter(function(b) { return b.configured; });
+      if (botsBox) {
+        var bots = d.bots || [];
+        botsBox.innerHTML = bots.map(function(b) {
+          var st = b.status || (b.configured ? "unchecked" : "not_set");
+          var statusPill = "";
+          if (st === "working") {
+            statusPill = '<span style="background:#DCFCE7;color:#166534;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">✅ ដំណើរការ</span>';
+          } else if (st === "problem") {
+            statusPill = '<span style="background:#FEE2E2;color:#B91C1C;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">❌ មានបញ្ហា</span>';
+          } else if (st === "not_set") {
+            statusPill = '<span style="background:#FEF3C7;color:#92400E;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">⚪ មិនទាន់កំណត់ Token</span>';
+          } else {
+            statusPill = '<span style="background:#E2E8F0;color:#475569;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">⚪ មិនទាន់ពិនិត្យ</span>';
+          }
+          var checkedLine = b.checkedAt
+            ? (' • ពិនិត្យចុងក្រោយ៖ ' + escapeHtml(b.checkedAt))
+            : (b.configured ? ' • មិនទាន់បានចុចពិនិត្យទេ' : '');
+          var errLine = (st === "problem" && b.lastError)
+            ? ('<div style="font-size:11px;color:#B91C1C;margin-top:2px;">⚠️ ' + escapeHtml(b.lastError) + '</div>')
+            : '';
+          var uTag = b.username ? (' <span style="color:#0369A1;font-weight:700;">@' + escapeHtml(b.username) + '</span>') : '';
+          var usedTxt = (b.usedByGroups && b.usedByGroups.length > 0)
+            ? ('ប្រើសម្រាប់៖ ' + b.usedByGroups.map(function(x) { return escapeHtml(x.khName); }).join(" • "))
+            : 'មិនទាន់ប្រើលើប្រភេទសារណាមួយទេ';
+          var btns = '';
+          if (b.configured) {
+            btns += '<button type="button" class="btn btn-outline btn-sm" data-tgr-check-bot="' + escapeHtml(b.id) + '" data-tgr-bot-name="' + escapeHtml(b.name) + '">🔍 ពិនិត្យ</button> ';
+          }
+          btns += '<button type="button" class="btn btn-outline btn-sm" data-tgr-rename-bot="' + escapeHtml(b.id) + '" data-tgr-bot-name="' + escapeHtml(b.name) + '">✏️ ប្តូរឈ្មោះ</button>';
+          if (b.isBank && !b.configured) {
+            btns += ' <button type="button" class="btn btn-outline btn-sm" data-tgr-set-bank-bot="1">🔑 ដាក់ Token Bank Bot</button>';
+          }
+          if (!b.isMain && b.configured) {
+            btns += ' <button type="button" class="btn btn-outline btn-sm" data-tgr-remove-bot="' + escapeHtml(b.id) + '" data-tgr-bot-name="' + escapeHtml(b.name) + '" style="color:#DC2626;border-color:#FCA5A5;">🗑️ លុប</button>';
+          }
+          return '<div class="bank-acc-card" style="padding:9px 12px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="font-weight:800;font-size:13.5px;">🤖 ' + escapeHtml(b.name) + uTag + ' ' + statusPill + '</div>' +
+              '<div style="font-size:11.5px;color:var(--muted);margin-top:3px;">' + usedTxt + checkedLine + '</div>' +
+              errLine +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + btns + '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      // 1B. Peers list (Repair 7: Bot selector next to "Test this person", pre-selected to the bot currently sending to them!)
+      var peersBox = document.getElementById("tgRouterPeersList");
+      if (peersBox) {
+        var peers = d.peers || [];
+        peersBox.innerHTML = peers.map(function(p) {
+          var kindBadge = (p.type === "group")
+            ? '<span style="background:#DBEAFE;color:#1E40AF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">👥 គ្រុប</span>'
+            : '<span style="background:#DCFCE7;color:#166534;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">👤 បុគ្គល</span>';
+          var ownBadge = p.isOwner ? ' <span style="background:#FEF3C7;color:#92400E;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">👑 OWNER</span>' : '';
+          var usedTxt = (p.usedByGroups && p.usedByGroups.length > 0)
+            ? ('ទទួលសារ៖ ' + p.usedByGroups.map(function(x) { return escapeHtml(x.khName); }).join(" • "))
+            : 'មិនទាន់ទទួលសារប្រភេទណាមួយទេ';
+          var usedPlain = (p.usedByGroups || []).map(function(x) { return x.khName; }).join(", ");
+          var defTestBot = p.defaultTestBotId || "main";
+          var peerBotOpts = configuredBots.map(function(b) {
+            var sel = (b.id === defTestBot) ? ' selected' : '';
+            return '<option value="' + escapeHtml(b.id) + '"' + sel + '>' + escapeHtml(b.name) + '</option>';
+          }).join("");
+          var btns = '<select data-tgr-peer-test-bot="' + escapeHtml(p.id) + '" style="font-size:11.5px;max-width:155px;padding:4px 6px;" title="ជ្រើសរើស Bot សម្រាប់សាកល្បង">' + peerBotOpts + '</select>' +
+            ' <button type="button" class="btn btn-outline btn-sm" data-tgr-test-peer="' + escapeHtml(p.id) + '" data-tgr-peer-name="' + escapeHtml(p.name) + '">🧪 សាកល្បង</button>' +
+            ' <button type="button" class="btn btn-outline btn-sm" data-tgr-rename-peer="' + escapeHtml(p.id) + '" data-tgr-peer-name="' + escapeHtml(p.name) + '">✏️ ប្តូរឈ្មោះ</button>';
+          if (!p.isOwner) {
+            btns += ' <button type="button" class="btn btn-outline btn-sm" data-tgr-remove-peer="' + escapeHtml(p.id) + '" data-tgr-peer-name="' + escapeHtml(p.name) + '" data-tgr-peer-used="' + escapeHtml(usedPlain) + '" style="color:#DC2626;border-color:#FCA5A5;">🗑️ លុប</button>';
+          }
+          return '<div class="bank-acc-card" style="padding:9px 12px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="font-weight:800;font-size:13.5px;">' + escapeHtml(p.name) + ' <code style="font-size:11.5px;">' + escapeHtml(p.id) + '</code> ' + kindBadge + ownBadge + '</div>' +
+              '<div style="font-size:11.5px;color:var(--muted);margin-top:3px;">' + usedTxt + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' + btns + '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      // 2. Message Groups Routing (built 100% dynamically from server TELEGRAM_MESSAGE_GROUPS_!)
+      var grpBox = document.getElementById("tgRouterGroupsList");
+      if (grpBox) {
+        var allPeers = d.peers || [];
+        grpBox.innerHTML = (d.groups || []).map(function(g) {
+          var dr = TG_ROUTER_UI_STATE_.draftRoutes[g.key] || { botId: g.botId, receivers: g.receivers || [] };
+          var botOpts = configuredBots.map(function(b) {
+            var sel = (dr.botId === b.id) ? ' selected' : '';
+            var lbl = b.name + (b.username ? (" (@" + b.username + ")") : "");
+            return '<option value="' + escapeHtml(b.id) + '"' + sel + '>' + escapeHtml(lbl) + '</option>';
+          }).join("");
+
+          var eligiblePeers = allPeers.filter(function(p) { return g.allowGroups || p.type === "personal"; });
+          var recChecks = eligiblePeers.map(function(p) {
+            var isChk = (dr.receivers || []).indexOf(p.id) !== -1;
+            var isLockedOwn = !!(g.lockOwner && p.isOwner);
+            var ico = (p.type === "group") ? "👥 " : "👤 ";
+            return '<label style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--border);border-radius:999px;font-size:12px;cursor:' + (isLockedOwn ? 'not-allowed' : 'pointer') + ';background:' + (isChk ? '#ECF8EA' : '#FFF') + ';">' +
+              '<input type="checkbox" data-tgr-route-chk="' + escapeHtml(g.key) + '" data-tgr-peer-id="' + escapeHtml(p.id) + '" data-tgr-peer-name="' + escapeHtml(p.name) + '" data-tgr-is-owner="' + (p.isOwner ? '1' : '0') + '" data-tgr-priv-warn="' + (g.privateWarning ? '1' : '0') + '"' + (isChk ? ' checked' : '') + (isLockedOwn ? ' disabled' : '') + '>' +
+              '<span>' + ico + escapeHtml(p.name) + (isLockedOwn ? ' 🔒' : '') + '</span>' +
+            '</label>';
+          }).join("");
+
+          var ruleBadge = !g.allowGroups
+            ? '<span style="font-size:11px;color:#B45309;font-weight:700;">🔒 បុគ្គលតែប៉ុណ្ណោះ (ហាមគ្រុប) • OWNER ជាប់ជានិច្ច</span>'
+            : '<span style="font-size:11px;color:var(--muted);">👤 បុគ្គល ឬ 👥 គ្រុប</span>';
+
+          return '<div class="bank-acc-card" style="padding:11px 12px;margin-bottom:9px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">' +
+              '<div>' +
+                '<div style="font-weight:800;font-size:13.5px;">' + escapeHtml(g.khName) + '</div>' +
+                '<div style="font-size:11.5px;color:var(--muted);">' + escapeHtml(g.desc) + ' • ' + ruleBadge + '</div>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                '<select data-tgr-route-bot="' + escapeHtml(g.key) + '" style="min-width:170px;font-size:12.5px;">' + botOpts + '</select>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-tgr-test-group="' + escapeHtml(g.key) + '">🧪 សាកល្បង</button>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">' + recChecks + '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      // Locked groups
+      var lkBox = document.getElementById("tgRouterLockedList");
+      if (lkBox) {
+        lkBox.innerHTML = (d.lockedGroups || []).map(function(lg) {
+          return '<div style="margin-bottom:4px;">• <b>' + escapeHtml(lg.khName) + '</b> — ' + escapeHtml(lg.desc) + '</div>';
+        }).join("");
+      }
+
+      // Audit log
+      var auBox = document.getElementById("tgRouterAuditList");
+      if (auBox) {
+        var logs = d.auditLog || [];
+        auBox.innerHTML = logs.length === 0
+          ? '<div>មិនទាន់មានប្រវត្តិកែប្រែទេ។</div>'
+          : logs.map(function(a) {
+              return '<div style="margin-bottom:3px;">• ' + escapeHtml(a.timeStr || "") + ' — <b>' + escapeHtml(a.actor || "") + '</b>៖ ' + escapeHtml(a.summary || "") + '</div>';
+            }).join("");
+      }
+    }
+
+    function addOwnerTgBotUI_(slotOpt, explicitTokenOpt) {
+      var nmEl = document.getElementById("inpTgNewBotName");
+      var tkEl = document.getElementById("inpTgNewBotToken");
+      var name = slotOpt === "bank" ? "Bot ធនាគារ (Bank Bot)" : (nmEl ? nmEl.value.trim() : "");
+      var tok = (explicitTokenOpt !== undefined) ? String(explicitTokenOpt).trim() : (tkEl ? tkEl.value.trim() : "");
+      if (slotOpt === "bank" && !tok) {
+        openInlineBankBotTokenUI_();
+        return;
+      }
+      if (!name) { showToast("⚠️ សូមបញ្ចូលឈ្មោះ Bot!", "err"); return; }
+      if (/\d{5,15}\s*:\s*[A-Za-z0-9_-]{15,}/.test(name)) {
+        showToast("🔒 សូមកុំបិទភ្ជាប់ Bot Token ក្នុងប្រអប់ឈ្មោះ!", "err");
+        return;
+      }
+      if (!tok) { showToast("⚠️ សូមបញ្ចូល Bot Token ពី @BotFather!", "err"); return; }
+      askCurrentPasswordConfirm_({
+        title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ OWNER",
+        message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នដើម្បីបន្ថែម Bot «" + name + "»៖"
+      }).then(function(curPass) {
+        if (!curPass) return;
+        var btn = document.getElementById(slotOpt === "bank" ? "btnTgSaveBankBotInline" : "btnTgAddBot");
+        var origTxt = btn ? btn.textContent : "";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងផ្ទៀងផ្ទាត់..."; }
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (btn) { btn.disabled = false; btn.textContent = origTxt || "➕ បន្ថែម Bot"; }
+            if (tkEl) tkEl.value = "";
+            if (slotOpt === "bank") closeInlineBankBotTokenUI_();
+            if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+            if (!res || !res.ok) { showToast((res && res.error) || "បន្ថែម Bot បរាជ័យ!", "err"); return; }
+            if (nmEl && slotOpt !== "bank") nmEl.value = "";
+            showToast(res.message, "ok");
+            loadOwnerTgRouterUI_({ preserveDraft: true });
+          })
+          .withFailureHandler(function(err) {
+            if (btn) { btn.disabled = false; btn.textContent = origTxt || "➕ បន្ថែម Bot"; }
+            if (tkEl) tkEl.value = "";
+            if (slotOpt === "bank") closeInlineBankBotTokenUI_();
+            showToast(err.message, "err");
+          })
+          .apiOwnerTgAddBot(STATE.token, { name: name, botToken: tok, slot: slotOpt || "", expectedRev: TG_ROUTER_UI_STATE_.rev }, curPass);
+      });
+    }
+
+    function addOwnerTgPeerUI_() {
+      var nmEl = document.getElementById("inpTgNewPeerName");
+      var idEl = document.getElementById("inpTgNewPeerId");
+      var name = nmEl ? nmEl.value.trim() : "";
+      var pid = idEl ? idEl.value.trim() : "";
+      if (!name) { showToast("⚠️ សូមបញ្ចូលឈ្មោះបុគ្គល ឬ គ្រុប!", "err"); return; }
+      if (/\d{5,15}\s*:\s*[A-Za-z0-9_-]{15,}/.test(name)) {
+        showToast("🔒 សូមកុំបិទភ្ជាប់ Bot Token ក្នុងប្រអប់ឈ្មោះ!", "err");
+        return;
+      }
+      if (!pid) { showToast("⚠️ សូមបញ្ចូល Telegram ID!", "err"); return; }
+      askCurrentPasswordConfirm_({
+        title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ OWNER",
+        message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នដើម្បីបន្ថែម «" + name + "» (" + pid + ")៖"
+      }).then(function(curPass) {
+        if (!curPass) return;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+            if (!res || !res.ok) { showToast((res && res.error) || "បន្ថែមបរាជ័យ!", "err"); return; }
+            if (nmEl) nmEl.value = "";
+            if (idEl) idEl.value = "";
+            showToast(res.message, "ok");
+            loadOwnerTgRouterUI_({ preserveDraft: true });
+          })
+          .withFailureHandler(function(err) { showToast(err.message, "err"); })
+          .apiOwnerTgSavePeer(STATE.token, { id: pid, name: name, isEdit: false, expectedRev: TG_ROUTER_UI_STATE_.rev }, curPass);
+      });
+    }
+
+    function saveOwnerTgRoutesUI_() {
+      if (!TG_ROUTER_UI_STATE_.loaded) return;
+      var routes = TG_ROUTER_UI_STATE_.draftRoutes;
+      // Collect any (botId, groupId) pairs to check via getChat BEFORE saving (never sends any message to the group!)
+      var groupChecks = [];
+      Object.keys(routes).forEach(function(gk) {
+        var rt = routes[gk];
+        (rt.receivers || []).forEach(function(rid) {
+          if (String(rid).indexOf("-") === 0) groupChecks.push({ botId: rt.botId, groupId: rid });
+        });
+      });
+
+      var proceedToPasswordAndSave_ = function() {
+        askCurrentPasswordConfirm_({
+          title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ OWNER",
+          message: "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នដើម្បីរក្សាទុកការកំណត់ Bot និងអ្នកទទួលសារ៖"
+        }).then(function(curPass) {
+          if (!curPass) return;
+          var btn = document.getElementById("btnTgSaveRoutes");
+          if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងរក្សាទុក..."; }
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (btn) { btn.disabled = false; btn.textContent = "💾 រក្សាទុកការកំណត់ Bot & អ្នកទទួល"; }
+              if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+              if (!res || !res.ok) { showToast((res && res.error) || "រក្សាទុកបរាជ័យ!", "err"); return; }
+              TG_ROUTER_UI_STATE_.dirty = false;
+              updateTgRouterUnsavedBanner_();
+              showToast(res.message, "ok");
+              loadOwnerTgRouterUI_({ preserveDraft: false });
+            })
+            .withFailureHandler(function(err) {
+              if (btn) { btn.disabled = false; btn.textContent = "💾 រក្សាទុកការកំណត់ Bot & អ្នកទទួល"; }
+              showToast(err.message, "err");
+            })
+            .apiOwnerTgSaveRoutes(STATE.token, routes, TG_ROUTER_UI_STATE_.rev, curPass);
+        });
+      };
+
+      if (groupChecks.length > 0) {
+        showToast("🔍 កំពុងពិនិត្យមើលថា Bot នៅក្នុងគ្រុបឬនៅ (មិនផ្ញើសារចូលគ្រុបទេ)...", "");
+        google.script.run
+          .withSuccessHandler(function(chkRes) {
+            if (chkRes && chkRes.ok && chkRes.warnings && chkRes.warnings.length > 0) {
+              var warnTxt = chkRes.warnings.map(function(w) { return w.text; }).join("\n") + "\n\nតើអ្នកនៅតែចង់រក្សាទុកដែរឬទេ?";
+              if (!confirm(warnTxt)) return;
+            }
+            proceedToPasswordAndSave_();
+          })
+          .withFailureHandler(function() { proceedToPasswordAndSave_(); })
+          .apiOwnerTgCheckGroupMembership(STATE.token, groupChecks);
+      } else {
+        proceedToPasswordAndSave_();
+      }
+    }
+
+    function clearOwnerTgFailuresUI_() {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.ok) { showToast(res.message, "ok"); loadOwnerTgRouterUI_({ preserveDraft: true }); }
+        })
+        .withFailureHandler(function(err) { showToast(err.message, "err"); })
+        .apiOwnerTgClearFailures(STATE.token);
+    }
+
+    // Delegated change & click listeners for OWNER Telegram Router (zero inline onclick with user data!)
+    document.addEventListener("change", function(ev) {
+      var sel = ev.target && ev.target.getAttribute ? ev.target : null;
+      if (!sel) return;
+      if (sel.hasAttribute("data-tgr-route-bot")) {
+        var gk = sel.getAttribute("data-tgr-route-bot");
+        if (TG_ROUTER_UI_STATE_.draftRoutes[gk]) {
+          TG_ROUTER_UI_STATE_.draftRoutes[gk].botId = sel.value;
+          recomputeTgRouterDirty_();
+        }
+      } else if (sel.hasAttribute("data-tgr-route-chk")) {
+        var rGk = sel.getAttribute("data-tgr-route-chk");
+        var pid = sel.getAttribute("data-tgr-peer-id");
+        var pName = sel.getAttribute("data-tgr-peer-name") || pid;
+        var isOwn = sel.getAttribute("data-tgr-is-owner") === "1";
+        var privWarn = sel.getAttribute("data-tgr-priv-warn") === "1";
+        if (sel.checked && privWarn && !isOwn) {
+          if (!confirm("⚠️ ព្រមានឯកជនភាព៖ ប្រសិនបើបន្ថែម «" + pName + "» ទៅក្នុងប្រភេទសារនេះ គាត់នឹងអាចមើលឃើញព័ត៌មានឯកជន (សាច់ប្រាក់ ឬការចូលប្រព័ន្ធ)!\n\nតើអ្នកពិតជាចង់អនុញ្ញាតមែនទេ?")) {
+            sel.checked = false;
+            return;
+          }
+        }
+        var applyCheck_ = function(targetGk) {
+          var dr = TG_ROUTER_UI_STATE_.draftRoutes[targetGk];
+          if (!dr) return;
+          var arr = (dr.receivers || []).filter(function(x) { return x !== pid; });
+          if (sel.checked) arr.push(pid);
+          dr.receivers = arr;
+        };
+        applyCheck_(rGk);
+        recomputeTgRouterDirty_();
+        // Single source of truth sync: bank_money & bank_control share WSLK_BANK_TG_CHAT_IDS
+        if (rGk === "bank_money" || rGk === "bank_control") {
+          applyCheck_(rGk === "bank_money" ? "bank_control" : "bank_money");
+          recomputeTgRouterDirty_();
+          renderOwnerTgRouterAll_();
+        }
+      }
+    });
+
+    document.addEventListener("click", function(ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button[data-tgr-check-bot], button[data-tgr-rename-bot], button[data-tgr-remove-bot], button[data-tgr-set-bank-bot], button[data-tgr-rename-peer], button[data-tgr-remove-peer], button[data-tgr-test-peer], button[data-tgr-test-group]") : null;
+      if (!btn) return;
+      if (btn.hasAttribute("data-tgr-check-bot")) {
+        var cBid = btn.getAttribute("data-tgr-check-bot");
+        var cBNm = btn.getAttribute("data-tgr-bot-name") || cBid;
+        btn.disabled = true;
+        btn.textContent = "⏳...";
+        google.script.run
+          .withSuccessHandler(function(res) {
+            btn.disabled = false;
+            btn.textContent = "🔍 ពិនិត្យ";
+            if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+            if (!res || !res.ok) {
+              showToast((res && res.error) || ("ពិនិត្យ Bot «" + cBNm + "» មានបញ្ហា!"), "err");
+            } else {
+              showToast(res.message, "ok");
+            }
+            loadOwnerTgRouterUI_({ preserveDraft: true });
+          })
+          .withFailureHandler(function(err) {
+            btn.disabled = false;
+            btn.textContent = "🔍 ពិនិត្យ";
+            showToast(err.message, "err");
+          })
+          .apiOwnerTgCheckBot(STATE.token, cBid);
+      } else if (btn.hasAttribute("data-tgr-set-bank-bot")) {
+        openInlineBankBotTokenUI_();
+      } else if (btn.hasAttribute("data-tgr-rename-bot")) {
+        var bid = btn.getAttribute("data-tgr-rename-bot");
+        var oldNm = btn.getAttribute("data-tgr-bot-name") || "";
+        var nextNm = window.prompt("បញ្ចូលឈ្មោះថ្មីសម្រាប់ Bot៖", oldNm);
+        if (!nextNm || !nextNm.trim() || nextNm.trim() === oldNm) return;
+        if (/\d{5,15}\s*:\s*[A-Za-z0-9_-]{15,}/.test(nextNm)) {
+          showToast("🔒 សូមកុំបិទភ្ជាប់ Bot Token ក្នុងប្រអប់ឈ្មោះ!", "err");
+          return;
+        }
+        askCurrentPasswordConfirm_({
+          title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ OWNER",
+          message: "បញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នដើម្បីប្តូរឈ្មោះ Bot ទៅ «" + nextNm.trim() + "»៖"
+        }).then(function(curPass) {
+          if (!curPass) return;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+              showToast(res.message, "ok"); loadOwnerTgRouterUI_({ preserveDraft: true });
+            })
+            .withFailureHandler(function(err) { showToast(err.message, "err"); })
+            .apiOwnerTgRenameBot(STATE.token, bid, nextNm.trim(), TG_ROUTER_UI_STATE_.rev, curPass);
+        });
+      } else if (btn.hasAttribute("data-tgr-remove-bot")) {
+        var rBid = btn.getAttribute("data-tgr-remove-bot");
+        var rBNm = btn.getAttribute("data-tgr-bot-name") || rBid;
+        if (!confirm("🗑️ តើអ្នកពិតជាចង់លុប Bot «" + rBNm + "» មែនទេ?")) return;
+        askCurrentPasswordConfirm_({
+          title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ OWNER",
+          message: "បញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នដើម្បីលុប Bot «" + rBNm + "»៖"
+        }).then(function(curPass) {
+          if (!curPass) return;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (!res || !res.ok) { showToast((res && res.error) || "លុបបរាជ័យ!", "err"); return; }
+              showToast(res.message, "ok"); loadOwnerTgRouterUI_({ preserveDraft: true });
+            })
+            .withFailureHandler(function(err) { showToast(err.message, "err"); })
+            .apiOwnerTgRemoveBot(STATE.token, rBid, TG_ROUTER_UI_STATE_.rev, curPass);
+        });
+      } else if (btn.hasAttribute("data-tgr-rename-peer")) {
+        var pid = btn.getAttribute("data-tgr-rename-peer");
+        var pOld = btn.getAttribute("data-tgr-peer-name") || "";
+        var pNew = window.prompt("បញ្ចូលឈ្មោះថ្មីសម្រាប់ " + pid + "៖", pOld);
+        if (!pNew || !pNew.trim() || pNew.trim() === pOld) return;
+        if (/\d{5,15}\s*:\s*[A-Za-z0-9_-]{15,}/.test(pNew)) {
+          showToast("🔒 សូមកុំបិទភ្ជាប់ Bot Token ក្នុងប្រអប់ឈ្មោះ!", "err");
+          return;
+        }
+        askCurrentPasswordConfirm_({
+          title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ OWNER",
+          message: "បញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នដើម្បីប្តូរឈ្មោះទៅ «" + pNew.trim() + "»៖"
+        }).then(function(curPass) {
+          if (!curPass) return;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+              showToast(res.message, "ok"); loadOwnerTgRouterUI_({ preserveDraft: true });
+            })
+            .withFailureHandler(function(err) { showToast(err.message, "err"); })
+            .apiOwnerTgSavePeer(STATE.token, { id: pid, name: pNew.trim(), isEdit: true, expectedRev: TG_ROUTER_UI_STATE_.rev }, curPass);
+        });
+      } else if (btn.hasAttribute("data-tgr-remove-peer")) {
+        var rpId = btn.getAttribute("data-tgr-remove-peer");
+        var rpNm = btn.getAttribute("data-tgr-peer-name") || rpId;
+        var rpUsed = btn.getAttribute("data-tgr-peer-used") || "";
+        var askTxt = "🗑️ តើអ្នកពិតជាចង់លុប «" + rpNm + "» (" + rpId + ") មែនទេ?\n\n" +
+          (rpUsed ? ("ការលុបនឹងបញ្ឈប់សារទាំងនេះភ្លាមៗ៖\n• " + rpUsed) : "គណនីនេះមិនទាន់ទទួលសារណាមួយទេ។");
+        if (!confirm(askTxt)) return;
+        askCurrentPasswordConfirm_({
+          title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ OWNER",
+          message: "បញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្នដើម្បីលុប «" + rpNm + "»៖"
+        }).then(function(curPass) {
+          if (!curPass) return;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (!res || !res.ok) { showToast((res && res.error) || "លុបបរាជ័យ!", "err"); return; }
+              showToast(res.message, "ok"); loadOwnerTgRouterUI_({ preserveDraft: true });
+            })
+            .withFailureHandler(function(err) { showToast(err.message, "err"); })
+            .apiOwnerTgRemovePeer(STATE.token, rpId, TG_ROUTER_UI_STATE_.rev, curPass);
+        });
+      } else if (btn.hasAttribute("data-tgr-test-peer")) {
+        var tpId = btn.getAttribute("data-tgr-test-peer");
+        var tpNm = btn.getAttribute("data-tgr-peer-name") || tpId;
+        var parentRow = btn.parentElement;
+        var botSel = parentRow ? parentRow.querySelector("select[data-tgr-peer-test-bot]") : null;
+        var chosenPeerBotId = (botSel && botSel.value) ? botSel.value : "main";
+        var chosenPeerBotLabel = (botSel && botSel.options && botSel.selectedIndex >= 0) ? botSel.options[botSel.selectedIndex].text : chosenPeerBotId;
+        if (!confirm("🧪 តើអ្នកចង់ផ្ញើសារសាកល្បងខ្លី ១ ទៅតែ «" + tpNm + "» (" + tpId + ") តាម «" + chosenPeerBotLabel + "» មែនទេ?\n(គ្មានទិន្នន័យពិតទេ)")) return;
+        showToast("📨 កំពុងផ្ញើសារសាកល្បងទៅ «" + tpNm + "»...", "");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+            showToast(res.message, "ok");
+          })
+          .withFailureHandler(function(err) { showToast(err.message, "err"); })
+          .apiOwnerTgSendPeerTest(STATE.token, tpId, chosenPeerBotId);
+      } else if (btn.hasAttribute("data-tgr-test-group")) {
+        var tgKey = btn.getAttribute("data-tgr-test-group");
+        var drG = TG_ROUTER_UI_STATE_.draftRoutes[tgKey];
+        var chosenBid = (drG && drG.botId) || "main";
+        showToast("📨 កំពុងផ្ញើសារសាកល្បងទៅ OWNER ផ្ទាល់ខ្លួន...", "");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+            showToast(res.message, "ok");
+          })
+          .withFailureHandler(function(err) { showToast(err.message, "err"); })
+          .apiOwnerTgSendGroupTest(STATE.token, tgKey, chosenBid);
+      }
+    });
 
     // ==================== PART 1D & 1E UI: DEVICES & LOGIN HISTORY ====================
     function loadDevicesSecurityTabUI_() {
@@ -7665,11 +8648,13 @@
       } catch (e) { return null; }
     }
     function scheduleBackgroundPrefetch() {
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
       setTimeout(function() {
-        if (!STATE.token || !STATE.user) return;
+        if (myGen !== SESSION_GEN_ || !STATE.token || !STATE.user) return;
         var canLeave = (STATE.user.role === "ADMIN" || !!STATE.user.canManageLeave || !!STATE.user.canViewDashboard);
         if (canLeave && !LEAVE_PASS_STATE.data) {
           google.script.run.withSuccessHandler(function(r) {
+            if (myGen !== SESSION_GEN_) return;
             if (r && r.ok && r.data) {
               if (!LEAVE_PASS_STATE.data) LEAVE_PASS_STATE.data = r.data;
               swrSave("leave_pass", r.data);
@@ -7682,6 +8667,7 @@
           var dIso = STATE.todayIso;
           if (firstKey && dIso && !swrLoad("att_" + firstKey + "_" + dIso, 300000)) {
             google.script.run.withSuccessHandler(function(r2) {
+              if (myGen !== SESSION_GEN_) return;
               if (r2 && r2.ok) swrSave("att_" + firstKey + "_" + dIso, r2);
             }).apiLoadAttendance(STATE.token, firstKey, dIso);
           }
@@ -7747,6 +8733,10 @@
           swrSave(cacheKey, res);
           if (dateInp && res.dateIso) dateInp.value = res.dateIso;
           renderLiveDashboard();
+          if (!DASH_STATE.prefetchTriggered) {
+            DASH_STATE.prefetchTriggered = true;
+            scheduleBackgroundPrefetch();
+          }
           if (forceRefresh) showToast("✅ បានធ្វើបច្ចុប្បន្នភាពផ្ទាំងគ្រប់គ្រងរួចរាល់!", "ok");
         })
         .withFailureHandler(function(err) {
@@ -9490,9 +10480,26 @@
       if (CC_STATE.profileCache) renderStudentProfileDocument(CC_STATE.profileCache);
     }
 
-    function printStudentProfileCleanWindow() {
+    function printStudentProfileCleanWindow(preOpenedWin) {
       var sheet = document.querySelector("#stProfDetail .official-sheet");
       if (!sheet) { showToast("សូមជ្រើសរើសសមណសិស្សសិន!", "err"); return; }
+      if (!preOpenedWin && shouldWaitForDigitalSigs_()) {
+        var wWait = window.open("", "_blank");
+        if (!wWait) { showToast("សូមអនុញ្ញាត Pop-up ដើម្បីបើកទំព័របោះពុម្ព!", "err"); return; }
+        wWait.document.open();
+        wWait.document.write('<div style="font-family:sans-serif;padding:30px;text-align:center;">⏳ កំពុងផ្ទុកហត្ថលេខា &amp; ត្រាសាលា...</div>');
+        wWait.document.close();
+        ensureDigitalSignaturesLoaded_(function(ok) {
+          if (!confirmOrProceedAfterSigLoad_(ok, "បោះពុម្ព")) {
+            try { wWait.close(); } catch (ignoreC) {}
+            return;
+          }
+          if (ok) applyDigitalSignaturesToDom(document);
+          printStudentProfileCleanWindow(wWait);
+        });
+        return;
+      }
+      if (typeof applyDigitalSignaturesToDom === "function") applyDigitalSignaturesToDom(document);
       var clone = sheet.cloneNode(true);
       var rm = clone.querySelectorAll(".no-print, .edit-drag-handle, .logo-resize-handle, .logo-move-handle, .sort-btn, .sort-ind");
       for (var i = 0; i < rm.length; i++) rm[i].remove();
@@ -9535,7 +10542,7 @@
         '</style></head><body>' +
         '<div class="print-bar"><span>📄 ' + escapeHtml(titleStr) + ' (A4 Portrait)</span><button onclick="window.print()">🖨️ បោះពុម្ព / Save as PDF</button></div>' +
         '<div class="sheet-page">' + clone.outerHTML + '</div></body></html>';
-      var w = window.open("", "_blank");
+      var w = preOpenedWin || window.open("", "_blank");
       if (!w) { showToast("សូមអនុញ្ញាត Pop-up ដើម្បីបើកទំព័របោះពុម្ព!", "err"); return; }
       w.document.open(); w.document.write(fullHtml); w.document.close();
     }
@@ -11905,9 +12912,29 @@
       if (SHEET_EDIT_STATE.activeByContainer["resTableWrap"]) applyEditModeState("resTableWrap", true);
     }
 
-    function printCertLetterInCleanWindow() {
+    function printCertLetterInCleanWindow(preOpenedWin) {
       var data = STATE.certData;
       if (!data) { showToast("គ្មានទិន្នន័យលិខិតស្នើសុំទេ!", "err"); return; }
+      if (!preOpenedWin && shouldWaitForDigitalSigs_()) {
+        var wWait = window.open("", "_blank");
+        if (!wWait) {
+          showToast("⚠️ កម្មវិធីរុករកបានបិទ Pop-up! សូមអនុញ្ញាត Pop-up សម្រាប់ទំព័រនេះ។", "err");
+          return;
+        }
+        wWait.document.open();
+        wWait.document.write('<div style="font-family:sans-serif;padding:30px;text-align:center;">⏳ កំពុងផ្ទុកហត្ថលេខា &amp; ត្រាសាលា...</div>');
+        wWait.document.close();
+        ensureDigitalSignaturesLoaded_(function(ok) {
+          if (!confirmOrProceedAfterSigLoad_(ok, "បោះពុម្ព")) {
+            try { wWait.close(); } catch (ignoreC) {}
+            return;
+          }
+          if (ok) applyDigitalSignaturesToDom(document);
+          printCertLetterInCleanWindow(wWait);
+        });
+        return;
+      }
+      if (typeof applyDigitalSignaturesToDom === "function") applyDigitalSignaturesToDom(document);
       var customDocNo = document.getElementById("inpCertDocNo") ? document.getElementById("inpCertDocNo").value : "";
 
       var sheetHtml = "";
@@ -11964,7 +12991,7 @@
         '<script>window.onload=function(){ setTimeout(function(){ window.print(); }, 650); };<\/script>' +
         '</body></html>';
 
-      var win = window.open("", "_blank");
+      var win = preOpenedWin || window.open("", "_blank");
       if (!win) {
         showToast("⚠️ កម្មវិធីរុករកបានបិទ Pop-up! សូមអនុញ្ញាត Pop-up សម្រាប់ទំព័រនេះ។", "err");
         return;
@@ -12123,10 +13150,30 @@
       wrap.innerHTML = html;
     }
 
-    function printCertificatesInCleanWindow(singleIdx) {
+    function printCertificatesInCleanWindow(singleIdx, preOpenedWin) {
       var data = STATE.certData;
       var allFiltered = getFilteredCertRows();
       if (!data || allFiltered.length === 0) { showToast("គ្មានប័ណ្ណសរសើរសម្រាប់បោះពុម្ពទេ!", "err"); return; }
+      if (!preOpenedWin && shouldWaitForDigitalSigs_()) {
+        var wWait = window.open("", "_blank");
+        if (!wWait) {
+          showToast("⚠️ កម្មវិធីរុករកបានបិទ Pop-up! សូមអនុញ្ញាត Pop-up សម្រាប់ទំព័រនេះ ដើម្បីបោះពុម្ព A4 ផ្តេក។", "err");
+          return;
+        }
+        wWait.document.open();
+        wWait.document.write('<div style="font-family:sans-serif;padding:30px;text-align:center;">⏳ កំពុងផ្ទុកហត្ថលេខា &amp; ត្រាសាលា...</div>');
+        wWait.document.close();
+        ensureDigitalSignaturesLoaded_(function(ok) {
+          if (!confirmOrProceedAfterSigLoad_(ok, "បោះពុម្ព")) {
+            try { wWait.close(); } catch (ignoreC) {}
+            return;
+          }
+          if (ok) applyDigitalSignaturesToDom(document);
+          printCertificatesInCleanWindow(singleIdx, wWait);
+        });
+        return;
+      }
+      if (typeof applyDigitalSignaturesToDom === "function") applyDigitalSignaturesToDom(document);
       var toPrint = (singleIdx >= 0 && singleIdx < allFiltered.length) ? [allFiltered[singleIdx]] : allFiltered;
       var showArt = document.getElementById("chkCertArt") ? document.getElementById("chkCertArt").checked : true;
       var customDocNo = document.getElementById("inpCertDocNo") ? document.getElementById("inpCertDocNo").value : "";
@@ -12195,7 +13242,7 @@
         '<script>window.onload=function(){ setTimeout(function(){ window.print(); }, 650); };<\/script>' +
         '</body></html>';
 
-      var win = window.open("", "_blank");
+      var win = preOpenedWin || window.open("", "_blank");
       if (!win) {
         showToast("⚠️ កម្មវិធីរុករកបានបិទ Pop-up! សូមអនុញ្ញាត Pop-up សម្រាប់ទំព័រនេះ ដើម្បីបោះពុម្ព A4 ផ្តេក។", "err");
         return;
@@ -12218,7 +13265,10 @@
       document.getElementById("adminSigPane").classList.toggle("hidden", tab !== "sig");
       document.getElementById("adminLogsPane").classList.toggle("hidden", tab !== "logs");
       if (tab === "subjects") loadAdminClassSubjects(false);
-      if (tab === "sig") renderDigitalSigAdminPanel();
+      if (tab === "sig") {
+        renderDigitalSigAdminPanel();
+        if (!DIGISIG_STATE.loaded) ensureDigitalSignaturesLoaded_(function() { renderDigitalSigAdminPanel(); });
+      }
     }
 
     function onAdminRoleSelectChanged(roleVal) {
@@ -12309,18 +13359,25 @@
 
     var OWNER_GOV_STATE = { incomingPending: [], outgoingPending: [], recentHistory: [], callerIsOwner: false, hasAnyOwner: true, busyId: "" };
 
+    function applyOwnerGovernanceRes_(res) {
+      if (!res || !res.ok) return;
+      OWNER_GOV_STATE.incomingPending = res.incomingPending || [];
+      OWNER_GOV_STATE.outgoingPending = res.outgoingPending || [];
+      OWNER_GOV_STATE.recentHistory = res.recentHistory || [];
+      OWNER_GOV_STATE.callerIsOwner = !!res.callerIsOwner;
+      OWNER_GOV_STATE.hasAnyOwner = !!res.hasAnyOwner;
+      renderOwnerGovTopBanner_();
+      renderOwnerGovAdminBox_();
+    }
+
     function loadOwnerGovernance(silent) {
       if (!STATE.token) return;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
       google.script.run
         .withSuccessHandler(function(res) {
-          if (!res || !res.ok) return;
-          OWNER_GOV_STATE.incomingPending = res.incomingPending || [];
-          OWNER_GOV_STATE.outgoingPending = res.outgoingPending || [];
-          OWNER_GOV_STATE.recentHistory = res.recentHistory || [];
-          OWNER_GOV_STATE.callerIsOwner = !!res.callerIsOwner;
-          OWNER_GOV_STATE.hasAnyOwner = !!res.hasAnyOwner;
-          renderOwnerGovTopBanner_();
-          renderOwnerGovAdminBox_();
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          applyOwnerGovernanceRes_(res);
         })
         .apiGetOwnerGovernance(STATE.token);
     }
@@ -13865,7 +14922,7 @@
         return;
       }
       if (tab === "results") {
-        if (actWrap) actWrap.innerHTML = '<button type="button" class="btn btn-green btn-sm" onclick="window.print()">🖨️ បោះពុម្ព / PDF</button><button type="button" class="btn btn-green btn-sm" onclick="exportAdminResultJpg(\'download\')">🖼️ រក្សាទុក JPG</button>';
+        if (actWrap) actWrap.innerHTML = '<button type="button" class="btn btn-green btn-sm" onclick="printWithDigitalSignatures_()">🖨️ បោះពុម្ព / PDF</button><button type="button" class="btn btn-green btn-sm" onclick="exportAdminResultJpg(\'download\')">🖼️ រក្សាទុក JPG</button>';
         renderSpecialResultsSheet_();
         return;
       }
@@ -14565,11 +15622,28 @@
       if (SHEET_EDIT_STATE.activeByContainer["resTableWrap"]) applyEditModeState("resTableWrap", true);
     }
 
-    function printSpecialCertsInCleanWindow(singleIdx) {
+    function printSpecialCertsInCleanWindow(singleIdx, preOpenedWin) {
       var pack = SPECIAL_STATE.pack;
       if (!pack) return;
       var items = getFilteredSpecialCertItems_();
       if (!items.length) { showToast("គ្មានប័ណ្ណសរសើរសម្រាប់បោះពុម្ពទេ!", "err"); return; }
+      if (!preOpenedWin && shouldWaitForDigitalSigs_()) {
+        var wWait = window.open("", "_blank");
+        if (!wWait) { showToast("⚠️ សូមអនុញ្ញាត Pop-up ដើម្បីបោះពុម្ព A4 ផ្តេក!", "err"); return; }
+        wWait.document.open();
+        wWait.document.write('<div style="font-family:sans-serif;padding:30px;text-align:center;">⏳ កំពុងផ្ទុកហត្ថលេខា &amp; ត្រាសាលា...</div>');
+        wWait.document.close();
+        ensureDigitalSignaturesLoaded_(function(ok) {
+          if (!confirmOrProceedAfterSigLoad_(ok, "បោះពុម្ព")) {
+            try { wWait.close(); } catch (ignoreC) {}
+            return;
+          }
+          if (ok) applyDigitalSignaturesToDom(document);
+          printSpecialCertsInCleanWindow(singleIdx, wWait);
+        });
+        return;
+      }
+      if (typeof applyDigitalSignaturesToDom === "function") applyDigitalSignaturesToDom(document);
       var domSheets = document.querySelectorAll("#resTableWrap .cert-sheet");
       var showArt = document.getElementById("chkSpCertArt") ? document.getElementById("chkSpCertArt").checked : true;
       var docNo = document.getElementById("inpSpDocNo") ? document.getElementById("inpSpDocNo").value : "";
@@ -14600,7 +15674,7 @@
         '<style>@page{size:297mm 210mm;margin:0;}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}html,body{margin:0;padding:0;background:#e2e8f0;}.print-bar{position:sticky;top:0;z-index:50;background:#0f172a;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-family:"Battambang",sans-serif;}.print-bar button{background:#15803d;color:#fff;border:none;border-radius:9px;padding:9px 16px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}.print-page{width:297mm;height:210mm;margin:10px auto;background:#fff;overflow:hidden;page-break-after:always;break-after:page;box-shadow:0 4px 16px rgba(0,0,0,0.2);}.print-page:last-child{page-break-after:auto;break-after:auto;}.cert-sheet{position:relative;width:1122.5px;height:793.7px;background:#fff;color:#0b132b;overflow:hidden;font-family:"Khmer OS Siemreap","Siemreap","Battambang",serif;}.cert-border-img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:1;}.cert-watermark-img{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);width:430px;opacity:0.20;pointer-events:none;z-index:2;}.cert-inner{position:relative;z-index:3;padding:94px 104px 66px 104px;height:100%;}.cert-top-row{display:flex;justify-content:space-between;align-items:flex-start;}.cert-top-left{text-align:left;line-height:1.72;color:#0b132b;}.cert-dept{font-family:"Khmer OS Muol Light","Moul",serif;font-size:16px;}.cert-school-sm{font-size:15px;}.cert-doc-no{font-size:14.5px;}.cert-top-right{text-align:center;line-height:1.68;color:#0b132b;min-width:255px;}.cert-kingdom{font-family:"Khmer OS Muol Light","Moul",serif;font-size:17px;}.cert-motto{font-family:"Khmer OS Muol Light","Moul",serif;font-size:15.5px;}.cert-ornament{margin-top:2px;height:15px;display:inline-block;}.cert-title-main{text-align:center;font-family:"Khmer OS Muol Light","Moul",serif;font-size:38px;color:#0f2454;margin:-18px 0 8px;line-height:1.35;}.cert-title-sub{text-align:center;font-family:"Khmer OS Muol Light","Moul",serif;font-size:17.5px;color:#0b132b;margin-bottom:10px;line-height:1.55;}.cert-body{font-size:16.8px;line-height:1.92;color:#0b132b;text-align:justify;}.cert-body p{margin:0 0 6px;text-indent:48px;}.cert-body p.cert-p2{text-indent:98px;}.cert-body p.cert-center-p{text-indent:0;text-align:center;margin:2px 0 6px;}.cert-moul{font-family:"Khmer OS Muol Light","Moul",serif;font-size:15.8px;color:#0b132b;}.cert-nowrap{white-space:nowrap;}.cert-sigs{display:flex;justify-content:space-between;align-items:flex-start;margin-top:4px;font-size:15.5px;line-height:1.82;text-align:center;color:#0b132b;}.cert-sig-left{width:46%;padding-top:16px;}.cert-sig-right{width:46%;padding-top:0;}.cert-sig-title{font-family:"Khmer OS Muol Light","Moul",serif;font-size:15px;color:#0b132b;}.digisig-wrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;margin-top:2px;}.digisig-art-row{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:88px;min-height:46px;}.digisig-stamp{position:absolute;left:-32px;top:50%;transform:translateY(-50%) rotate(-6deg);object-fit:contain;mix-blend-mode:multiply;z-index:1;}.digisig-ink{position:relative;z-index:2;object-fit:contain;mix-blend-mode:multiply;}.digisig-name{font-family:"Khmer OS Muol Light","Moul",serif;font-size:9.2pt;margin-top:2px;}.digisig-verify-strip{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:6px;font-size:7.5pt;color:#334155;text-align:right;}.digisig-verify-qr{width:38px;height:38px;border:1px solid #cbd5e1;background:#fff;flex-shrink:0;}.digisig-verify-qr svg{width:100%;height:100%;display:block;}@media print{html,body{background:#fff!important;}.print-bar{display:none!important;}.print-page{margin:0!important;box-shadow:none!important;}}</style></head><body>' +
         '<div class="print-bar"><span>📜 ' + escapeHtml(docTitle) + ' (' + toKhmer(targetIdxs.length) + ' សន្លឹក • A4 ផ្តេក)</span><button onclick="window.print()">🖨️ បោះពុម្ព / Save as PDF</button></div>' +
         pagesHtml + '<script>window.onload=function(){ setTimeout(function(){ window.print(); }, 650); };<\/script></body></html>';
-      var win = window.open("", "_blank");
+      var win = preOpenedWin || window.open("", "_blank");
       if (!win) { showToast("⚠️ សូមអនុញ្ញាត Pop-up ដើម្បីបោះពុម្ព A4 ផ្តេក!", "err"); return; }
       win.document.open(); win.document.write(fullHtml); win.document.close();
     }
@@ -15757,9 +16831,26 @@
       if (SHEET_EDIT_STATE.activeByContainer["resTableWrap"]) applyEditModeState("resTableWrap", true);
     }
 
-    function printHonorRollInCleanWindow() {
+    function printHonorRollInCleanWindow(preOpenedWin) {
       var data = HONOR_ROLL_STATE.data;
       if (!data) { showToast("គ្មានទិន្នន័យតារាងកិត្តិយសទេ!", "err"); return; }
+      if (!preOpenedWin && shouldWaitForDigitalSigs_()) {
+        var wWait = window.open("", "_blank");
+        if (!wWait) { showToast("សូមអនុញ្ញាត Pop-up ដើម្បីបើកទំព័របោះពុម្ព!", "err"); return; }
+        wWait.document.open();
+        wWait.document.write('<div style="font-family:sans-serif;padding:30px;text-align:center;">⏳ កំពុងផ្ទុកហត្ថលេខា &amp; ត្រាសាលា...</div>');
+        wWait.document.close();
+        ensureDigitalSignaturesLoaded_(function(ok) {
+          if (!confirmOrProceedAfterSigLoad_(ok, "បោះពុម្ព")) {
+            try { wWait.close(); } catch (ignoreC) {}
+            return;
+          }
+          if (ok) applyDigitalSignaturesToDom(document);
+          printHonorRollInCleanWindow(wWait);
+        });
+        return;
+      }
+      if (typeof applyDigitalSignaturesToDom === "function") applyDigitalSignaturesToDom(document);
       var sheetHtml = "";
       var domSheet = document.querySelector("#resTableWrap .hr-sheet");
       if (domSheet) {
@@ -15819,7 +16910,7 @@
         '<div class="print-bar"><span>🏅 ' + escapeHtml(docTitle) + ' (A4 Portrait)</span><button onclick="window.print()">🖨️ បោះពុម្ព / Save as PDF</button></div>' +
         '<div class="print-page">' + sheetHtml + '</div>' +
         '</body></html>';
-      var w = window.open("", "_blank");
+      var w = preOpenedWin || window.open("", "_blank");
       if (!w) { showToast("សូមអនុញ្ញាត Pop-up ដើម្បីបើកទំព័របោះពុម្ព!", "err"); return; }
       w.document.open(); w.document.write(fullHtml); w.document.close();
     }
@@ -15857,8 +16948,10 @@
         }
       } catch (ignore) {}
       if (!STATE.token) return;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
       google.script.run
         .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
           if (res && res.ok && res.style) {
             GLOBAL_HEADER_STYLE = res.style;
             try { localStorage.setItem("wslk_global_header_style", JSON.stringify(res.style)); } catch (ignore) {}
@@ -18276,8 +19369,23 @@
       });
     }
 
-    function printActiveTimetableA4() {
+    function printActiveTimetableA4(preOpenedWin) {
       if (!TT_STATE.data || !TT_STATE.data.grids) return;
+      if (!preOpenedWin && shouldWaitForDigitalSigs_()) {
+        var wWait = window.open("", "_blank");
+        if (!wWait) { showToast("សូមអនុញ្ញាត Pop-up ដើម្បីបើកទំព័របោះពុម្ព!", "err"); return; }
+        wWait.document.open();
+        wWait.document.write('<div style="font-family:sans-serif;padding:30px;text-align:center;">⏳ កំពុងផ្ទុកហត្ថលេខា &amp; ត្រាសាលា...</div>');
+        wWait.document.close();
+        ensureDigitalSignaturesLoaded_(function(ok) {
+          if (!confirmOrProceedAfterSigLoad_(ok, "បោះពុម្ព")) {
+            try { wWait.close(); } catch (ignoreC) {}
+            return;
+          }
+          printActiveTimetableA4(wWait);
+        });
+        return;
+      }
       var cls = TT_STATE.activeClass;
       var grid = TT_STATE.data.grids[cls] || [];
       var cal = TT_STATE.data.cal || getKhmerCalendarFallback(2026, "");
@@ -18349,7 +19457,7 @@
         '<div class="no-p" style="padding:8px 12px;background:#0f172a;color:#fff;text-align:right;"><button onclick="window.print()" style="padding:7px 14px;background:#15803d;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-weight:700;">🖨️ បោះពុម្ព / Save PDF</button></div>' +
         tempWrap.innerHTML +
         '</body></html>';
-      var w = window.open("", "_blank");
+      var w = preOpenedWin || window.open("", "_blank");
       if (w) { w.document.open(); w.document.write(fullHtml); w.document.close(); }
     }
 
@@ -18374,8 +19482,10 @@
         if (cached) { var p = JSON.parse(cached); if (p && typeof p === "object") IDCARD_LAYOUT_STYLE = p; }
       } catch (ignore) {}
       if (!STATE.token) return;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
       google.script.run
         .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
           if (res && res.ok && res.layout) {
             IDCARD_LAYOUT_STYLE = res.layout;
             try { localStorage.setItem("wslk_idcard_layout_style", JSON.stringify(res.layout)); } catch (ignore) {}
@@ -18778,8 +19888,10 @@
         if (cached) applyReportsMenuLayout(JSON.parse(cached));
       } catch (ignore) {}
       if (!STATE.token) return;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
       google.script.run
         .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
           if (res && res.ok && res.layout) {
             applyReportsMenuLayout(res.layout);
             try { localStorage.setItem("wat_slaket_reports_menu_v1", JSON.stringify(res.layout)); } catch (ignore) {}
@@ -19260,61 +20372,80 @@
         if (!confirm(msg)) return;
       }
 
-      setBtnState(true, "⏳ កំពុងបង្កើត JPG...");
-      var job = useLoadedPdfB64
-        ? renderPdfBase64ToJpgPages(useLoadedPdfB64, cleanBase)
-        : captureElementsToJpgPages(targets, cleanBase);
-
-      job.then(function(pages) {
-        if (!pages || pages.length === 0) {
-          setBtnState(false);
-          showToast("⚠️ មិនអាចបង្កើតរូបភាព JPG បានទេ!", "err");
-          return;
+      var startCaptureNow_ = function() {
+        if (!useLoadedPdfB64 && typeof applyDigitalSignaturesToDom === "function") {
+          applyDigitalSignaturesToDom(document);
         }
-        if (mode === "download") {
-          var dlNext = function(i) {
-            if (i >= pages.length) {
-              setBtnState(false);
-              showToast("✅ រក្សាទុករូបភាព JPG រួចរាល់! (" + pages.length + " ឯកសារ)", "ok");
-              return;
-            }
-            setBtnState(true, "⏳ កំពុងរក្សាទុក " + (i + 1) + "/" + pages.length + "...");
-            triggerJpgDataUrlDownload(pages[i].dataUrl, pages[i].fileName);
-            setTimeout(function() { dlNext(i + 1); }, 240);
-          };
-          dlNext(0);
-          return;
-        }
+        setBtnState(true, "⏳ កំពុងបង្កើត JPG...");
+        var job = useLoadedPdfB64
+          ? renderPdfBase64ToJpgPages(useLoadedPdfB64, cleanBase)
+          : captureElementsToJpgPages(targets, cleanBase);
 
-        // mode === "telegram": send each JPG photo sequentially to Telegram!
-        var sendNext = function(i) {
-          if (i >= pages.length) {
+        job.then(function(pages) {
+          if (!pages || pages.length === 0) {
             setBtnState(false);
-            showToast("✅ បានផ្ញើរូបភាព JPG (" + pages.length + " សន្លឹក) ទៅ Telegram រួចរាល់!", "ok");
+            showToast("⚠️ មិនអាចបង្កើតរូបភាព JPG បានទេ!", "err");
             return;
           }
-          setBtnState(true, "⏳ កំពុងផ្ញើ JPG " + (i + 1) + "/" + pages.length + "...");
-          var cap = (captionPrefix || ("🖼️ " + cleanBase)) + (pages.length > 1 ? (" (" + (i + 1) + "/" + pages.length + ")") : "");
-          google.script.run
-            .withSuccessHandler(function(res) {
-              if (!res || !res.ok) {
+          if (mode === "download") {
+            var dlNext = function(i) {
+              if (i >= pages.length) {
                 setBtnState(false);
-                showToast("❌ ផ្ញើ JPG បរាជ័យ៖ " + ((res && res.error) || "Error"), "err");
+                showToast("✅ រក្សាទុករូបភាព JPG រួចរាល់! (" + pages.length + " ឯកសារ)", "ok");
                 return;
               }
-              sendNext(i + 1);
-            })
-            .withFailureHandler(function(err) {
+              setBtnState(true, "⏳ កំពុងរក្សាទុក " + (i + 1) + "/" + pages.length + "...");
+              triggerJpgDataUrlDownload(pages[i].dataUrl, pages[i].fileName);
+              setTimeout(function() { dlNext(i + 1); }, 240);
+            };
+            dlNext(0);
+            return;
+          }
+
+          // mode === "telegram": send each JPG photo sequentially to Telegram!
+          var sendNext = function(i) {
+            if (i >= pages.length) {
               setBtnState(false);
-              showToast("❌ Error: " + err.message, "err");
-            })
-            .apiAdminSendJpgToTelegram(STATE.token, pages[i].dataUrl, pages[i].fileName, cap);
-        };
-        sendNext(0);
-      }).catch(function(err) {
-        setBtnState(false);
-        showToast("❌ បង្កើត JPG បរាជ័យ៖ " + (err && err.message ? err.message : err), "err");
-      });
+              showToast("✅ បានផ្ញើរូបភាព JPG (" + pages.length + " សន្លឹក) ទៅ Telegram រួចរាល់!", "ok");
+              return;
+            }
+            setBtnState(true, "⏳ កំពុងផ្ញើ JPG " + (i + 1) + "/" + pages.length + "...");
+            var cap = (captionPrefix || ("🖼️ " + cleanBase)) + (pages.length > 1 ? (" (" + (i + 1) + "/" + pages.length + ")") : "");
+            google.script.run
+              .withSuccessHandler(function(res) {
+                if (!res || !res.ok) {
+                  setBtnState(false);
+                  showToast("❌ ផ្ញើ JPG បរាជ័យ៖ " + ((res && res.error) || "Error"), "err");
+                  return;
+                }
+                sendNext(i + 1);
+              })
+              .withFailureHandler(function(err) {
+                setBtnState(false);
+                showToast("❌ Error: " + err.message, "err");
+              })
+              .apiAdminSendJpgToTelegram(STATE.token, pages[i].dataUrl, pages[i].fileName, cap);
+          };
+          sendNext(0);
+        }).catch(function(err) {
+          setBtnState(false);
+          showToast("❌ បង្កើត JPG បរាជ័យ៖ " + (err && err.message ? err.message : err), "err");
+        });
+      };
+
+      // Repair 2 & 3: Wait for digital signatures before capturing sheet JPGs (Save JPG & Send JPG to Telegram)!
+      if (!useLoadedPdfB64 && shouldWaitForDigitalSigs_()) {
+        setBtnState(true, "⏳ កំពុងផ្ទុកហត្ថលេខា...");
+        ensureDigitalSignaturesLoaded_(function(ok) {
+          if (!confirmOrProceedAfterSigLoad_(ok, mode === "telegram" ? "ផ្ញើរូបភាព JPG" : "រក្សាទុករូបភាព JPG")) {
+            setBtnState(false);
+            return;
+          }
+          startCaptureNow_();
+        });
+        return;
+      }
+      startCaptureNow_();
     }
 
     function exportAdminResultJpg(mode) {
@@ -19427,23 +20558,89 @@
       showToast(DIGISIG_STATE.config.enabled ? "✅ បានបើកហត្ថលេខា & ត្រាស្វ័យប្រវត្តិ!" : "⏸️ បានបិទហត្ថលេខាឌីជីថលបណ្តោះអាសន្ន", "ok");
     }
 
-    function loadDigitalSignatures(showNotify) {
-      if (!STATE.token) return;
+    function shouldWaitForDigitalSigs_() {
+      if (!STATE.token || !STATE.user || STATE.user.role !== "ADMIN") return false;
+      if (DIGISIG_STATE.loaded) return false;
+      if (DIGISIG_STATE.config && DIGISIG_STATE.config.enabled === false) return false;
+      return true;
+    }
+
+    function confirmOrProceedAfterSigLoad_(ok, actionLabelKh) {
+      if (ok) return true;
+      if (DIGISIG_STATE.config && DIGISIG_STATE.config.enabled === false) return true;
+      var act = actionLabelKh || "បោះពុម្ព";
+      return !!confirm("⚠️ មិនអាចផ្ទុកហត្ថលេខា និងត្រាសាលាបានទេ!\n\nតើអ្នកចង់" + act + "ដោយគ្មានហត្ថលេខា និងត្រាដែរឬទេ?");
+    }
+
+    function ensureDigitalSignaturesLoaded_(onReady) {
+      var cb = (typeof onReady === "function") ? onReady : function() {};
+      if (!STATE.token || !STATE.user || STATE.user.role !== "ADMIN") { cb(false); return; }
+      if (DIGISIG_STATE.loaded) {
+        applyDigitalSignaturesToDom(document);
+        cb(true);
+        return;
+      }
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      if (!Array.isArray(DIGISIG_STATE._waiters)) DIGISIG_STATE._waiters = [];
+      if (DIGISIG_STATE.loading && DIGISIG_STATE.loadingGen === myGen) {
+        DIGISIG_STATE._waiters.push(cb);
+        return;
+      }
+      DIGISIG_STATE._waiters = [cb];
+      DIGISIG_STATE.loading = true;
+      DIGISIG_STATE.loadingGen = myGen;
       google.script.run
         .withSuccessHandler(function(res) {
-          if (!res || !res.ok) return;
-          DIGISIG_STATE.loaded = true;
-          DIGISIG_STATE.config = res.config || DIGISIG_STATE.config;
-          DIGISIG_STATE.dataUris = res.dataUris || { principalSig: "", stamp: "", teachers: {} };
-          DIGISIG_STATE.approvals = res.approvals || [];
-          syncDigitalSigToggleButtons();
-          applyDigitalSignaturesToDom(document);
-          if (!document.getElementById("adminSigPane").classList.contains("hidden")) {
-            renderDigitalSigAdminPanel();
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          DIGISIG_STATE.loading = false;
+          DIGISIG_STATE.loadingGen = 0;
+          var ok = !!(res && res.ok);
+          if (ok) {
+            DIGISIG_STATE.loaded = true;
+            DIGISIG_STATE.config = res.config || DIGISIG_STATE.config;
+            DIGISIG_STATE.dataUris = res.dataUris || { principalSig: "", stamp: "", teachers: {} };
+            DIGISIG_STATE.approvals = res.approvals || [];
+            syncDigitalSigToggleButtons();
+            applyDigitalSignaturesToDom(document);
+            var sigPane = document.getElementById("adminSigPane");
+            if (sigPane && !sigPane.classList.contains("hidden")) renderDigitalSigAdminPanel();
           }
-          if (showNotify) showToast("✅ បានផ្ទុកហត្ថលេខា & ត្រាសាលាជោគជ័យ!", "ok");
+          var ws = DIGISIG_STATE._waiters.splice(0);
+          for (var i = 0; i < ws.length; i++) {
+            try { ws[i](ok); } catch (ignoreW) {}
+          }
+        })
+        .withFailureHandler(function() {
+          if (myGen !== SESSION_GEN_) return;
+          DIGISIG_STATE.loading = false;
+          DIGISIG_STATE.loadingGen = 0;
+          var ws = DIGISIG_STATE._waiters.splice(0);
+          for (var i = 0; i < ws.length; i++) {
+            try { ws[i](false); } catch (ignoreW) {}
+          }
         })
         .apiGetDigitalSignatures(STATE.token);
+    }
+
+    function printWithDigitalSignatures_() {
+      if (shouldWaitForDigitalSigs_()) {
+        ensureDigitalSignaturesLoaded_(function(ok) {
+          if (!confirmOrProceedAfterSigLoad_(ok, "បោះពុម្ព")) return;
+          if (ok) applyDigitalSignaturesToDom(document);
+          window.print();
+        });
+        return;
+      }
+      if (typeof applyDigitalSignaturesToDom === "function") applyDigitalSignaturesToDom(document);
+      window.print();
+    }
+
+    function loadDigitalSignatures(showNotify) {
+      if (!STATE.token) return;
+      DIGISIG_STATE.loaded = false;
+      ensureDigitalSignaturesLoaded_(function(ok) {
+        if (ok && showNotify) showToast("✅ បានផ្ទុកហត្ថលេខា & ត្រាសាលាជោគជ័យ!", "ok");
+      });
     }
 
     function renderDigitalSigAdminPanel() {
@@ -20349,7 +21546,13 @@
         }
         if (needsApply) {
           clearTimeout(timer);
-          timer = setTimeout(function() { applyDigitalSignaturesToDom(document); }, 60);
+          timer = setTimeout(function() {
+            if (!DIGISIG_STATE.loaded && STATE.user && STATE.user.role === "ADMIN") {
+              ensureDigitalSignaturesLoaded_(function() { applyDigitalSignaturesToDom(document); });
+            } else {
+              applyDigitalSignaturesToDom(document);
+            }
+          }, 60);
         }
       });
       obs.observe(document.body, { childList: true, subtree: true });
@@ -20472,22 +21675,31 @@
       else delete HANDOVER_STATE.selectedKeys[key];
     }
 
+    function applyHandoverDataRes_(res) {
+      if (!res || !res.ok) return;
+      HANDOVER_STATE.data = res;
+      if (Array.isArray(res.currentTargets)) syncLiveTargets(res.currentTargets);
+      renderHandoverPendingBanner_();
+      if (STATE.activeView === "handover") renderHandoverView_();
+    }
+
     function loadHandoverData(silent) {
       if (!STATE.token || HANDOVER_STATE.loading) return;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
       HANDOVER_STATE.loading = true;
       google.script.run
         .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
           HANDOVER_STATE.loading = false;
           if (!res || !res.ok) {
+            if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
             if (!silent && res && res.error) showToast(res.error, "err");
             return;
           }
-          HANDOVER_STATE.data = res;
-          if (Array.isArray(res.currentTargets)) syncLiveTargets(res.currentTargets);
-          renderHandoverPendingBanner_();
-          if (STATE.activeView === "handover") renderHandoverView_();
+          applyHandoverDataRes_(res);
         })
         .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
           HANDOVER_STATE.loading = false;
           if (!silent) showToast("ទាញទិន្នន័យផ្ទេរភារកិច្ចបរាជ័យ៖ " + err.message, "err");
         })
@@ -20800,8 +22012,8 @@
       return (String(cur || "KHR").toUpperCase() === "USD") ? fmtBankUsd_(n) : fmtBankKhr_(n);
     }
 
-    function refreshOpenBankPickerDDs_() {
-      if (typeof populateAllBankPickerSelects_ === "function") populateAllBankPickerSelects_();
+    function refreshOpenBankPickerDDs_(noAutoLoad) {
+      if (typeof populateAllBankPickerSelects_ === "function") populateAllBankPickerSelects_(!!noAutoLoad);
       if (typeof renderBankBalanceReportTable_ === "function") renderBankBalanceReportTable_();
       if (typeof renderBankBulkDepositUi_ === "function") {
         var bm = document.getElementById("bankBulkDepModal");
@@ -20809,20 +22021,48 @@
       }
       Object.keys(BANK_PICKER_CFG).forEach(function(slot) {
         var dd = document.getElementById(BANK_PICKER_CFG[slot].ddId);
-        if (dd && !dd.classList.contains("hidden")) openBankPickerDD_(slot);
+        if (dd && !dd.classList.contains("hidden")) openBankPickerDD_(slot, !!noAutoLoad);
       });
+    }
+
+    function showBankRefreshErrNote_(msg) {
+      var box = document.getElementById("bankAccountsList");
+      var existing = document.getElementById("bankRefreshErrNote");
+      if (!msg) {
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        return;
+      }
+      if (!existing && box && box.parentNode && typeof document.createElement === "function") {
+        existing = document.createElement("div");
+        existing.id = "bankRefreshErrNote";
+        existing.style.cssText = "background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;border-radius:10px;padding:7px 10px;margin-bottom:8px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;";
+        box.parentNode.insertBefore(existing, box);
+      }
+      if (existing) {
+        existing.innerHTML = '<span>⚠️ ' + escapeHtml(msg) + '</span>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="loadBankOverview(false)" style="padding:3px 8px;font-size:11.5px;">🔄 ផ្ទុកឡើងវិញ</button>';
+      }
     }
 
     function loadBankOverview(useSwr) {
       if (!STATE.token) return;
+      if (BANK_STATE.loadingOverview) return;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      var hadExistingList = !!(BANK_STATE.data && Array.isArray(BANK_STATE.data.accounts));
       var painted = false;
       BANK_STATE.lastError = "";
-      if (useSwr) {
+      showBankRefreshErrNote_("");
+      if (hadExistingList) {
+        // Repair 5: When list is already in memory (e.g., cached earlier), draw it BEFORE asking server!
+        renderBankAll_();
+        refreshOpenBankPickerDDs_(true);
+        painted = true;
+      } else if (useSwr) {
         var cached = swrLoad("bank_overview", 600000);
-        if (cached && cached.ok) {
+        if (cached && cached.ok && Array.isArray(cached.accounts)) {
           BANK_STATE.data = cached;
           renderBankAll_();
-          refreshOpenBankPickerDDs_();
+          refreshOpenBankPickerDDs_(true);
           painted = true;
         }
       }
@@ -20830,35 +22070,44 @@
         var accBox = document.getElementById("bankAccountsList");
         if (accBox) accBox.innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
       }
-      if (BANK_STATE.loadingOverview) return;
       BANK_STATE.loadingOverview = true;
+      var renderBankErrBox_ = function(msg) {
+        if (!painted) {
+          var box = document.getElementById("bankAccountsList");
+          if (box) {
+            box.innerHTML = '<div class="err-box">' + escapeHtml(msg) +
+              '<div style="margin-top:8px;"><button type="button" class="btn btn-outline btn-sm" onclick="loadBankOverview(false)">🔄 ផ្ទុកឡើងវិញ</button></div>' +
+            '</div>';
+          }
+        } else {
+          showBankRefreshErrNote_(msg);
+          if (typeof showToast === "function") showToast("⚠️ " + msg, "err");
+        }
+      };
       google.script.run
         .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
           BANK_STATE.loadingOverview = false;
-          if (!res || !res.ok) {
-            if (res && res.expired) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); showToast(res.error || REVOKED_SESSION_MSG_KH_, "err"); return; }
-            BANK_STATE.lastError = (res && res.error) || "មិនអាចទាញបញ្ជីធនាគារបានទេ!";
-            if (!painted) {
-              var accBox2 = document.getElementById("bankAccountsList");
-              if (accBox2) accBox2.innerHTML = '<div class="err-box">' + escapeHtml(BANK_STATE.lastError) + '</div>';
-            }
-            refreshOpenBankPickerDDs_();
+          if (!res || !res.ok || !Array.isArray(res.accounts)) {
+            if (res && res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); showToast(res.error || REVOKED_SESSION_MSG_KH_, "err"); return; }
+            BANK_STATE.lastError = (res && res.error) || "មិនអាចទាញបញ្ជីធនាគារបានទេ (ទិន្នន័យមិនពេញលេញ) — សូមចុច 🔄 ផ្ទុកឡើងវិញ!";
+            renderBankErrBox_(BANK_STATE.lastError);
+            refreshOpenBankPickerDDs_(true);
             return;
           }
           BANK_STATE.lastError = "";
+          showBankRefreshErrNote_("");
           BANK_STATE.data = res;
           swrSave("bank_overview", res);
           renderBankAll_();
-          refreshOpenBankPickerDDs_();
+          refreshOpenBankPickerDDs_(true);
         })
         .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
           BANK_STATE.loadingOverview = false;
           BANK_STATE.lastError = (err && err.message) || "កំហុសការតភ្ជាប់!";
-          if (!painted) {
-            var accBox3 = document.getElementById("bankAccountsList");
-            if (accBox3) accBox3.innerHTML = '<div class="err-box">' + escapeHtml(BANK_STATE.lastError) + '</div>';
-          }
-          refreshOpenBankPickerDDs_();
+          renderBankErrBox_(BANK_STATE.lastError);
+          refreshOpenBankPickerDDs_(true);
         })
         .apiBankGetOverview(STATE.token);
     }
@@ -21272,7 +22521,7 @@
       });
     }
 
-    function populateBankPickerSelects_(slot, preserveClass) {
+    function populateBankPickerSelects_(slot, preserveClass, noAutoLoad) {
       var cfg = BANK_PICKER_CFG[slot];
       if (!cfg) return;
       var clsEl = document.getElementById(cfg.clsId);
@@ -21284,7 +22533,7 @@
         var fastCached = (typeof swrLoad === "function") ? swrLoad("bank_overview", 600000) : null;
         if (fastCached && fastCached.ok && Array.isArray(fastCached.accounts)) {
           BANK_STATE.data = fastCached;
-        } else if (typeof loadBankOverview === "function") {
+        } else if (!noAutoLoad && !BANK_STATE.loadingOverview && !BANK_STATE.lastError && typeof loadBankOverview === "function") {
           loadBankOverview(true);
         }
       }
@@ -21321,9 +22570,9 @@
       }
     }
 
-    function populateAllBankPickerSelects_() {
+    function populateAllBankPickerSelects_(noAutoLoad) {
       Object.keys(BANK_PICKER_CFG).forEach(function(slot) {
-        populateBankPickerSelects_(slot, true);
+        populateBankPickerSelects_(slot, true, !!noAutoLoad);
       });
     }
 
@@ -21460,7 +22709,7 @@
       });
     })();
 
-    function openBankPickerDD_(slot) {
+    function openBankPickerDD_(slot, noAutoLoad) {
       var cfg = BANK_PICKER_CFG[slot];
       if (!cfg) return;
       if (BANK_PICKER_TIMERS[slot]) { clearTimeout(BANK_PICKER_TIMERS[slot]); BANK_PICKER_TIMERS[slot] = null; }
@@ -21478,21 +22727,21 @@
         var fastCached = (typeof swrLoad === "function") ? swrLoad("bank_overview", 600000) : null;
         if (fastCached && fastCached.ok && Array.isArray(fastCached.accounts)) {
           BANK_STATE.data = fastCached;
-          populateAllBankPickerSelects_();
+          populateAllBankPickerSelects_(true);
         }
       }
       if (!BANK_STATE.data || !Array.isArray(BANK_STATE.data.accounts)) {
         if (BANK_STATE.lastError) {
           dd.innerHTML = '<div class="bank-picker-empty" style="text-align:left;line-height:1.5;">' +
             escapeHtml(BANK_STATE.lastError) +
-            '<div style="margin-top:8px;text-align:center;"><button type="button" class="btn btn-outline btn-sm" onclick="BANK_STATE.lastError=\'\'; openBankPickerDD_(\'' + slot + '\');">🔄 ផ្ទុកឡើងវិញ</button></div>' +
+            '<div style="margin-top:8px;text-align:center;"><button type="button" class="btn btn-outline btn-sm" onclick="BANK_STATE.lastError=\'\'; loadBankOverview(false);">🔄 ផ្ទុកឡើងវិញ</button></div>' +
           '</div>';
           dd.classList.remove("hidden");
           return;
         }
         dd.innerHTML = '<div class="bank-picker-empty" style="color:#0F766E;">⏳ កំពុងផ្ទុកបញ្ជីឈ្មោះសមណសិស្ស...</div>';
         dd.classList.remove("hidden");
-        if (typeof loadBankOverview === "function") loadBankOverview(true);
+        if (!noAutoLoad && !BANK_STATE.loadingOverview && typeof loadBankOverview === "function") loadBankOverview(true);
         return;
       }
       var q = normBankPickerText_(inp.value || "");
@@ -22260,6 +23509,7 @@
     var BANK_TG_DRAFT_LIST_ = [];
     var BANK_TG_LOADED_ = false;
     var BANK_TG_LOAD_SEQ_ = 0;
+    var BANK_TG_REV_ = 0;
 
     function setBankTgButtonsEnabled_(enabled) {
       var btnSave = document.getElementById("btnSaveBankTg");
@@ -22361,6 +23611,7 @@
           BANK_TG_DRAFT_LIST_ = (Array.isArray(res.recipients) ? res.recipients : []).map(function(r) {
             return { id: String(r.id || ""), name: String(r.name || ""), role: String(r.role || ""), isOwner: !!r.isOwner };
           });
+          BANK_TG_REV_ = Number(res.rev || 0);
           BANK_TG_LOADED_ = true;
           setBankTgButtonsEnabled_(true);
           renderBankTgRecipientsEditor_();
@@ -22416,7 +23667,8 @@
           recipientsList: (BANK_TG_DRAFT_LIST_ || []).map(function(r) {
             return { id: String(r.id || "").trim(), name: String(r.name || "").trim() };
           }),
-          notifyAllDeposits: document.getElementById("chkBankTgAllDeposits").checked
+          notifyAllDeposits: document.getElementById("chkBankTgAllDeposits").checked,
+          expectedRev: (typeof BANK_TG_REV_ === "number" && BANK_TG_REV_ > 0) ? BANK_TG_REV_ : 0
         };
         google.script.run
           .withSuccessHandler(function(res) {
@@ -22453,7 +23705,7 @@
             openBankTgModal();
           })
           .withFailureHandler(function(err) { showToast(err.message, "err"); })
-          .apiBankSaveTelegramConfig(STATE.token, { botToken: "__CLEAR__" }, curPass);
+          .apiBankSaveTelegramConfig(STATE.token, { botToken: "__CLEAR__", expectedRev: (typeof BANK_TG_REV_ === "number" && BANK_TG_REV_ > 0) ? BANK_TG_REV_ : 0 }, curPass);
       });
     }
 
