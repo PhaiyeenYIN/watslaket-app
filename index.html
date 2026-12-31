@@ -5479,14 +5479,18 @@
             • ឬអ្នកអាចបង្កើត Bot ថ្មីពី <b>@BotFather</b> រួចបញ្ចូល Token ខាងក្រោមដើម្បីបំបែកឆាតធនាគារដាច់ដោយឡែក!
           </div>
           <div id="bankTgStatusBadge" style="font-size:12px;font-weight:700;margin-bottom:8px;color:#0F766E;"></div>
-          <div id="bankTgRecipientsBox" style="font-size:12px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);margin-bottom:10px;line-height:1.6;"></div>
+          <div id="bankTgRecipientsBox" style="font-size:12.5px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--border);margin-bottom:10px;line-height:1.5;"></div>
+          <div class="field" style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+            <label style="margin-bottom:6px;display:block;">➕ បន្ថែមអ្នកទទួល Telegram ថ្មី (ឈ្មោះ + Personal User ID វិជ្ជមាន)</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input id="inpBankTgAddName" type="text" autocomplete="off" placeholder="ឈ្មោះ (ឧ. សាម. រៀប វណ្ណឡៃ)" style="flex:1.2;min-width:140px;">
+              <input id="inpBankTgAddId" type="text" inputmode="numeric" autocomplete="off" placeholder="Telegram ID (ឧ. 987654321)" style="flex:1;min-width:130px;">
+              <button id="btnAddBankTgRecip" type="button" class="btn btn-outline btn-sm" style="border-color:#0F766E;color:#0F766E;font-weight:800;" onclick="addBankTgRecipientRow_()">➕ បន្ថែម</button>
+            </div>
+          </div>
           <div class="field">
             <label>🤖 Bank Bot Token ដាច់ដោយឡែក (ទុកទទេ = រក្សា Bot បច្ចុប្បន្ន)</label>
             <input id="inpBankTgToken" name="bank_tg_bot_token_nopw" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" style="-webkit-text-security:disc;" placeholder="ឧ. 123456789:ABCdef... (ស្រេចចិត្ត)">
-          </div>
-          <div class="field">
-            <label>👤 Personal Telegram User ID អ្នកទទួលបន្ថែម (Owner ទទួលស្វ័យប្រវត្តិរួចហើយ • ដាក់ក្បៀសបើច្រើននាក់)</label>
-            <input id="inpBankTgChatIds" type="text" placeholder="ឧ. 987654321, 555666777 (ទុកទទេ = ផ្ញើតែ Owner)">
           </div>
           <div class="field">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
@@ -21682,50 +21686,160 @@
         .apiBankReverseTransaction(STATE.token, txId, reason.trim(), reqId);
     }
 
+    var BANK_TG_DRAFT_LIST_ = [];
+    var BANK_TG_LOADED_ = false;
+    var BANK_TG_LOAD_SEQ_ = 0;
+
+    function setBankTgButtonsEnabled_(enabled) {
+      var btnSave = document.getElementById("btnSaveBankTg");
+      var btnAdd = document.getElementById("btnAddBankTgRecip");
+      if (btnSave) btnSave.disabled = !enabled;
+      if (btnAdd) btnAdd.disabled = !enabled;
+    }
+
+    function renderBankTgRecipientsEditor_() {
+      var recBox = document.getElementById("bankTgRecipientsBox");
+      if (!recBox) return;
+      var list = BANK_TG_DRAFT_LIST_ || [];
+      if (!list.length) {
+        recBox.innerHTML = "⚠️ មិនទាន់មានអ្នកទទួលសារទេ";
+        return;
+      }
+      var html = '<div style="font-weight:800;margin-bottom:6px;color:var(--ink);">👥 អ្នកទទួលសារធនាគារ (' + toKhmer(list.length) + ' នាក់ • បញ្ចូលឈ្មោះដើម្បីងាយស្គាល់គ្រប់ទីកន្លែងក្នុងប្រព័ន្ធ)៖</div>';
+      html += list.map(function(r, idx) {
+        var roleTag = r.isOwner ? '👑 Owner' : '👤 អ្នកទទួល';
+        var delBtn = r.isOwner
+          ? '<span style="font-size:11px;color:#0F766E;font-weight:700;white-space:nowrap;">ស្វ័យប្រវត្តិ</span>'
+          : '<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;color:#DC2626;border-color:#FECACA;" onclick="removeBankTgRecipientRow_(' + idx + ')" title="ដកអ្នកទទួលនេះចេញ">🗑️</button>';
+        return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;padding:6px 8px;border-radius:10px;background:#fff;border:1px solid var(--border);">' +
+          '<span style="font-size:12px;font-weight:800;color:' + (r.isOwner ? '#0F766E' : 'var(--ink)') + ';min-width:95px;">' + roleTag + '<br><code style="font-size:11px;color:var(--muted);">' + escapeHtml(r.id) + '</code></span>' +
+          '<input type="text" class="bank-tg-name-inp" data-idx="' + idx + '" value="' + escapeHtml(r.name || "") + '" placeholder="បញ្ចូលឈ្មោះម្ចាស់ ID នេះ..." oninput="onBankTgDraftNameInput_(this)" style="flex:1;min-width:140px;padding:6px 9px;font-size:12.5px;">' +
+          delBtn +
+        '</div>';
+      }).join("");
+      recBox.innerHTML = html;
+    }
+
+    function onBankTgDraftNameInput_(el) {
+      if (!el) return;
+      var idx = parseInt(el.getAttribute("data-idx"), 10);
+      if (!isNaN(idx) && BANK_TG_DRAFT_LIST_[idx]) {
+        BANK_TG_DRAFT_LIST_[idx].name = el.value;
+      }
+    }
+
+    function addBankTgRecipientRow_() {
+      if (!BANK_TG_LOADED_) {
+        showToast("⏳ សូមរង់ចាំការផ្ទុកបញ្ជីអ្នកទទួលរួចរាល់ជាមុនសិន!", "err");
+        return;
+      }
+      var nmEl = document.getElementById("inpBankTgAddName");
+      var idEl = document.getElementById("inpBankTgAddId");
+      var nm = nmEl ? nmEl.value.trim() : "";
+      var id = idEl ? idEl.value.trim() : "";
+      if (!/^\d{5,15}$/.test(id)) {
+        showToast("🔒 សូមបញ្ចូល Telegram Personal User ID ជាលេខវិជ្ជមាន (៥–១៥ ខ្ទង់ • មិនអនុញ្ញាត Group ID ទេ)!", "err");
+        return;
+      }
+      var existing = BANK_TG_DRAFT_LIST_.find(function(r) { return r.id === id; });
+      if (existing) {
+        if (nm) existing.name = nm;
+        showToast("ℹ️ ID " + id + " មានក្នុងបញ្ជីរួចហើយ" + (nm ? " — បានអាប់ដេតឈ្មោះ!" : "!"), "");
+      } else {
+        BANK_TG_DRAFT_LIST_.push({ id: id, name: nm, role: "អ្នកទទួលបន្ថែម", isOwner: false });
+      }
+      if (nmEl) nmEl.value = "";
+      if (idEl) idEl.value = "";
+      renderBankTgRecipientsEditor_();
+    }
+
+    function removeBankTgRecipientRow_(idx) {
+      var item = BANK_TG_DRAFT_LIST_[idx];
+      if (!item || item.isOwner) return;
+      BANK_TG_DRAFT_LIST_.splice(idx, 1);
+      renderBankTgRecipientsEditor_();
+    }
+
     function openBankTgModal() {
+      var seq = ++BANK_TG_LOAD_SEQ_;
+      BANK_TG_LOADED_ = false;
+      BANK_TG_DRAFT_LIST_ = [];
+      setBankTgButtonsEnabled_(false);
       document.getElementById("bankTgModal").classList.remove("hidden");
       document.getElementById("inpBankTgToken").value = "";
+      var addNm = document.getElementById("inpBankTgAddName"); if (addNm) addNm.value = "";
+      var addId = document.getElementById("inpBankTgAddId"); if (addId) addId.value = "";
       document.getElementById("bankTgStatusBadge").textContent = "⏳ កំពុងពិនិត្យការកំណត់...";
       var recBox = document.getElementById("bankTgRecipientsBox");
       if (recBox) recBox.innerHTML = "⏳ កំពុងទាញបញ្ជីអ្នកទទួលសារ...";
       google.script.run
         .withSuccessHandler(function(res) {
+          if (seq !== BANK_TG_LOAD_SEQ_) return; // Ignore stale answer from an earlier opening!
           if (!res || !res.ok) {
-            document.getElementById("bankTgStatusBadge").textContent = "❌ " + ((res && res.error) || "Error");
-            if (recBox) recBox.innerHTML = "";
+            BANK_TG_LOADED_ = false;
+            setBankTgButtonsEnabled_(false);
+            var errTxt = (res && res.error) || "មិនអាចទាញបញ្ជីអ្នកទទួលបានទេ";
+            document.getElementById("bankTgStatusBadge").textContent = "❌ " + errTxt;
+            if (recBox) recBox.innerHTML = '<div style="color:#DC2626;font-weight:700;">❌ ' + escapeHtml(errTxt) + ' — សូមបិទហើយបើកផ្ទាំងម្តងទៀត (មិនអាចរក្សាទុកបានទេរហូតផ្ទុកសម្រេច)។</div>';
             return;
           }
           document.getElementById("bankTgStatusBadge").textContent = res.hasDedicatedBot
             ? "✅ កំពុងប្រើ Bank Bot ដាច់ដោយឡែក (Private DM Only)"
             : "ℹ️ កំពុងប្រើ Bot បច្ចុប្បន្នផ្ញើ Private DM ទៅគណនី Owner (មិនផ្ញើចូលគ្រុប)";
-          document.getElementById("inpBankTgChatIds").value = res.customChatIds || "";
           document.getElementById("chkBankTgAllDeposits").checked = !!res.notifyAllDeposits;
-          if (recBox) {
-            var list = Array.isArray(res.recipients) ? res.recipients : [];
-            if (!list.length) {
-              recBox.innerHTML = "⚠️ មិនទាន់មានអ្នកទទួលសារទេ";
-            } else {
-              recBox.innerHTML = '<div style="font-weight:800;margin-bottom:4px;color:var(--ink);">👥 អ្នកទទួលសារធនាគារបច្ចុប្បន្ន (' + toKhmer(list.length) + ' នាក់ • មានក្នុង Sheet <code>Telegram_Recipients</code>)៖</div>' +
-                list.map(function(r, idx) {
-                  return '<div>' + (idx + 1) + '. ' + (r.isOwner ? '👑 ' : '👤 ') + '<b>' + escapeHtml(r.id) + '</b> — <span style="color:var(--muted);">' + escapeHtml(r.role) + '</span></div>';
-                }).join("");
-            }
-          }
+          BANK_TG_DRAFT_LIST_ = (Array.isArray(res.recipients) ? res.recipients : []).map(function(r) {
+            return { id: String(r.id || ""), name: String(r.name || ""), role: String(r.role || ""), isOwner: !!r.isOwner };
+          });
+          BANK_TG_LOADED_ = true;
+          setBankTgButtonsEnabled_(true);
+          renderBankTgRecipientsEditor_();
+        })
+        .withFailureHandler(function(err) {
+          if (seq !== BANK_TG_LOAD_SEQ_) return; // Ignore stale failure from an earlier opening!
+          BANK_TG_LOADED_ = false;
+          setBankTgButtonsEnabled_(false);
+          var msg = (err && err.message) ? err.message : String(err || "បរាជ័យក្នុងការភ្ជាប់");
+          document.getElementById("bankTgStatusBadge").textContent = "❌ ផ្ទុកបរាជ័យ៖ " + msg;
+          if (recBox) recBox.innerHTML = '<div style="color:#DC2626;font-weight:700;">❌ មិនអាចទាញបញ្ជីអ្នកទទួល Telegram បានទេ៖ ' + escapeHtml(msg) + ' — សូមបិទហើយបើកម្តងទៀត។</div>';
         })
         .apiBankGetTelegramConfig(STATE.token);
     }
 
     function closeBankTgModal() {
+      BANK_TG_LOAD_SEQ_++;
+      BANK_TG_LOADED_ = false;
+      setBankTgButtonsEnabled_(false);
       document.getElementById("bankTgModal").classList.add("hidden");
     }
 
     function saveBankTgConfig() {
+      if (!BANK_TG_LOADED_) {
+        showToast("⏳ មិនទាន់ផ្ទុកបញ្ជីអ្នកទទួលបានសម្រេចទេ — មិនអាចរក្សាទុកបានឡើយ! សូមបិទហើយបើកម្តងទៀត។", "err");
+        return;
+      }
+      // Auto-include any newly typed Name+ID in the add row even if user clicked Save directly!
+      var addIdEl = document.getElementById("inpBankTgAddId");
+      var addNmEl = document.getElementById("inpBankTgAddName");
+      var pendingId = addIdEl ? addIdEl.value.trim() : "";
+      if (pendingId) {
+        if (!/^\d{5,15}$/.test(pendingId)) {
+          showToast("🔒 Telegram ID «" + pendingId + "» មិនត្រឹមត្រូវ (ត្រូវតែជាលេខវិជ្ជមាន ៥–១៥ ខ្ទង់)!", "err");
+          return;
+        }
+        addBankTgRecipientRow_();
+      } else if (addNmEl && addNmEl.value.trim()) {
+        showToast("⚠️ សូមបញ្ចូល Telegram ID ផង មុននឹងរក្សាទុកអ្នកទទួលថ្មី!", "err");
+        return;
+      }
+
       var btn = document.getElementById("btnSaveBankTg");
       var origTxt = btn ? btn.textContent : "";
       if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងរក្សាទុក..."; }
       var payload = {
         botToken: document.getElementById("inpBankTgToken").value.trim(),
-        chatIds: document.getElementById("inpBankTgChatIds").value.trim(),
+        recipientsList: (BANK_TG_DRAFT_LIST_ || []).map(function(r) {
+          return { id: String(r.id || "").trim(), name: String(r.name || "").trim() };
+        }),
         notifyAllDeposits: document.getElementById("chkBankTgAllDeposits").checked
       };
       google.script.run
@@ -22135,7 +22249,10 @@
         var badgeBg = r.isOwner ? "#ECFDF5" : "#FFFFFF";
         var badgeBorder = r.isOwner ? "#10B981" : "#CBD5E1";
         var icon = r.isOwner ? "👑" : "👤";
-        var labelTxt = r.isOwner ? ("ម្ចាស់ប្រព័ន្ធ (Owner) • " + r.id) : ("អ្នកទទួលបន្ថែម • " + r.id);
+        var nm = String(r.name || "").trim();
+        var labelTxt = r.isOwner
+          ? (nm ? (nm + " (Owner • " + r.id + ")") : ("ម្ចាស់ប្រព័ន្ធ (Owner) • " + r.id))
+          : (nm ? (nm + " (" + r.id + ")") : ("អ្នកទទួលបន្ថែម • " + r.id));
         return '<label style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:1.5px solid ' + badgeBorder + ';background:' + badgeBg + ';cursor:pointer;font-size:12px;font-weight:700;color:var(--ink);">' +
           '<input type="checkbox" class="bank-bal-rep-rcpt-chk" value="' + escapeHtml(r.id) + '"' + checkedAttr + ' style="width:16px;height:16px;accent-color:#0F766E;cursor:pointer;">' +
           '<span>' + icon + ' ' + escapeHtml(labelTxt) + '</span>' +
