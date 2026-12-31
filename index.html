@@ -20033,14 +20033,23 @@
       return (String(cur || "KHR").toUpperCase() === "USD") ? fmtBankUsd_(n) : fmtBankKhr_(n);
     }
 
+    function refreshOpenBankPickerDDs_() {
+      Object.keys(BANK_PICKER_CFG).forEach(function(slot) {
+        var dd = document.getElementById(BANK_PICKER_CFG[slot].ddId);
+        if (dd && !dd.classList.contains("hidden")) openBankPickerDD_(slot);
+      });
+    }
+
     function loadBankOverview(useSwr) {
       if (!STATE.token) return;
       var painted = false;
+      BANK_STATE.lastError = "";
       if (useSwr) {
         var cached = swrLoad("bank_overview", 600000);
         if (cached && cached.ok) {
           BANK_STATE.data = cached;
           renderBankAll_();
+          refreshOpenBankPickerDDs_();
           painted = true;
         }
       }
@@ -20048,25 +20057,35 @@
         var accBox = document.getElementById("bankAccountsList");
         if (accBox) accBox.innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
       }
+      if (BANK_STATE.loadingOverview) return;
+      BANK_STATE.loadingOverview = true;
       google.script.run
         .withSuccessHandler(function(res) {
+          BANK_STATE.loadingOverview = false;
           if (!res || !res.ok) {
             if (res && res.expired) { doLogout(); showToast(res.error, "err"); return; }
+            BANK_STATE.lastError = (res && res.error) || "មិនអាចទាញបញ្ជីធនាគារបានទេ!";
             if (!painted) {
               var accBox2 = document.getElementById("bankAccountsList");
-              if (accBox2) accBox2.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "Error") + '</div>';
+              if (accBox2) accBox2.innerHTML = '<div class="err-box">' + escapeHtml(BANK_STATE.lastError) + '</div>';
             }
+            refreshOpenBankPickerDDs_();
             return;
           }
+          BANK_STATE.lastError = "";
           BANK_STATE.data = res;
           swrSave("bank_overview", res);
           renderBankAll_();
+          refreshOpenBankPickerDDs_();
         })
         .withFailureHandler(function(err) {
+          BANK_STATE.loadingOverview = false;
+          BANK_STATE.lastError = (err && err.message) || "កំហុសការតភ្ជាប់!";
           if (!painted) {
             var accBox3 = document.getElementById("bankAccountsList");
-            if (accBox3) accBox3.innerHTML = '<div class="err-box">' + escapeHtml(err.message) + '</div>';
+            if (accBox3) accBox3.innerHTML = '<div class="err-box">' + escapeHtml(BANK_STATE.lastError) + '</div>';
           }
+          refreshOpenBankPickerDDs_();
         })
         .apiBankGetOverview(STATE.token);
     }
@@ -20501,9 +20520,23 @@
       var dd = document.getElementById(cfg.ddId);
       if (!inp || !dd) return;
       if (!BANK_STATE.data || !Array.isArray(BANK_STATE.data.accounts)) {
+        var fastCached = (typeof swrLoad === "function") ? swrLoad("bank_overview", 600000) : null;
+        if (fastCached && fastCached.ok && Array.isArray(fastCached.accounts)) {
+          BANK_STATE.data = fastCached;
+        }
+      }
+      if (!BANK_STATE.data || !Array.isArray(BANK_STATE.data.accounts)) {
+        if (BANK_STATE.lastError) {
+          dd.innerHTML = '<div class="bank-picker-empty" style="text-align:left;line-height:1.5;">' +
+            escapeHtml(BANK_STATE.lastError) +
+            '<div style="margin-top:8px;text-align:center;"><button type="button" class="btn btn-outline btn-sm" onclick="BANK_STATE.lastError=\'\'; openBankPickerDD_(\'' + slot + '\');">🔄 ផ្ទុកឡើងវិញ</button></div>' +
+          '</div>';
+          dd.classList.remove("hidden");
+          return;
+        }
         dd.innerHTML = '<div class="bank-picker-empty" style="color:#0F766E;">⏳ កំពុងផ្ទុកបញ្ជីឈ្មោះសមណសិស្ស...</div>';
         dd.classList.remove("hidden");
-        if (typeof loadBankOverview === "function") loadBankOverview(false);
+        if (typeof loadBankOverview === "function") loadBankOverview(true);
         return;
       }
       var q = normBankPickerText_(inp.value || "");
