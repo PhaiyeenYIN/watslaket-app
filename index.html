@@ -5045,7 +5045,7 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-green btn-sm" onclick="openBankTxModal('DEPOSIT', '')">➕ ដាក់ប្រាក់ (Deposit)</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="openBankTxModal('WITHDRAW', '')">➖ ដកប្រាក់ / ទូទាត់វិក្កយបត្រ</button>
-            <button id="btnBankApproveWithdraw" type="button" class="btn btn-sm hidden" style="background:linear-gradient(135deg,#D97706,#B45309);border:1px solid #92400E;color:#fff;font-weight:800;" onclick="openBankApproveModal('')">🔑 អនុញ្ញាតដកប្រាក់ (៥ ថ្នាក់ • ១២ម៉)</button>
+            <button id="btnBankApproveWithdraw" type="button" class="btn btn-sm hidden" style="background:linear-gradient(135deg,#D97706,#B45309);border:1px solid #92400E;color:#fff;font-weight:800;" onclick="openBankApproveModal('')">🔑 អនុញ្ញាតដក/ផ្ទេរ (៥ ថ្នាក់ • ១២ម៉)</button>
             <button type="button" class="btn btn-primary btn-sm" style="background:#2563EB;border-color:#1D4ED8;" onclick="openBankTxModal('TRANSFER', '')">🔄 ផ្ទេរប្រាក់ (Transfer)</button>
             <button id="btnBankCreateCustomAcc" type="button" class="btn btn-outline btn-sm hidden" style="border-color:#D97706;color:#92400E;background:#FFFBEB;" onclick="openBankCreateAccModal()">🏷️ + គណនីទិញសម្ភារៈ/ភារកិច្ច</button>
           </div>
@@ -5188,7 +5188,7 @@
 
           <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:10px;">
             <button type="button" class="btn btn-outline btn-sm" onclick="closeBankTxModal()">បោះបង់</button>
-            <button id="btnBankTxDelegateApprove" type="button" class="btn btn-sm hidden" style="background:linear-gradient(135deg,#D97706,#B45309);border:1px solid #92400E;color:#fff;font-weight:800;" onclick="delegateWithdrawFromTxModal_()">🔑 អនុញ្ញាតឱ្យអ្នកកាន់ប្រាក់ដក (១២ម៉)</button>
+            <button id="btnBankTxDelegateApprove" type="button" class="btn btn-sm hidden" style="background:linear-gradient(135deg,#D97706,#B45309);border:1px solid #92400E;color:#fff;font-weight:800;" onclick="delegateWithdrawFromTxModal_()">🔑 អនុញ្ញាតឱ្យអ្នកកាន់ប្រាក់ដក/ផ្ទេរ (១២ម៉)</button>
             <button id="btnBankTxSubmit" type="button" class="btn btn-primary" onclick="submitBankTx()">✅ បញ្ជាក់ប្រតិបត្តិការ</button>
           </div>
         </div>
@@ -5252,7 +5252,7 @@
     <div id="bankApproveWdModal" class="viewas-modal-bg hidden" onclick="if(event.target===this) closeBankApproveModal()">
       <div class="viewas-modal" style="max-width:510px;border:2.5px solid #D97706;box-shadow:0 22px 55px rgba(217,119,6,0.22);">
         <div class="viewas-modal-hd" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-bottom:1.5px solid #FDE68A;">
-          <div style="font-size:15px;font-weight:800;color:#92400E;">🔑 អនុញ្ញាតដកប្រាក់សមណសិស្ស ៥ ថ្នាក់ (សុពលភាព ១២ ម៉ោង)</div>
+          <div style="font-size:15px;font-weight:800;color:#92400E;">🔑 អនុញ្ញាតដក / ផ្ទេរប្រាក់សមណសិស្ស ៥ ថ្នាក់ (សុពលភាព ១២ ម៉ោង)</div>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeBankApproveModal()">✖️</button>
         </div>
         <div class="viewas-modal-body" style="padding:16px;">
@@ -20162,7 +20162,7 @@
             '<div style="font-size:11.5px;color:#475569;margin-top:2px;">🧾 ' + escapeHtml(a.note || a.category) + ' • ' + whoTag + ' • ✍️ អនុម័ត៖ ' + escapeHtml(a.approvedBy) + '</div>' +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">' +
-            (a.eligibleForMe ? ('<button type="button" class="btn btn-danger btn-sm" style="padding:5px 10px;font-size:12px;" onclick="executeApprovedWithdraw_(\'' + safeId + '\')">💸 បើកប្រាក់ជូន</button>') : '') +
+            (a.eligibleForMe ? ('<button type="button" class="btn btn-danger btn-sm" style="padding:5px 10px;font-size:12px;" onclick="executeApprovedWithdraw_(\'' + safeId + '\', \'WITHDRAW\')">💸 បើកប្រាក់ជូន</button><button type="button" class="btn btn-outline btn-sm" style="padding:5px 9px;font-size:12px;border-color:#2563EB;color:#1D4ED8;" onclick="executeApprovedWithdraw_(\'' + safeId + '\', \'TRANSFER\')">🔄 ផ្ទេរ</button>') : '') +
             (d.canApproveFiveClass ? ('<button type="button" class="btn btn-outline btn-sm" style="padding:5px 9px;font-size:11.5px;color:#DC2626;border-color:#FECACA;" onclick="cancelBankApprovalNow(\'' + safeId + '\')">❌ បោះបង់</button>') : '') +
           '</div>' +
         '</div>';
@@ -20171,12 +20171,12 @@
       box.innerHTML = h;
     }
 
-    function executeApprovedWithdraw_(approvalId) {
+    function executeApprovedWithdraw_(approvalId, modeOpt) {
       var d = BANK_STATE.data;
       if (!d || !Array.isArray(d.withdrawApprovals)) return;
       var app = d.withdrawApprovals.find(function(a) { return a.id === approvalId; });
       if (!app) return;
-      openBankTxModal("WITHDRAW", app.studentName, app);
+      openBankTxModal(modeOpt === "TRANSFER" ? "TRANSFER" : "WITHDRAW", app.studentName, app);
     }
 
     function cancelBankApprovalNow(approvalId) {
@@ -20316,9 +20316,9 @@
       var allApps = BANK_STATE.data.withdrawApprovals || [];
       var h = "";
       h += '<div style="padding:11px 13px;border-radius:12px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;font-size:12.2px;margin-bottom:12px;line-height:1.55;">' +
-        '🛡️ <b>គោលការណ៍សុវត្ថិភាពដកប្រាក់៖</b><br>' +
-        '• <b>គណនីក្រៅថ្នាក់ទាំង ៥</b> (ក្រុមការងារ / គណនីភារកិច្ច)៖ អ្នកមានសិទ្ធិធនាគារអាចដកតាមសមតុល្យជាក់ស្តែងក្នុងគណនីបានដោយគ្មានកំណត់។<br>' +
-        '• <b>សមណសិស្សក្នុងថ្នាក់ទាំង ៥</b> (១ក, ១ខ, ១គ, ២, ៣)៖ ត្រូវការ <b>ការអនុញ្ញាតពីម្ចាស់ប្រព័ន្ធ</b> តាមឈ្មោះ និងចំនួនទឹកប្រាក់ជាក់លាក់ (សុពលភាព <b>១២ ម៉ោង</b> — បើមិនដកក្នុង ១២ ម៉ោង នឹងអស់សុពលភាពដោយស្វ័យប្រវត្តិ)។' +
+        '🛡️ <b>គោលការណ៍សុវត្ថិភាពដក និងផ្ទេរប្រាក់៖</b><br>' +
+        '• <b>គណនីក្រៅថ្នាក់ទាំង ៥</b> (ក្រុមការងារ / គណនីភារកិច្ច)៖ អ្នកមានសិទ្ធិធនាគារអាចដក ឬផ្ទេរតាមសមតុល្យជាក់ស្តែងក្នុងគណនីបានដោយគ្មានកំណត់។<br>' +
+        '• <b>សមណសិស្សក្នុងថ្នាក់ទាំង ៥</b> (១ក, ១ខ, ១គ, ២, ៣)៖ ទាំង <b>ដកប្រាក់</b> និង <b>ផ្ទេរប្រាក់ចេញ</b> ត្រូវការ <b>ការអនុញ្ញាតពីម្ចាស់ប្រព័ន្ធ</b> តាមឈ្មោះ និងចំនួនទឹកប្រាក់ជាក់លាក់ (សុពលភាព <b>១២ ម៉ោង</b> — បើមិនប្រើក្នុង ១២ ម៉ោង នឹងអស់សុពលភាពដោយស្វ័យប្រវត្តិ)។' +
       '</div>';
       if (canManage) {
         var opts = '<option value="">— ជ្រើសរើសអ្នកប្រើប្រាស់ ដើម្បីផ្តល់សិទ្ធិធនាគារ —</option>' +
@@ -20677,7 +20677,7 @@
       setBankPickerSelection_("txFrom", prefillStudent || "");
       setBankPickerSelection_("txTo", "");
       document.getElementById("bankTxSource").value = "";
-      if (approvalObjOpt && m === "WITHDRAW") {
+      if (approvalObjOpt && (m === "WITHDRAW" || m === "TRANSFER")) {
         document.getElementById("bankTxCurrency").value = approvalObjOpt.currency || "KHR";
         var fmtPre = formatBankAmountValue_(String(approvalObjOpt.remainingAmount || ""), approvalObjOpt.currency || "KHR");
         var amtInp = document.getElementById("bankTxAmount");
@@ -20825,16 +20825,19 @@
       var overAllowance = false;
       var matchedApp = null;
 
+      var isOutflow = (mode === "WITHDRAW" || mode === "TRANSFER");
+      var actionDenyTxt = (mode === "TRANSFER") ? "ចំនួនផ្ទេរមិនត្រូវបានអនុញ្ញាត" : "ចំនួនដកមិនត្រូវបានអនុញ្ញាត";
+
       if (delBtn) {
-        delBtn.classList.toggle("hidden", !(mode === "WITHDRAW" && canApprove5 && (!acc || acc.isFiveClass)));
+        delBtn.classList.toggle("hidden", !(isOutflow && canApprove5 && (!acc || acc.isFiveClass)));
       }
 
       if (allowBox) {
-        if (mode === "WITHDRAW" && acc) {
+        if (isOutflow && acc) {
           allowBox.classList.remove("hidden", "ok", "blocked");
           if (!acc.isFiveClass) {
             allowBox.classList.add("ok");
-            allowBox.innerHTML = '🔓 <b>គណនីក្រៅថ្នាក់ទាំង ៥</b><div style="font-size:11.5px;font-weight:500;margin-top:2px;">អាចដកប្រាក់តាមសមតុល្យជាក់ស្តែងក្នុងគណនីបានដោយគ្មានកំណត់។</div>';
+            allowBox.innerHTML = '🔓 <b>គណនីក្រៅថ្នាក់ទាំង ៥</b><div style="font-size:11.5px;font-weight:500;margin-top:2px;">អាចដក ឬផ្ទេរប្រាក់តាមសមតុល្យជាក់ស្តែងក្នុងគណនីបានដោយគ្មានកំណត់។</div>';
           } else {
             var activeForSt = getActiveApprovalsForStudent_(acc.name, cur);
             var allCurApps = getActiveApprovalsForStudent_(acc.name, "");
@@ -20847,15 +20850,15 @@
                 var otherHint = allCurApps.length
                   ? ('<div style="font-size:11.5px;font-weight:500;margin-top:2px;">ម្ចាស់ប្រព័ន្ធបានអនុញ្ញាតជូន ' + escapeHtml(acc.name) + ' តែ ' + fmtBankAmt_(allCurApps[0].currency, allCurApps[0].remainingAmount) + ' ប៉ុណ្ណោះ។</div>')
                   : '<div style="font-size:11.5px;font-weight:500;margin-top:2px;">សមណសិស្សក្នុងថ្នាក់ទាំង ៥ ត្រូវការការអនុញ្ញាតពីម្ចាស់ប្រព័ន្ធជាមុនសិន (សុពលភាព ១២ ម៉ោង)។</div>';
-                allowBox.innerHTML = '🚫 <b>ចំនួនដកមិនត្រូវបានអនុញ្ញាត</b>' + otherHint;
+                allowBox.innerHTML = '🚫 <b>' + actionDenyTxt + '</b>' + otherHint;
               } else {
                 allowBox.classList.add("ok");
-                allowBox.innerHTML = '✅ <b>ម្ចាស់ប្រព័ន្ធបានអនុញ្ញាតឱ្យដកជូន ' + escapeHtml(acc.name) + '៖ ' + fmtBankAmt_(matchedApp.currency, matchedApp.remainingAmount) + '</b>' +
+                allowBox.innerHTML = '✅ <b>ម្ចាស់ប្រព័ន្ធបានអនុញ្ញាតឱ្យដក/ផ្ទេរជូន ' + escapeHtml(acc.name) + '៖ ' + fmtBankAmt_(matchedApp.currency, matchedApp.remainingAmount) + '</b>' +
                   '<div style="font-size:11.5px;font-weight:500;margin-top:2px;">⏳ ' + escapeHtml(fmtBankCountdownKh_(matchedApp.expiresAtMs)) + (matchedApp.note ? (' • 🧾 ' + escapeHtml(matchedApp.note)) : '') + '</div>';
               }
             } else {
               allowBox.classList.add("ok");
-              allowBox.innerHTML = '🔑 <b>សមណសិស្សក្នុងថ្នាក់ទាំង ៥ (' + escapeHtml(acc.className) + ')</b><div style="font-size:11.5px;font-weight:500;margin-top:2px;">អ្នកអាចចុច <b>🔑 អនុញ្ញាតឱ្យអ្នកកាន់ប្រាក់ដក (១២ម៉)</b> ដើម្បីឱ្យអ្នកផ្សេងប្រគល់ប្រាក់ជំនួស ឬដកប្រាក់ដោយផ្ទាល់។</div>';
+              allowBox.innerHTML = '🔑 <b>សមណសិស្សក្នុងថ្នាក់ទាំង ៥ (' + escapeHtml(acc.className) + ')</b><div style="font-size:11.5px;font-weight:500;margin-top:2px;">អ្នកអាចចុច <b>🔑 អនុញ្ញាតឱ្យអ្នកកាន់ប្រាក់ដក/ផ្ទេរ (១២ម៉)</b> ដើម្បីឱ្យអ្នកផ្សេងអនុវត្តជំនួស ឬធ្វើដោយផ្ទាល់។</div>';
             }
           }
         } else {
@@ -20863,7 +20866,7 @@
         }
       }
 
-      if (mode === "WITHDRAW" && acc && acc.isFiveClass && !canApprove5 && matchedApp && amtNum > 0 && amtNum > Number(matchedApp.remainingAmount)) {
+      if (isOutflow && acc && acc.isFiveClass && !canApprove5 && matchedApp && amtNum > 0 && amtNum > Number(matchedApp.remainingAmount)) {
         overAllowance = true;
       }
       var accTo = (mode === "TRANSFER") ? findExactRegisteredAccount_(document.getElementById("bankTxToStudent") && document.getElementById("bankTxToStudent").value, false) : null;
@@ -20875,7 +20878,7 @@
       if (!box) return;
       if (overAllowance && matchedApp) {
         box.style.color = "#DC2626";
-        box.textContent = "🚫 ចំនួនដកមិនត្រូវបានអនុញ្ញាត (អនុញ្ញាតឱ្យដកជូន " + acc.name + " ត្រឹម " + fmtBankAmt_(cur, matchedApp.remainingAmount) + " ប៉ុណ្ណោះ)";
+        box.textContent = "🚫 " + actionDenyTxt + " (អនុញ្ញាតជូន " + acc.name + " ត្រឹម " + fmtBankAmt_(cur, matchedApp.remainingAmount) + " ប៉ុណ្ណោះ)";
         return;
       }
       if (!acc || !amtNum || isNaN(amtNum) || amtNum <= 0) {
@@ -20957,7 +20960,7 @@
       if (mode === "TRANSFER" && !acc2) { showToast("🚫 សូមចុចជ្រើសរើសឈ្មោះអ្នកទទួលដែលមានក្នុងបញ្ជីធំតែប៉ុណ្ណោះ!", "err"); return; }
       if (!amt || Number(amt) <= 0) { showToast("⚠️ សូមបញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវ!", "err"); return; }
       var approvalId = (document.getElementById("bankTxApprovalId") && document.getElementById("bankTxApprovalId").value) || "";
-      if (mode === "WITHDRAW") {
+      if (mode === "WITHDRAW" || mode === "TRANSFER") {
         var accsChk = (BANK_STATE.data && BANK_STATE.data.accounts) || [];
         var accChk = accsChk.find(function(a) { return a.name === st1; }) || null;
         var canApprove5Chk = !!(BANK_STATE.data && BANK_STATE.data.canApproveFiveClass);
@@ -20965,7 +20968,7 @@
           var appsChk = getActiveApprovalsForStudent_(accChk.name, cur);
           var matchChk = (approvalId && appsChk.find(function(x) { return x.id === approvalId; })) || appsChk[0] || null;
           if (!matchChk || Number(amt) > Number(matchChk.remainingAmount)) {
-            showToast("🚫 ចំនួនដកមិនត្រូវបានអនុញ្ញាត", "err");
+            showToast(mode === "TRANSFER" ? "🚫 ចំនួនផ្ទេរមិនត្រូវបានអនុញ្ញាត" : "🚫 ចំនួនដកមិនត្រូវបានអនុញ្ញាត", "err");
             return;
           }
           approvalId = matchChk.id;
@@ -21001,7 +21004,7 @@
           .apiBankWithdraw(STATE.token, { studentName: st1, currency: cur, amount: amt, category: cat, note: note, approvalId: approvalId });
       } else {
         google.script.run.withSuccessHandler(onDone).withFailureHandler(onErr)
-          .apiBankTransfer(STATE.token, { fromStudent: st1, toStudent: st2, currency: cur, amount: amt, note: note });
+          .apiBankTransfer(STATE.token, { fromStudent: st1, toStudent: st2, currency: cur, amount: amt, note: note, approvalId: approvalId });
       }
     }
 
