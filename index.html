@@ -5069,6 +5069,7 @@
             <button id="btnBankCreateCustomAcc" type="button" class="btn btn-outline btn-sm hidden" style="border-color:#D97706;color:#92400E;background:#FFFBEB;" onclick="openBankCreateAccModal()">🏷️ + គណនីទិញសម្ភារៈ/ភារកិច្ច</button>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btnBankBalanceReport" type="button" class="btn btn-outline btn-sm" style="border-color:#0F766E;color:#0F766E;background:#F0FDFA;font-weight:800;" onclick="openBankBalanceReportModal()" title="មើលបញ្ជីឈ្មោះ &amp; សមតុល្យបច្ចុប្បន្ន ឬផ្ញើជា PDF ទៅ Telegram">📋 របាយការណ៍សមតុល្យ</button>
             <a id="btnBankOpenSheet" href="#" target="_blank" class="btn btn-outline btn-sm hidden" style="text-decoration:none;">📊 បើក Google Sheet</a>
             <button id="btnBankBackupNow" type="button" class="btn btn-outline btn-sm hidden" style="border-color:#4F46E5;color:#3730A3;background:#EEF2FF;font-weight:800;" onclick="sendBankBackupNow()" title="ផ្ញើឯកសារ Excel (.xlsx) និង PDF ទៅ Telegram ឯកជនឥឡូវនេះ">📦 ទាញ Backup (Excel+PDF) ឥឡូវ</button>
             <button id="btnBankTgSettings" type="button" class="btn btn-outline btn-sm hidden" onclick="openBankTgModal()">✈️ Telegram ឯកជន</button>
@@ -5218,6 +5219,43 @@
             <button id="btnBankTxDelegateApprove" type="button" class="btn btn-sm hidden" style="background:linear-gradient(135deg,#D97706,#B45309);border:1px solid #92400E;color:#fff;font-weight:800;" onclick="delegateWithdrawFromTxModal_()">🔑 អនុញ្ញាតឱ្យអ្នកកាន់ប្រាក់ដក/ផ្ទេរ (១២ម៉)</button>
             <button id="btnBankTxSubmit" type="button" class="btn btn-primary" onclick="submitBankTx()">✅ បញ្ជាក់ប្រតិបត្តិការ</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BALANCE-ONLY REPORT MODAL (ASCENDING NAMES + CURRENT KHR & USD ONLY — NO HISTORY!) -->
+    <div id="bankBalReportModal" class="viewas-modal-bg hidden" onclick="if(event.target===this) closeBankBalanceReportModal()">
+      <div class="viewas-modal" style="max-width:740px;">
+        <div class="viewas-modal-hd" style="background:linear-gradient(135deg,#F0FDFA,#ECFDF5);border-bottom:1.5px solid #99F6E4;">
+          <div style="font-size:15.5px;font-weight:800;color:#0F766E;">📋 របាយការណ៍សមតុល្យបច្ចុប្បន្ន (ឈ្មោះ &amp; ទឹកប្រាក់)</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeBankBalanceReportModal()">✖️</button>
+        </div>
+        <div class="viewas-modal-body" style="padding:14px 16px;">
+          <div id="bankBalRepDateLine" style="font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:10px;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <select id="selBankBalRepClass" onchange="renderBankBalanceReportTable_()" aria-label="ជ្រើសថ្នាក់ ឬប្រភេទ">
+              <option value="ALL">🏫 គ្រប់ថ្នាក់ / ប្រភេទទាំងអស់</option>
+              <option value="ថ្នាក់ទី ១ ក">📘 ថ្នាក់ទី ១ ក</option>
+              <option value="ថ្នាក់ទី ១ ខ">📘 ថ្នាក់ទី ១ ខ</option>
+              <option value="ថ្នាក់ទី ១ គ">📘 ថ្នាក់ទី ១ គ</option>
+              <option value="ថ្នាក់ទី ២">📘 ថ្នាក់ទី ២</option>
+              <option value="ថ្នាក់ទី ៣">📘 ថ្នាក់ទី ៣</option>
+              <option value="ក្រុមការងារ">🛠️ ក្រុមការងារ</option>
+              <option value="__CUSTOM__">🏷️ គណនីភារកិច្ច/ទិញសម្ភារៈ</option>
+              <option value="__OTHER__">🚫 បោះបង់ / ត្រូវពិនិត្យ</option>
+            </select>
+            <select id="selBankBalRepScope" onchange="renderBankBalanceReportTable_()" aria-label="ជ្រើសការបង្ហាញ">
+              <option value="NONZERO">💰 តែឈ្មោះមានទឹកប្រាក់</option>
+              <option value="ALL">👥 គ្រប់ឈ្មោះទាំងអស់ (រួមទាំង 0 ៛)</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button id="btnSendBankBalPdfTg" type="button" class="btn btn-primary btn-sm" style="background:#0F766E;border-color:#0D9488;" onclick="sendBankBalanceReportToTg()">✈️ ផ្ញើ PDF ទៅ Telegram</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="printBankBalanceReport()">🖨️ បោះពុម្ព / រក្សាទុក PDF</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyBankBalanceReportText()">📋 ចម្លងជាអក្សរ</button>
+          </div>
+          <div id="bankBalRepSummary" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+          <div id="bankBalRepBody" style="max-height:52vh;overflow-y:auto;border:1px solid var(--border);border-radius:12px;"></div>
         </div>
       </div>
     </div>
@@ -20050,6 +20088,7 @@
 
     function refreshOpenBankPickerDDs_() {
       if (typeof populateAllBankPickerSelects_ === "function") populateAllBankPickerSelects_();
+      if (typeof renderBankBalanceReportTable_ === "function") renderBankBalanceReportTable_();
       Object.keys(BANK_PICKER_CFG).forEach(function(slot) {
         var dd = document.getElementById(BANK_PICKER_CFG[slot].ddId);
         if (dd && !dd.classList.contains("hidden")) openBankPickerDD_(slot);
@@ -21555,6 +21594,217 @@
           showToast("កំហុស៖ " + err.message, "err");
         })
         .apiBankSendBackupNow(STATE.token);
+    }
+
+    // ==================== BALANCE-ONLY REPORT (ASCENDING NAMES + KHR & USD — NO HISTORY!) ====================
+    function getBankBalanceReportRows_() {
+      var accs = (BANK_STATE.data && Array.isArray(BANK_STATE.data.accounts)) ? BANK_STATE.data.accounts : [];
+      var clsEl = document.getElementById("selBankBalRepClass");
+      var scopeEl = document.getElementById("selBankBalRepScope");
+      var clsVal = clsEl ? (clsEl.value || "ALL") : "ALL";
+      var onlyNonZero = !scopeEl || (scopeEl.value !== "ALL");
+
+      var list = accs.filter(function(a) {
+        if (clsVal !== "ALL" && getBankAccountCategoryKey_(a) !== clsVal) return false;
+        if (onlyNonZero && !(Number(a.khr) !== 0 || Number(a.usd) !== 0)) return false;
+        return true;
+      }).slice();
+      // Strictly ascending order by name
+      list.sort(function(a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "km"); });
+
+      var totalKhr = 0, totalUsd = 0;
+      list.forEach(function(a) {
+        totalKhr += (Number(a.khr) || 0);
+        totalUsd = Math.round((totalUsd + (Number(a.usd) || 0)) * 100) / 100;
+      });
+      var now = new Date();
+      var pad2 = function(n) { return n < 10 ? ("0" + n) : String(n); };
+      var nowTs = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate()) + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+      var dateKh = (STATE && STATE.todayKhmer) ? STATE.todayKhmer : ((BANK_STATE.data && BANK_STATE.data.todayIso) || nowTs.slice(0, 10));
+      var clsLbl = (clsEl && clsEl.selectedIndex >= 0) ? clsEl.options[clsEl.selectedIndex].text : "គ្រប់ថ្នាក់ / ប្រភេទទាំងអស់";
+      return {
+        rows: list,
+        totalKhr: totalKhr,
+        totalUsd: totalUsd,
+        onlyWithBalance: onlyNonZero,
+        classFilter: clsVal,
+        classLabel: clsLbl,
+        nowTs: nowTs,
+        dateKh: dateKh
+      };
+    }
+
+    function openBankBalanceReportModal() {
+      var modal = document.getElementById("bankBalReportModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      if (!BANK_STATE.data || !Array.isArray(BANK_STATE.data.accounts)) {
+        var fast = (typeof swrLoad === "function") ? swrLoad("bank_overview", 600000) : null;
+        if (fast && fast.ok && Array.isArray(fast.accounts)) {
+          BANK_STATE.data = fast;
+        } else {
+          document.getElementById("bankBalRepBody").innerHTML = '<div class="loader loader-anim" style="padding:20px;">សូមរងចាំ</div>';
+          loadBankOverview(true);
+          return;
+        }
+      }
+      renderBankBalanceReportTable_();
+    }
+
+    function closeBankBalanceReportModal() {
+      var modal = document.getElementById("bankBalReportModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function renderBankBalanceReportTable_() {
+      var modal = document.getElementById("bankBalReportModal");
+      if (!modal || modal.classList.contains("hidden")) return;
+      var body = document.getElementById("bankBalRepBody");
+      var sumEl = document.getElementById("bankBalRepSummary");
+      var dateEl = document.getElementById("bankBalRepDateLine");
+      if (!body) return;
+      if (!BANK_STATE.data || !Array.isArray(BANK_STATE.data.accounts)) {
+        body.innerHTML = BANK_STATE.lastError
+          ? ('<div class="err-box" style="margin:12px;">' + escapeHtml(BANK_STATE.lastError) + '</div>')
+          : '<div class="loader loader-anim" style="padding:20px;">សូមរងចាំ</div>';
+        return;
+      }
+      var rep = getBankBalanceReportRows_();
+      if (dateEl) {
+        dateEl.innerHTML = "📅 កាលបរិច្ឆេទទិន្នន័យ៖ <b>" + escapeHtml(rep.dateKh) + "</b> (" + escapeHtml(rep.nowTs) + ") • តម្រៀប៖ <b>ក → អ (Ascending)</b>";
+      }
+      if (sumEl) {
+        sumEl.innerHTML =
+          '<span class="bank-bal-pill" style="background:var(--bg);color:var(--ink);">👥 ' + toKhmer(rep.rows.length) + ' ឈ្មោះ</span>' +
+          '<span class="bank-bal-pill khr">🇰🇭 សរុប៖ ' + escapeHtml(fmtBankKhr_(rep.totalKhr)) + '</span>' +
+          '<span class="bank-bal-pill usd">🇺🇸 សរុប៖ ' + escapeHtml(fmtBankUsd_(rep.totalUsd)) + '</span>';
+      }
+      if (!rep.rows.length) {
+        body.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-weight:700;">មិនមានឈ្មោះក្នុងលក្ខខណ្ឌនេះទេ</div>';
+        return;
+      }
+      var rowsHtml = rep.rows.map(function(a, i) {
+        var clsTxt = a.isCustom ? "គណនីភារកិច្ច" : (a.isDroppedOut ? ((a.className ? a.className + " • " : "") + "បោះបង់") : (a.className || "ក្រុមការងារ"));
+        var khrColor = a.khr > 0 ? "#15803D" : (a.khr < 0 ? "#DC2626" : "var(--muted)");
+        var usdColor = a.usd > 0 ? "#1D4ED8" : (a.usd < 0 ? "#DC2626" : "var(--muted)");
+        return '<tr style="border-bottom:1px solid var(--border);">' +
+          '<td style="padding:8px 8px;text-align:center;color:var(--muted);font-weight:700;width:36px;">' + (i + 1) + '</td>' +
+          '<td style="padding:8px 8px;font-weight:800;color:var(--ink);">' + escapeHtml(a.name) + '</td>' +
+          '<td style="padding:8px 8px;font-size:12px;color:var(--muted);">' + escapeHtml(clsTxt) + '</td>' +
+          '<td style="padding:8px 10px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:' + khrColor + ';">' + escapeHtml(fmtBankKhr_(a.khr)) + '</td>' +
+          '<td style="padding:8px 10px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:' + usdColor + ';">' + escapeHtml(fmtBankUsd_(a.usd)) + '</td>' +
+        '</tr>';
+      }).join("");
+      body.innerHTML =
+        '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
+          '<thead><tr style="background:var(--bg);border-bottom:1.5px solid var(--border-strong);position:sticky;top:0;">' +
+            '<th style="padding:8px;text-align:center;">ល.រ</th>' +
+            '<th style="padding:8px;text-align:left;">គោត្តនាម-នាម</th>' +
+            '<th style="padding:8px;text-align:left;">ថ្នាក់ / ប្រភេទ</th>' +
+            '<th style="padding:8px 10px;text-align:right;">ប្រាក់រៀល (៛)</th>' +
+            '<th style="padding:8px 10px;text-align:right;">ប្រាក់ដុល្លារ ($)</th>' +
+          '</tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+          '<tfoot><tr style="background:#ECFDF5;border-top:2px solid #0F766E;font-weight:800;">' +
+            '<td colspan="3" style="padding:9px 10px;text-align:right;color:#0F766E;">សរុបរួម (' + toKhmer(rep.rows.length) + ' ឈ្មោះ)</td>' +
+            '<td style="padding:9px 10px;text-align:right;color:#15803D;white-space:nowrap;">' + escapeHtml(fmtBankKhr_(rep.totalKhr)) + '</td>' +
+            '<td style="padding:9px 10px;text-align:right;color:#1D4ED8;white-space:nowrap;">' + escapeHtml(fmtBankUsd_(rep.totalUsd)) + '</td>' +
+          '</tr></tfoot>' +
+        '</table>';
+    }
+
+    function sendBankBalanceReportToTg() {
+      var rep = getBankBalanceReportRows_();
+      var btn = document.getElementById("btnSendBankBalPdfTg");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងបង្កើត & ផ្ញើ PDF..."; }
+      showToast("✈️ កំពុងបង្កើត PDF បញ្ជីសមតុល្យផ្ញើទៅ Telegram...", "");
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (btn) { btn.disabled = false; btn.textContent = "✈️ ផ្ញើ PDF ទៅ Telegram"; }
+          if (!res || !res.ok) { showToast((res && res.error) || "ផ្ញើ PDF បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+        })
+        .withFailureHandler(function(err) {
+          if (btn) { btn.disabled = false; btn.textContent = "✈️ ផ្ញើ PDF ទៅ Telegram"; }
+          showToast("កំហុស៖ " + err.message, "err");
+        })
+        .apiBankSendBalanceListPdf(STATE.token, {
+          onlyWithBalance: rep.onlyWithBalance,
+          classFilter: rep.classFilter
+        });
+    }
+
+    function copyBankBalanceReportText() {
+      var rep = getBankBalanceReportRows_();
+      var lines = [
+        "📋 របាយការណ៍សមតុល្យបច្ច័យសមណសិស្ស — វត្តស្លាកែត",
+        "📅 កាលបរិច្ឆេទ៖ " + rep.dateKh + " (" + rep.nowTs + ")",
+        "🏫 ប្រភេទ៖ " + rep.classLabel,
+        "--------------------------------"
+      ];
+      rep.rows.forEach(function(a, i) {
+        lines.push((i + 1) + ". " + a.name + " : " + fmtBankKhr_(a.khr) + " | " + fmtBankUsd_(a.usd));
+      });
+      lines.push("--------------------------------");
+      lines.push("👥 សរុប៖ " + rep.rows.length + " ឈ្មោះ");
+      lines.push("🇰🇭 សរុបរៀល៖ " + fmtBankKhr_(rep.totalKhr));
+      lines.push("🇺🇸 សរុបដុល្លារ៖ " + fmtBankUsd_(rep.totalUsd));
+      var text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast("📋 បានចម្លងបញ្ជីសមតុល្យ (" + toKhmer(rep.rows.length) + " ឈ្មោះ) រួចរាល់!", "ok");
+        }).catch(function() { showToast("មិនអាចចម្លងបានទេ!", "err"); });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); showToast("📋 បានចម្លងបញ្ជីសមតុល្យរួចរាល់!", "ok"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+
+    function printBankBalanceReport() {
+      var rep = getBankBalanceReportRows_();
+      var w = window.open("", "_blank");
+      if (!w) { showToast("សូមអនុញ្ញាត Popup ដើម្បីបោះពុម្ព/រក្សាទុក PDF!", "err"); return; }
+      var rowsHtml = rep.rows.length
+        ? rep.rows.map(function(a, i) {
+            var clsTxt = a.isCustom ? "គណនីភារកិច្ច" : (a.isDroppedOut ? ((a.className ? a.className + " • " : "") + "បោះបង់") : (a.className || "ក្រុមការងារ"));
+            return '<tr>' +
+              '<td style="text-align:center;width:36px;">' + (i + 1) + '</td>' +
+              '<td><b>' + escapeHtml(a.name) + '</b></td>' +
+              '<td>' + escapeHtml(clsTxt) + '</td>' +
+              '<td style="text-align:right;font-weight:700;color:#15803D;">' + escapeHtml(fmtBankKhr_(a.khr)) + '</td>' +
+              '<td style="text-align:right;font-weight:700;color:#1D4ED8;">' + escapeHtml(fmtBankUsd_(a.usd)) + '</td>' +
+            '</tr>';
+          }).join("")
+        : '<tr><td colspan="5" style="text-align:center;padding:16px;color:#64748b;">មិនមានឈ្មោះក្នុងលក្ខខណ្ឌនេះទេ</td></tr>';
+      w.document.write(
+        '<!DOCTYPE html><html lang="km"><head><meta charset="utf-8">' +
+        '<title>របាយការណ៍សមតុល្យបច្ច័យ - ' + escapeHtml(rep.nowTs.slice(0, 10)) + '</title>' +
+        '<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet">' +
+        '<style>*{box-sizing:border-box;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}' +
+        'body{font-family:"Battambang","Noto Sans Khmer",sans-serif;padding:22px 26px;color:#0f172a;margin:0;}' +
+        'h2{margin:0 0 4px;color:#0f766e;font-size:20px;} .sub{font-size:12.5px;color:#475569;margin-bottom:12px;}' +
+        '.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;} .kpi{padding:7px 12px;border:1.5px solid #cbd5e1;border-radius:8px;background:#f8fafc;font-size:13px;}' +
+        'table{width:100%;border-collapse:collapse;font-size:13px;} th,td{border:1px solid #cbd5e1;padding:6px 9px;}' +
+        'th{background:#f1f5f9;text-align:left;font-weight:700;} tbody tr:nth-child(even) td{background:#f8fafc;}' +
+        'tfoot td{background:#ecfdf5;font-weight:700;border-top:2px solid #0f766e;}' +
+        '@media print{body{padding:10px;}@page{margin:12mm;}}</style></head><body>' +
+        '<h2>📋 របាយការណ៍សមតុល្យបច្ច័យសមណសិស្សបច្ចុប្បន្ន — វត្តស្លាកែត</h2>' +
+        '<div class="sub">📅 កាលបរិច្ឆេទទិន្នន័យ៖ <b>' + escapeHtml(rep.dateKh) + '</b> (' + escapeHtml(rep.nowTs) + ') • ' + escapeHtml(rep.classLabel) + ' • តម្រៀប ក → អ</div>' +
+        '<div class="kpis">' +
+          '<div class="kpi">👥 ចំនួនឈ្មោះ៖ <b>' + rep.rows.length + '</b></div>' +
+          '<div class="kpi">🇰🇭 សរុបរៀល៖ <b style="color:#15803D;">' + escapeHtml(fmtBankKhr_(rep.totalKhr)) + '</b></div>' +
+          '<div class="kpi">🇺🇸 សរុបដុល្លារ៖ <b style="color:#1D4ED8;">' + escapeHtml(fmtBankUsd_(rep.totalUsd)) + '</b></div>' +
+        '</div>' +
+        '<table><thead><tr><th style="text-align:center;">ល.រ</th><th>គោត្តនាម-នាម</th><th>ថ្នាក់ / ប្រភេទ</th><th style="text-align:right;">ប្រាក់រៀល (KHR ៛)</th><th style="text-align:right;">ប្រាក់ដុល្លារ (USD $)</th></tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+        '<tfoot><tr><td colspan="3" style="text-align:right;">សរុបរួម (' + rep.rows.length + ' ឈ្មោះ)</td>' +
+        '<td style="text-align:right;color:#15803D;">' + escapeHtml(fmtBankKhr_(rep.totalKhr)) + '</td>' +
+        '<td style="text-align:right;color:#1D4ED8;">' + escapeHtml(fmtBankUsd_(rep.totalUsd)) + '</td></tr></tfoot></table>' +
+        '<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>'
+      );
+      w.document.close();
     }
 
     function openBankCreateAccModal() {
