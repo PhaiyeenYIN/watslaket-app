@@ -19942,10 +19942,32 @@
       var box = document.getElementById("bankStewardsList");
       if (!box || !BANK_STATE.data) return;
       var stw = BANK_STATE.data.stewards || [];
+      var nonStw = BANK_STATE.data.nonStewardUsers || [];
+      var canManage = !!BANK_STATE.data.canReverse;
       var cashSum = (BANK_STATE.data.summary && BANK_STATE.data.summary.stewardCashSummary) || [];
-      var h = '<div style="font-size:14px;font-weight:800;margin-bottom:8px;">👥 អ្នកមានសិទ្ធិគ្រប់គ្រងធនាគារ (' + toKhmer(stw.length) + ' នាក់)</div>';
+      var h = "";
+      if (canManage) {
+        var opts = '<option value="">— ជ្រើសរើសអ្នកប្រើប្រាស់ ដើម្បីផ្តល់សិទ្ធិធនាគារ —</option>' +
+          nonStw.map(function(u) {
+            return '<option value="' + escapeHtml(u.username) + '">' + escapeHtml(cleanPersonDisplayName_(u.displayName) || u.displayName) + '</option>';
+          }).join("");
+        h += '<div style="padding:12px 14px;border-radius:14px;background:#F0FDF4;border:1.5px solid #86EFAC;margin-bottom:14px;">' +
+          '<div style="font-size:13.5px;font-weight:800;color:#166534;margin-bottom:6px;">➕ អនុញ្ញាតអ្នកប្រើប្រាស់ឱ្យដាក់ / ដក / ផ្ទេរប្រាក់</div>' +
+          '<div style="font-size:12px;color:#15803D;margin-bottom:8px;">🔒 សិទ្ធិនេះមិនអាចផ្ទេរភារកិច្ចបន្តឱ្យអ្នកផ្សេងបានឡើយ — មានតែម្ចាស់ប្រព័ន្ធប៉ុណ្ណោះដែលអាចបន្ថែម ឬដកវិញបាន។</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+            '<select id="selBankGrantUser" style="flex:1;min-width:210px;padding:8px 10px;">' + opts + '</select>' +
+            '<button id="btnBankGrantSteward" type="button" class="btn btn-green btn-sm" onclick="grantBankStewardNow()">➕ អនុញ្ញាតសិទ្ធិធនាគារ</button>' +
+          '</div>' +
+        '</div>';
+      }
+      h += '<div style="font-size:14px;font-weight:800;margin-bottom:8px;">👥 អ្នកមានសិទ្ធិគ្រប់គ្រងធនាគារ (' + toKhmer(stw.length) + ' នាក់)</div>';
       stw.forEach(function(u) {
-        h += '<div class="bank-acc-card" style="padding:10px 13px;"><div><b>' + escapeHtml(cleanPersonDisplayName_(u.displayName) || u.displayName) + '</b></div><div style="font-size:12px;color:#15803D;font-weight:700;">🏦 សិទ្ធិគ្រប់គ្រងធនាគារ</div></div>';
+        var safeU = escapeHtml(u.username).replace(/'/g, "\\'");
+        var safeN = escapeHtml(cleanPersonDisplayName_(u.displayName) || u.displayName).replace(/'/g, "\\'");
+        var revokeBtn = (canManage && u.canRevoke)
+          ? '<button type="button" class="btn btn-danger btn-sm" style="padding:4px 10px;font-size:11.5px;" onclick="revokeBankStewardNow(\'' + safeU + '\',\'' + safeN + '\')">❌ ដកសិទ្ធិ</button>'
+          : '<span style="font-size:12px;color:#15803D;font-weight:700;">🏦 គ្រប់គ្រងពេញសិទ្ធិ</span>';
+        h += '<div class="bank-acc-card" style="padding:10px 13px;"><div><b>' + escapeHtml(cleanPersonDisplayName_(u.displayName) || u.displayName) + '</b></div><div style="display:flex;align-items:center;gap:8px;">' + revokeBtn + '</div></div>';
       });
       if (cashSum.length > 0) {
         h += '<div style="font-size:14px;font-weight:800;margin:14px 0 8px;">🧮 ផ្ទៀងផ្ទាត់សាច់ប្រាក់សុទ្ធតាមអ្នកកាន់ (Net Cash Handled)</div>';
@@ -19955,6 +19977,38 @@
         });
       }
       box.innerHTML = h;
+    }
+
+    function grantBankStewardNow() {
+      var sel = document.getElementById("selBankGrantUser");
+      var u = sel ? sel.value.trim() : "";
+      if (!u) { showToast("⚠️ សូមជ្រើសរើសអ្នកប្រើប្រាស់សិន!", "err"); return; }
+      var btn = document.getElementById("btnBankGrantSteward");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងរក្សាទុក..."; }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (btn) { btn.disabled = false; btn.textContent = "➕ អនុញ្ញាតសិទ្ធិធនាគារ"; }
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+          loadBankOverview(false);
+        })
+        .withFailureHandler(function(err) {
+          if (btn) { btn.disabled = false; btn.textContent = "➕ អនុញ្ញាតសិទ្ធិធនាគារ"; }
+          showToast("កំហុស៖ " + err.message, "err");
+        })
+        .apiBankSetSteward(STATE.token, u, true);
+    }
+
+    function revokeBankStewardNow(username, displayName) {
+      if (!confirm("🚫 តើអ្នកពិតជាចង់ដកសិទ្ធិគ្រប់គ្រងធនាគារពី «" + displayName + "» មែនទេ?")) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+          loadBankOverview(false);
+        })
+        .withFailureHandler(function(err) { showToast("កំហុស៖ " + err.message, "err"); })
+        .apiBankSetSteward(STATE.token, username, false);
     }
 
     function getBankSubmitLabel_(m) {
