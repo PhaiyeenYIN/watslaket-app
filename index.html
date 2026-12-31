@@ -5562,7 +5562,8 @@
 
     function cleanPersonDisplayName_(rawName) {
       return String(rawName || "")
-        .replace(/\s*\((?:admin|teacher|checker|viewer|staff|អ្នកគ្រប់គ្រង|គ្រូ|អ្នកស្រង់វត្តមាន)[^)]*\)\s*$/i, "")
+        .replace(/\s*\((?:supreme\s*owner|owner|admin|teacher|checker|steward|viewer|staff|user|ម្ចាស់ប្រព័ន្ធ|អ្នកគ្រប់គ្រង|សមណគ្រូ|គ្រូ|អ្នកស្រង់វត្តមាន|អ្នកស្រង់)[^)]*\)\s*$/i, "")
+        .replace(/^\s*👑\s*/, "")
         .trim();
     }
 
@@ -5927,16 +5928,16 @@
         if (isImpersonating) {
           var lblVaName = document.getElementById("lblViewAsName");
           var lblVaMeta = document.getElementById("lblViewAsMeta");
-          if (lblVaName) lblVaName.textContent = res.user.displayName + " (" + res.user.username + ")";
-          var metaParts = [res.user.role];
+          if (lblVaName) lblVaName.textContent = cleanPersonDisplayName_(res.user.displayName) || res.user.displayName || "";
+          var metaParts = [];
           if (res.user.canViewDashboard) metaParts.push("📊 Dashboard");
           metaParts.push(toKhmer((res.targets || []).length) + " ភារកិច្ច");
           if (lblVaMeta) lblVaMeta.textContent = metaParts.join(" • ");
         }
       }
 
-      document.getElementById("lblDisplayName").textContent = (res.user.isOwner ? "👑 " : "") + (cleanPersonDisplayName_(res.user.displayName) || res.user.displayName || "");
-      document.getElementById("lblRole").textContent = res.user.isOwner ? "ម្ចាស់ប្រព័ន្ធ (OWNER)" : "";
+      document.getElementById("lblDisplayName").textContent = cleanPersonDisplayName_(res.user.displayName) || res.user.displayName || "";
+      document.getElementById("lblRole").textContent = "";
       renderTopUserAvatar(res.user.avatarUrl || "");
       var sbLogo = document.getElementById("sidebarLogoImg");
       if (sbLogo && typeof WAT_SLAKET_LOGO_URI === "string") sbLogo.src = WAT_SLAKET_LOGO_URI;
@@ -6470,7 +6471,7 @@
             '<div class="notif-title">' + escapeHtml(it.title) + '</div>' +
             (it.body ? ('<div class="notif-body">' + escapeHtml(it.body) + '</div>') : '') +
             '<div class="notif-meta"><span>🕒 ' + escapeHtml(it.timeStr || "") + (it.dateIso ? (' • ' + escapeHtml(it.dateIso)) : '') + '</span>' +
-              (it.actor ? ('<span>👤 ' + escapeHtml(it.actor) + '</span>') : '') +
+              (it.actor ? ('<span>👤 ' + escapeHtml(cleanPersonDisplayName_(it.actor) || it.actor) + '</span>') : '') +
             '</div>' +
           '</div>' +
         '</div>';
@@ -11455,8 +11456,8 @@
           if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
           showToast(res.message, "ok");
           if (STATE.user) { STATE.user.isOwner = true; STATE.user.actualRole = "OWNER"; }
-          document.getElementById("lblDisplayName").textContent = "👑 " + (cleanPersonDisplayName_(STATE.user.displayName) || STATE.user.displayName || "");
-          document.getElementById("lblRole").textContent = "ម្ចាស់ប្រព័ន្ធ (OWNER)";
+          document.getElementById("lblDisplayName").textContent = cleanPersonDisplayName_(STATE.user.displayName) || STATE.user.displayName || "";
+          document.getElementById("lblRole").textContent = "";
           loadAdminDashboard();
           loadOwnerGovernance(true);
         })
@@ -11764,8 +11765,8 @@
         var previewAssign = aParts.slice(0, 3).join(" • ") + (aParts.length > 3 ? (" +" + toKhmer(aParts.length - 3) + " ទៀត") : "");
         h += '<div class="viewas-user-row ' + (isCur ? 'current' : '') + '" onclick="startViewAsUser(\'' + escapeHtml(u.username).replace(/'/g, "\\'") + '\')">' +
           '<div style="min-width:0;">' +
-            '<div style="font-weight:800;font-size:13.5px;color:var(--ink);">' + escapeHtml(u.displayName) +
-              ' <span class="' + (u.active === 'YES' ? 'badge-on' : 'badge-off') + '">' + escapeHtml(u.role) + '</span>' +
+            '<div style="font-weight:800;font-size:13.5px;color:var(--ink);">' + escapeHtml(cleanPersonDisplayName_(u.displayName) || u.displayName) +
+              (u.active === 'YES' ? '' : ' <span class="badge-off">បិទ</span>') +
               (u.canViewDashboard ? ' <span class="badge-on" style="background:#DBEAFE;color:#1D4ED8;">📊 Dashboard</span>' : '') +
               (u.canManageLeave ? ' <span class="badge-on" style="background:#E0F2FE;color:#0369A1;">🚪 មានធុរៈ/ទៅស្រុក</span>' : '') +
             '</div>' +
@@ -11787,7 +11788,7 @@
           VIEWAS_STATE.busy = false;
           if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
           applyLoggedInSession(res, null);
-          showToast("👁️ កំពុងមើលក្នុងនាម៖ " + res.user.displayName + " (" + res.user.role + ")", "ok");
+          showToast("👁️ កំពុងមើលក្នុងនាម៖ " + (cleanPersonDisplayName_(res.user.displayName) || res.user.displayName), "ok");
         })
         .withFailureHandler(function(err) {
           VIEWAS_STATE.busy = false;
@@ -13079,7 +13080,7 @@
       var drafts = SPECIAL_STATE.teacherDrafts || [];
       var staffOpts = '<option value="">— ជ្រើសពីបញ្ជីគ្រូក្នុងប្រព័ន្ធ (Web_Users) —</option>' +
         (SPECIAL_STATE.staffList || []).map(function(st) {
-          return '<option value="' + escapeHtml(st.username) + '">' + escapeHtml(st.displayName) + ' (' + escapeHtml(st.role) + ')</option>';
+          return '<option value="' + escapeHtml(st.username) + '">' + escapeHtml(cleanPersonDisplayName_(st.displayName) || st.displayName) + '</option>';
         }).join("");
 
       var h = '<div class="panel">';
@@ -19519,7 +19520,7 @@
         (d.colleagues || []).forEach(function(c) {
           var opt = document.createElement("option");
           opt.value = c.username;
-          opt.textContent = c.displayName + (c.role ? (" (" + c.role + ")") : "");
+          opt.textContent = cleanPersonDisplayName_(c.displayName) || c.displayName;
           colSel.appendChild(opt);
         });
         if (prevCol) colSel.value = prevCol;
@@ -19903,7 +19904,7 @@
               (tx.category ? ('🏷️ ' + escapeHtml(tx.category) + ' • ') : '') +
               (tx.note ? escapeHtml(tx.note) : (tx.counterparty ? ('ប្រភព៖ ' + escapeHtml(tx.counterparty)) : '')) +
             '</div>' +
-            '<div style="font-size:11.5px;color:#64748B;margin-top:2px;">✍️ ' + escapeHtml(tx.actor) + ' • 🕒 ' + escapeHtml(tx.timestamp) + ' • សល់៖ <b>' + fmtBankAmt_(tx.currency, tx.balanceAfter) + '</b></div>' +
+            '<div style="font-size:11.5px;color:#64748B;margin-top:2px;">✍️ ' + escapeHtml(cleanPersonDisplayName_(tx.actor) || tx.actor) + ' • 🕒 ' + escapeHtml(tx.timestamp) + ' • សល់៖ <b>' + fmtBankAmt_(tx.currency, tx.balanceAfter) + '</b></div>' +
           '</div>' +
           '<div style="text-align:right; flex-shrink:0;">' +
             '<div class="' + amtCls + '">' + amtSign + fmtBankAmt_(tx.currency, Math.abs(tx.amount)) + '</div>' +
@@ -19944,14 +19945,12 @@
       var cashSum = (BANK_STATE.data.summary && BANK_STATE.data.summary.stewardCashSummary) || [];
       var h = '<div style="font-size:14px;font-weight:800;margin-bottom:8px;">👥 អ្នកមានសិទ្ធិគ្រប់គ្រងធនាគារ (' + toKhmer(stw.length) + ' នាក់)</div>';
       stw.forEach(function(u) {
-        var pill = u.role === "OWNER" ? '<span class="role-pill-owner">👑 OWNER</span>'
-          : (u.role === "ADMIN" ? '<span class="role-pill-admin">🛡️ ADMIN</span>' : '<span class="badge-on">🏦 STEWARD (មិនអាចផ្ទេរភារកិច្ច)</span>');
-        h += '<div class="bank-acc-card" style="padding:10px 13px;"><div><b>' + escapeHtml(u.displayName) + '</b> <span style="font-size:12px;color:var(--muted);">@' + escapeHtml(u.username) + '</span></div><div>' + pill + '</div></div>';
+        h += '<div class="bank-acc-card" style="padding:10px 13px;"><div><b>' + escapeHtml(cleanPersonDisplayName_(u.displayName) || u.displayName) + '</b></div><div style="font-size:12px;color:#15803D;font-weight:700;">🏦 សិទ្ធិគ្រប់គ្រងធនាគារ</div></div>';
       });
       if (cashSum.length > 0) {
         h += '<div style="font-size:14px;font-weight:800;margin:14px 0 8px;">🧮 ផ្ទៀងផ្ទាត់សាច់ប្រាក់សុទ្ធតាមអ្នកកាន់ (Net Cash Handled)</div>';
         cashSum.forEach(function(c) {
-          h += '<div class="bank-acc-card" style="padding:10px 13px;"><div><b>' + escapeHtml(c.actor) + '</b> <span style="font-size:12px;color:var(--muted);">(' + toKhmer(c.txCount) + ' ប្រតិបត្តិការ)</span></div>' +
+          h += '<div class="bank-acc-card" style="padding:10px 13px;"><div><b>' + escapeHtml(cleanPersonDisplayName_(c.actor) || c.actor) + '</b> <span style="font-size:12px;color:var(--muted);">(' + toKhmer(c.txCount) + ' ប្រតិបត្តិការ)</span></div>' +
             '<div class="bank-bal-pills"><span class="bank-bal-pill khr">🇰🇭 ' + fmtBankKhr_(c.netKhr) + '</span><span class="bank-bal-pill usd">🇺🇸 ' + fmtBankUsd_(c.netUsd) + '</span></div></div>';
         });
       }
@@ -20281,7 +20280,7 @@
           '<td class="col-amt">' + escapeHtml(amtText) + '</td>' +
           '<td class="col-bal">' + escapeHtml(fmtBankAmt_(tx.currency, tx.balanceAfter)) + '</td>' +
           '<td>' + escapeHtml(tx.note || tx.category || "") + '</td>' +
-          '<td class="col-actor">' + escapeHtml(tx.actor) + '</td>' +
+          '<td class="col-actor">' + escapeHtml(cleanPersonDisplayName_(tx.actor) || tx.actor) + '</td>' +
         '</tr>';
       }).join("");
       if (!rowsHtml) {
