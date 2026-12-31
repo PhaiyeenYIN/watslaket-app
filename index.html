@@ -3747,7 +3747,6 @@
           <button id="btnPrintCertLetter" class="btn btn-green btn-sm hidden" onclick="printCertLetterInCleanWindow()">🖨️ បោះពុម្ព / រក្សាទុក PDF លិខិតស្នើសុំ (A4)</button>
           <button id="btnDownloadPdf" class="btn btn-green btn-sm" onclick="downloadClassResultPdf()">📄 ទាញយក PDF</button>
           <button id="btnDownloadResJpg" class="btn btn-green btn-sm" onclick="exportAdminResultJpg('download')">🖼️ រក្សាទុក JPG</button>
-          <button id="btnAutoPrintAll5" class="btn btn-green btn-sm" onclick="queueAll5ClassesForAutoPrint()" title="ដាក់លទ្ធផលគ្រប់ ៥ ថ្នាក់ចូល AutoPrint_Queue ដើម្បីបោះពុម្ពស្វ័យប្រវត្តិ">🖨️ បោះពុម្ពស្វ័យប្រវត្តិទាំង ៥ ថ្នាក់</button>
           <button id="btnSendPdfTg" class="btn btn-primary btn-sm" onclick="sendClassResultPdfToTelegram()">✈️ ផ្ញើទៅ Telegram</button>
           <button id="btnSendResJpgTg" class="btn btn-primary btn-sm" onclick="exportAdminResultJpg('telegram')">📤 ផ្ញើ JPG ទៅ Telegram</button>
           <button id="btnToggleSigRes" class="btn btn-outline btn-sm" onclick="quickToggleDigitalSig()">✍️ ហត្ថលេខា៖ បើក</button>
@@ -12408,7 +12407,6 @@
       document.getElementById("btnDownloadPdf").classList.toggle("hidden", isSpecialPrint);
       document.getElementById("btnDownloadResJpg").classList.toggle("hidden", isSp);
       document.getElementById("btnSendResJpgTg").classList.toggle("hidden", isSp);
-      document.getElementById("btnAutoPrintAll5").classList.toggle("hidden", !(mode === "monthly" || mode === "sem1" || mode === "sem2"));
       document.getElementById("btnSendPdfTg").classList.toggle("hidden", isSpecialPrint);
       document.getElementById("btnToggleLock").classList.toggle("hidden", isCertAny || isYearly || isHr || isId || isSp);
       document.getElementById("btnPrintInline").classList.toggle("hidden", isSpecialPrint);
@@ -16913,23 +16911,6 @@
       var w = preOpenedWin || window.open("", "_blank");
       if (!w) { showToast("សូមអនុញ្ញាត Pop-up ដើម្បីបើកទំព័របោះពុម្ព!", "err"); return; }
       w.document.open(); w.document.write(fullHtml); w.document.close();
-    }
-
-    function queueAll5ClassesForAutoPrint() {
-      var q = getActiveResultsQuery();
-      var btn = document.getElementById("btnAutoPrintAll5");
-      btn.disabled = true; btn.textContent = "⏳ កំពុងបង្កើត PDF ទាំង ៥ ថ្នាក់...";
-      google.script.run
-        .withSuccessHandler(function(res) {
-          btn.disabled = false; btn.textContent = "🖨️ បោះពុម្ពស្វ័យប្រវត្តិទាំង ៥ ថ្នាក់";
-          if (!res || !res.ok) { showToast((res && res.error) || "Error", "err"); return; }
-          showToast(res.message, "ok");
-        })
-        .withFailureHandler(function(err) {
-          btn.disabled = false; btn.textContent = "🖨️ បោះពុម្ពស្វ័យប្រវត្តិទាំង ៥ ថ្នាក់";
-          showToast(err.message, "err");
-        })
-        .apiAdminQueueAllMonthlyResultsForPrint(STATE.token, q.yr, q.period);
     }
 
     // ==================== GLOBAL SHARED HEADER BRANDING ENGINE ====================
