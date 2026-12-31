@@ -968,15 +968,29 @@
     .miss-fill-inp.is-missing { background: #FEF2F2; border-color: #FCA5A5; }
     .miss-fill-inp.is-missing-opt { background: #FFFBEB; border-color: #FCD34D; }
 
-    /* Leave Pass (សុំច្បាប់ចេញក្រៅ / ទៅស្រុក) Attendance Lock & Modal */
+    /* Leave Pass (សុំច្បាប់ទៅស្រុក) Locked Gray Style & >7-Day Reminder Badge */
     .student-card.away-locked {
-      background: #F0F9FF !important; border: 1.5px dashed #38BDF8 !important; cursor: default !important;
+      background: #F1F5F9 !important; border: 1.5px solid #CBD5E1 !important;
+      color: #64748B !important; opacity: 0.88; cursor: not-allowed !important;
     }
-    .student-card.away-locked .st-num { background: #0284C7 !important; color: #fff !important; }
+    .student-card.away-locked .st-num { background: #94A3B8 !important; color: #fff !important; }
+    .student-card.away-locked .st-name { color: #475569 !important; }
+    .student-card.away-locked .st-meta { color: #64748B !important; }
     .st-away-pill-lock {
       display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; border-radius: 999px;
-      background: #E0F2FE; color: #0369A1; border: 1px solid #7DD3FC; font-size: 12px; font-weight: 800; white-space: nowrap;
+      background: #E2E8F0; color: #334155; border: 1px solid #94A3B8; font-size: 12px; font-weight: 800; white-space: nowrap;
     }
+    .away-over7-badge {
+      display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px;
+      background: #FEF3C7; color: #B45309; border: 1px solid #F59E0B; font-size: 10.5px; font-weight: 800;
+      margin-left: 4px; white-space: nowrap;
+    }
+    html[data-theme="dark"] .student-card.away-locked {
+      background: rgba(51, 65, 85, 0.45) !important; border-color: #475569 !important; color: #94A3B8 !important;
+    }
+    html[data-theme="dark"] .student-card.away-locked .st-num { background: #475569 !important; color: #E2E8F0 !important; }
+    html[data-theme="dark"] .student-card.away-locked .st-name { color: #94A3B8 !important; }
+    html[data-theme="dark"] .away-over7-badge { background: rgba(180, 83, 9, 0.28); color: #FCD34D; border-color: #D97706; }
     .lp-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       padding: 9px 12px; border: 1px solid #E2E8F0; border-radius: 12px; margin-bottom: 7px; background: #fff;
@@ -1201,8 +1215,10 @@
       box-shadow: inset 0 0 0 2px #D97706;
     }
     .seat-cell.away-locked {
-      background: #E0F2FE !important;
-      box-shadow: inset 0 0 0 1.5px #38BDF8;
+      background: #E2E8F0 !important;
+      box-shadow: inset 0 0 0 1.5px #94A3B8;
+      opacity: 0.84;
+      cursor: not-allowed;
     }
     .seat-cell.seat-match {
       box-shadow: inset 0 0 0 2.5px #2563EB, 0 0 0 2px rgba(37,99,235,0.22);
@@ -1215,7 +1231,7 @@
     }
     .seat-cell.absent .seat-name { color: #B91C1C; font-weight: 800; }
     .seat-cell.excused .seat-name { color: #92400E; font-weight: 800; }
-    .seat-cell.away-locked .seat-name { color: #0369A1; }
+    .seat-cell.away-locked .seat-name { color: #475569; }
     .seat-sub-row {
       display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap;
     }
@@ -6095,7 +6111,7 @@
       var isImpersonating = !!res.user.isImpersonating;
       var isRealAdmin = isAdmin || isImpersonating;
       var canViewDash = isAdmin || !!res.user.canViewDashboard;
-      var canManageLeave = isAdmin || !!res.user.canManageLeave;
+      var canManageLeave = canViewDash;
       DASH_STATE.data = null;
       DASH_STATE.lastLoadedDate = "";
       loadGlobalHeaderStyle();
@@ -7838,25 +7854,30 @@
       }
       h += '</div></div>';
 
-      // 2D. Live Currently Out / Home-Leave List Card (Visible to Admin & Dashboard Viewers; Toggleable by Admin & Allowed Users!)
+      // 2D. Live Currently Out / Home-Leave List Card (Visible to Admin & Dashboard Viewers; Toggleable by Admin & Dashboard Viewers!)
       var awayNow = res.awayList || [];
-      h += '<div id="dashAwayNowCard" class="dash-card" style="margin-bottom:16px;border-left:4px solid #0284C7;">' +
+      var canHomeLeaveDash = canUserMarkHomeLeave_();
+      var over7Count = awayNow.filter(function(aw) { return calcDaysSinceIso_(aw.sinceDate) > 7; }).length;
+      h += '<div id="dashAwayNowCard" class="dash-card" style="margin-bottom:16px;border-left:4px solid #64748B;">' +
         '<div class="dash-section-hd">' +
-          '<h3>🚪 សមណសិស្សកំពុង មានធុរៈ/ទៅស្រុក (' + toKhmer(awayNow.length) + ' អង្គ)</h3>' +
-          (canLeaveMgr ? '<button type="button" class="btn btn-primary btn-sm" onclick="openLeavePassModal()">🚪 បើក / បិទ មានធុរៈ/ទៅស្រុក</button>' : '') +
+          '<h3>🚪 សមណសិស្សកំពុង ទៅស្រុក / ចេញក្រៅវត្ត (' + toKhmer(awayNow.length) + ' អង្គ)' +
+            (over7Count > 0 ? (' <span class="away-over7-badge">⚠️ លើស ៧ ថ្ងៃ៖ ' + toKhmer(over7Count) + ' អង្គ</span>') : '') +
+          '</h3>' +
+          (canHomeLeaveDash ? '<button type="button" class="btn btn-primary btn-sm" onclick="openLeavePassModal()">🚪 បើក / បិទ មានធុរៈ/ទៅស្រុក</button>' : '') +
         '</div>';
       if (awayNow.length === 0) {
         h += '<div style="padding:10px 6px;color:#15803D;font-size:13px;font-weight:700;">✅ បច្ចុប្បន្នសមណសិស្សទាំងអស់កំពុងគង់នៅវត្តគ្រប់អង្គ (មិនមានអ្នកបើកសញ្ញា មានធុរៈ/ទៅស្រុក ទេ)</div>';
       } else {
         h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:8px;">';
         awayNow.forEach(function(aw) {
-          h += '<div class="lp-row is-away" style="margin-bottom:0;">' +
+          var over7Html = buildOver7DaysBadgeHtml_(aw.sinceDate);
+          h += '<div class="lp-row is-away" style="margin-bottom:0;' + (over7Html ? 'border-left-color:#D97706;background:#FFFBEB;' : '') + '">' +
             '<div style="min-width:0;">' +
-              '<div style="font-weight:800;font-size:13px;color:#0F172A;">' + escapeHtml(aw.name) + '</div>' +
+              '<div style="font-weight:800;font-size:13px;color:#0F172A;">' + escapeHtml(aw.name) + over7Html + '</div>' +
               '<div style="font-size:11.2px;color:#0369A1;">' + escapeHtml(aw.className) + ' • ' + escapeHtml(aw.kuti) + '</div>' +
-              '<div style="font-size:11px;color:#64748B;">📝 ' + escapeHtml(aw.note || "មានធុរៈ/ទៅស្រុក") + (aw.sinceDate ? (' • ' + escapeHtml(aw.sinceDate)) : '') + '</div>' +
+              '<div style="font-size:11px;color:#64748B;">📝 ' + escapeHtml(aw.note || "ទៅស្រុក") + (aw.sinceDate ? (' • ចាប់ពី ' + escapeHtml(aw.sinceDate)) : '') + '</div>' +
             '</div>' +
-            (canLeaveMgr ? ('<button type="button" class="btn btn-green btn-sm" style="padding:5px 9px;font-size:11.5px;white-space:nowrap;" onclick="quickToggleLeavePassStatus(' + aw.masterRow + ', \'' + escapeHtml(aw.name).replace(/'/g, "\\'") + '\', \'កំពុងនៅវត្ត\', \'\')">✅ ត្រឡប់មកវិញ</button>') : '<span class="dash-badge ok" style="background:#E0F2FE;color:#0369A1;">🚪 មានច្បាប់</span>') +
+            (canHomeLeaveDash ? ('<button type="button" class="btn btn-green btn-sm" style="padding:5px 9px;font-size:11.5px;white-space:nowrap;" onclick="quickToggleLeavePassStatus(' + aw.masterRow + ', \'' + escapeHtml(aw.name).replace(/'/g, "\\'") + '\', \'កំពុងនៅវត្ត\', \'\')">✅ ត្រឡប់មកវិញ</button>') : '<span class="dash-badge ok" style="background:#E2E8F0;color:#334155;">🔒 ទៅស្រុក</span>') +
           '</div>';
         });
         h += '</div>';
@@ -9686,7 +9707,7 @@
       var st = STATE.students[idx];
       if (!st) return;
       if (st.isAwayHome) {
-        showToast("🚪 សមណសិស្សនេះត្រូវបានអនុញ្ញាត មានធុរៈ/ទៅស្រុក — មិនអាចគូសអវត្តមានគ្មានច្បាប់បានទេ!", "");
+        showToast("🔒 ឈ្មោះនេះត្រូវបានកត់ត្រា «ទៅស្រុក» ដោយអ្នកគ្រប់គ្រងរួចហើយ — មិនអាចកែប្រែបានទេ!", "");
         return;
       }
       STATE.attEditRev = (STATE.attEditRev || 0) + 1;
@@ -9696,10 +9717,31 @@
       renderStudents();
     }
     var LEAVE_REASONS = ["ទៅស្រុក", "អាពាធ", "មានធុរៈ"];
+    function canUserMarkHomeLeave_() {
+      return !!(STATE.user && (STATE.user.role === "ADMIN" || STATE.user.canViewDashboard));
+    }
+    function getAllowedLeaveReasons_() {
+      return canUserMarkHomeLeave_() ? ["ទៅស្រុក", "អាពាធ", "មានធុរៈ"] : ["អាពាធ", "មានធុរៈ"];
+    }
+    function calcDaysSinceIso_(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(isoStr).trim())) return 0;
+      var refIso = (STATE && STATE.todayIso && /^\d{4}-\d{2}-\d{2}$/.test(STATE.todayIso))
+        ? STATE.todayIso
+        : new Date().toISOString().slice(0, 10);
+      var t1 = Date.parse(String(isoStr).trim() + "T00:00:00Z");
+      var t2 = Date.parse(refIso + "T00:00:00Z");
+      if (isNaN(t1) || isNaN(t2) || t2 < t1) return 0;
+      return Math.floor((t2 - t1) / 86400000);
+    }
+    function buildOver7DaysBadgeHtml_(isoStr) {
+      var days = calcDaysSinceIso_(isoStr);
+      if (days <= 7) return "";
+      return ' <span class="away-over7-badge">⚠️ លើស ' + toKhmer(days) + ' ថ្ងៃ — ពិនិត្យត្រឡប់មកវិញ</span>';
+    }
     function toggleLeavePicker(ev, idx) {
       if (ev && ev.stopPropagation) ev.stopPropagation();
       var st = STATE.students[idx];
-      if (!st) return;
+      if (!st || st.isAwayHome) return;
       STATE.attEditRev = (STATE.attEditRev || 0) + 1;
       STATE.hasUnsavedAttendanceEdits = true;
       st.leavePickerOpen = !st.leavePickerOpen;
@@ -9708,7 +9750,11 @@
     function pickStudentLeaveReason(ev, idx, reason) {
       if (ev && ev.stopPropagation) ev.stopPropagation();
       var st = STATE.students[idx];
-      if (!st) return;
+      if (!st || st.isAwayHome) return;
+      if (String(reason || "").indexOf("ទៅស្រុក") !== -1 && !canUserMarkHomeLeave_()) {
+        showToast("🔒 មានតែអ្នកដែលមានសិទ្ធិមើល Dashboard ឬ Admin ប៉ុណ្ណោះដែលអាចគូស «ទៅស្រុក» បាន!", "err");
+        return;
+      }
       STATE.attEditRev = (STATE.attEditRev || 0) + 1;
       STATE.hasUnsavedAttendanceEdits = true;
       if (st.excused && st.excusedReason === reason) {
@@ -9798,7 +9844,7 @@
           '</div>' +
           '<div style="font-size:12.5px;font-weight:700;color:#475569;margin-top:12px;">ជ្រើសរើសមូលហេតុសុំច្បាប់ (ច្បាប់)៖</div>' +
           '<div class="seat-pop-opts">' +
-            LEAVE_REASONS.map(function(rsn) {
+            getAllowedLeaveReasons_().map(function(rsn) {
               var isSel = (st.excused && st.excusedReason === rsn);
               return '<button type="button" class="seat-pop-opt ' + (isSel ? 'selected' : '') + '" onclick="seatPopPickLeave(' + idx + ', \'' + rsn + '\')">' +
                 (isSel ? '✓ ' : '') + rsn +
@@ -9908,16 +9954,18 @@
       var metaParts = [];
       if (s.className) metaParts.push(s.className);
       if (s.kuti) metaParts.push(s.kuti);
-      var canLeaveMgr = !!(STATE.user && (STATE.user.role === "ADMIN" || STATE.user.canManageLeave));
+      var canLeaveMgr = canUserMarkHomeLeave_();
       if (s.isAwayHome) {
-        var exactReason = s.awayNote || "មានធុរៈ/ទៅស្រុក";
+        var exactReason = s.awayNote || "ទៅស្រុក";
+        var sinceHtml = s.awaySinceDate ? (" • ចាប់ពី " + escapeHtml(s.awaySinceDate)) : "";
+        var over7Badge = buildOver7DaysBadgeHtml_(s.awaySinceDate);
         return (
           '<div class="student-card away-locked" onclick="toggleStudent(' + idx + ')">' +
             '<div class="st-left">' +
               '<div class="st-num">' + escapeHtml(s.noKhmer) + '</div>' +
               '<div style="min-width:0;">' +
-                '<div class="st-name">' + escapeHtml(s.name) + ' <span class="st-away-badge" style="background:#E0F2FE;color:#0369A1;border-color:#7DD3FC;">🚪 ' + escapeHtml(exactReason) + '</span></div>' +
-                (metaParts.length ? '<div class="st-meta">' + escapeHtml(metaParts.join(" • ")) + '</div>' : '') +
+                '<div class="st-name">' + escapeHtml(s.name) + ' <span class="st-away-badge" style="background:#E2E8F0;color:#475569;border-color:#CBD5E1;">🔒 ' + escapeHtml(exactReason) + '</span>' + over7Badge + '</div>' +
+                '<div class="st-meta">' + escapeHtml(metaParts.join(" • ")) + sinceHtml + '</div>' +
               '</div>' +
             '</div>' +
             '<div class="st-actions" onclick="event.stopPropagation()">' +
@@ -9933,7 +9981,7 @@
       var trayHtml = "";
       if (showTray) {
         trayHtml = '<div class="st-leave-tray" onclick="event.stopPropagation()">' +
-          LEAVE_REASONS.map(function(rsn) {
+          getAllowedLeaveReasons_().map(function(rsn) {
             var isSel = (s.excused && s.excusedReason === rsn);
             return '<button type="button" class="st-leave-opt ' + (isSel ? 'selected' : '') + '" onclick="pickStudentLeaveReason(event, ' + idx + ', \'' + rsn + '\')">' +
               (isSel ? '✓ ' : '') + rsn +
@@ -10235,6 +10283,19 @@
               }
             } catch (ignoreClr) {}
             fetchNotifications_(true);
+          }
+          if (res && res.ok && Array.isArray(res.lockedHomeLeaveNames) && res.lockedHomeLeaveNames.length > 0) {
+            STATE.students.forEach(function(stItem) {
+              if (res.lockedHomeLeaveNames.indexOf(stItem.name) !== -1) {
+                stItem.isAwayHome = true;
+                stItem.awayNote = "ទៅស្រុក";
+                stItem.awaySinceDate = STATE.todayIso || selDateIso;
+                stItem.absent = false;
+                stItem.excused = true;
+                stItem.excusedReason = "ទៅស្រុក";
+                stItem.leavePickerOpen = false;
+              }
+            });
           }
           renderStudents();
           if (res && res.currentTargets) syncLiveTargets(res.currentTargets);
@@ -16104,8 +16165,8 @@
           } else {
             h += '<div class="lp-row is-away">' +
               '<div style="min-width:0;">' +
-                '<div style="font-weight:800;font-size:13px;color:var(--ink);">' + escapeHtml(aw.name) + ' <span class="st-away-badge" style="background:#E0F2FE;color:#0369A1;border-color:#7DD3FC;">🚪 ' + escapeHtml(noteVal) + '</span></div>' +
-                '<div style="font-size:11.5px;color:#0369A1;">' + escapeHtml(aw.className) + ' • ' + escapeHtml(aw.kuti || "—") + (aw.leaveDate ? (' • ' + escapeHtml(aw.leaveDate)) : '') + '</div>' +
+                '<div style="font-weight:800;font-size:13px;color:var(--ink);">' + escapeHtml(aw.name) + ' <span class="st-away-badge" style="background:#E2E8F0;color:#475569;border-color:#CBD5E1;">🔒 ' + escapeHtml(noteVal) + '</span>' + buildOver7DaysBadgeHtml_(aw.leaveDate) + '</div>' +
+                '<div style="font-size:11.5px;color:#0369A1;">' + escapeHtml(aw.className) + ' • ' + escapeHtml(aw.kuti || "—") + (aw.leaveDate ? (' • ចាប់ពី ' + escapeHtml(aw.leaveDate)) : '') + '</div>' +
               '</div>' +
               '<button type="button" class="btn btn-green btn-sm" style="padding:5px 10px;font-size:12px;" onclick="enqueueQuickTapOp(\'PAGODA\', ' + aw.masterRow + ', \'' + safeNm + '\', \'កំពុងនៅវត្ត\', \'\')">✅ ត្រឡប់មកវិញ</button>' +
             '</div>';
