@@ -5023,6 +5023,7 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-green btn-sm" onclick="openBankTxModal('DEPOSIT', '')">➕ ដាក់ប្រាក់ (Deposit)</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="openBankTxModal('WITHDRAW', '')">➖ ដកប្រាក់ / ទូទាត់វិក្កយបត្រ</button>
+            <button id="btnBankApproveWithdraw" type="button" class="btn btn-sm hidden" style="background:linear-gradient(135deg,#D97706,#B45309);border:1px solid #92400E;color:#fff;font-weight:800;" onclick="openBankApproveModal('')">🔑 អនុញ្ញាតដកប្រាក់ (៥ ថ្នាក់ • ១២ម៉)</button>
             <button type="button" class="btn btn-primary btn-sm" style="background:#2563EB;border-color:#1D4ED8;" onclick="openBankTxModal('TRANSFER', '')">🔄 ផ្ទេរប្រាក់ (Transfer)</button>
             <button id="btnBankCreateCustomAcc" type="button" class="btn btn-outline btn-sm hidden" style="border-color:#D97706;color:#92400E;background:#FFFBEB;" onclick="openBankCreateAccModal()">🏷️ + គណនីទិញសម្ភារៈ/ភារកិច្ច</button>
           </div>
@@ -5036,6 +5037,8 @@
         <div id="bankBackupScheduleStrip" class="bank-backup-strip hidden">
           <span>⏰ <b>Backup ស្វ័យប្រវត្តិ៖</b> ផ្ញើឯកសារ <b>Excel (.xlsx) + PDF</b> រាល់ថ្ងៃម៉ោង <b>៩:០០ យប់</b> ទៅ Telegram ឯកជន — ឬចុច <b>📦 ទាញ Backup (Excel+PDF) ឥឡូវ</b> ដើម្បីទទួលបានភ្លាមៗពេលណាក៏បាន!</span>
         </div>
+
+        <div id="bankActiveApprovalsBox" class="hidden" style="margin-bottom:12px;"></div>
 
         <div class="ho-seg" role="tablist" style="margin-bottom:12px;">
           <button id="bankTabAccounts" type="button" class="ho-seg-btn active" onclick="switchBankSubTab('accounts')">👥 គណនីសមណសិស្ស</button>
@@ -5101,6 +5104,7 @@
         </div>
         <div class="viewas-modal-body" style="padding:16px;">
           <input type="hidden" id="bankTxMode" value="DEPOSIT">
+          <input type="hidden" id="bankTxApprovalId" value="">
 
           <div id="bankTxWithdrawWarn" class="bank-withdraw-warn hidden">
             <span style="font-size:18px;line-height:1.1;">⚠️</span>
@@ -5155,8 +5159,9 @@
             <input id="bankTxNote" type="text" maxlength="200" placeholder="ឧ. ទិញសៀវភៅរៀន / ថ្លៃថ្នាំពេទ្យ...">
           </div>
 
-          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+          <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:10px;">
             <button type="button" class="btn btn-outline btn-sm" onclick="closeBankTxModal()">បោះបង់</button>
+            <button id="btnBankTxDelegateApprove" type="button" class="btn btn-sm hidden" style="background:linear-gradient(135deg,#D97706,#B45309);border:1px solid #92400E;color:#fff;font-weight:800;" onclick="delegateWithdrawFromTxModal_()">🔑 អនុញ្ញាតឱ្យអ្នកកាន់ប្រាក់ដក (១២ម៉)</button>
             <button id="btnBankTxSubmit" type="button" class="btn btn-primary" onclick="submitBankTx()">✅ បញ្ជាក់ប្រតិបត្តិការ</button>
           </div>
         </div>
@@ -5216,52 +5221,53 @@
       </div>
     </div>
 
-    <!-- OWNER-ONLY: SET STEWARD WITHDRAWAL ALLOWANCE MODAL -->
-    <div id="bankWithdrawLimitModal" class="viewas-modal-bg hidden" onclick="if(event.target===this) closeBankWithdrawLimitModal()">
-      <div class="viewas-modal" style="max-width:480px;border:2px solid #DC2626;">
-        <div class="viewas-modal-hd" style="background:linear-gradient(135deg,#FEF2F2,#FFF7ED);border-bottom:1.5px solid #FECACA;">
-          <div id="bankLimModalTitle" style="font-size:15px;font-weight:800;color:#991B1B;">💵 កំណត់ចំនួនអនុញ្ញាតដកប្រាក់</div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="closeBankWithdrawLimitModal()">✖️</button>
+    <!-- OWNER-ONLY: 12-HOUR WITHDRAWAL APPROVAL VOUCHER MODAL (5 PROTECTED CLASSES — DOES NOT WITHDRAW CASH YET!) -->
+    <div id="bankApproveWdModal" class="viewas-modal-bg hidden" onclick="if(event.target===this) closeBankApproveModal()">
+      <div class="viewas-modal" style="max-width:510px;border:2.5px solid #D97706;box-shadow:0 22px 55px rgba(217,119,6,0.22);">
+        <div class="viewas-modal-hd" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-bottom:1.5px solid #FDE68A;">
+          <div style="font-size:15px;font-weight:800;color:#92400E;">🔑 អនុញ្ញាតដកប្រាក់សមណសិស្ស ៥ ថ្នាក់ (សុពលភាព ១២ ម៉ោង)</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeBankApproveModal()">✖️</button>
         </div>
         <div class="viewas-modal-body" style="padding:16px;">
-          <input type="hidden" id="inpBankLimUsername" value="">
-          <div style="font-size:12.5px;color:#7F1D1D;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:9px 11px;margin-bottom:12px;">
-            🔒 អ្នកប្រើប្រាស់នេះអាច <b>ដាក់ប្រាក់</b> និង <b>ផ្ទេរប្រាក់</b> បានធម្មតា ប៉ុន្តែអាច <b>ដកប្រាក់</b> បានត្រឹមចំនួនដែលអ្នកអនុញ្ញាតខាងក្រោមប៉ុណ្ណោះ (រាល់ពេលដករួច ចំនួនអនុញ្ញាតនឹងកាត់បន្ថយដោយស្វ័យប្រវត្តិ)។ បើកំណត់ <b>0</b> ពួកគាត់មិនអាចដកបានសូម្បី ១ ៛ ឬ $0.01!
+          <div style="font-size:12.2px;color:#92400E;background:#FFFBEB;border:1px solid #FCD34D;border-left:4px solid #D97706;border-radius:10px;padding:9px 11px;margin-bottom:12px;line-height:1.5;">
+            🔑 <b>មិនទាន់កាត់ប្រាក់ទេ៖</b> ការអនុញ្ញាតនេះគ្រាន់តែអនុញ្ញាតឱ្យ <b>អ្នកកាន់ប្រាក់</b> បើកសាច់ប្រាក់ជូនសមណសិស្សតាមឈ្មោះ និងចំនួនទឹកប្រាក់ជាក់លាក់នេះប៉ុណ្ណោះ។<br>
+            ⏰ បើមិនបានដកក្នុងរយៈពេល <b>១២ ម៉ោង</b> ការអនុញ្ញាតនឹង <b>ផុតកំណត់ដោយស្វ័យប្រវត្តិ</b> (មិនកាត់ប្រាក់ទេ ហើយត្រូវសុំការអនុញ្ញាតម្តងទៀត)។
           </div>
           <div class="field">
-            <label>🇰🇭 ចំនួនអនុញ្ញាតដកជារៀល (KHR ៛)</label>
-            <input id="inpBankLimKhr" type="text" inputmode="numeric" autocomplete="off" placeholder="0 ៛" style="font-variant-numeric:tabular-nums;font-weight:700;" oninput="formatBankLimInput_(this,'KHR')" onclick="clampBankLimCaret_(this,'KHR')" onfocus="clampBankLimCaret_(this,'KHR')" onkeyup="clampBankLimCaret_(this,'KHR')">
-            <div class="bank-quick-chips">
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('KHR',0)">0 ៛</button>
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('KHR',20000)">20,000 ៛</button>
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('KHR',50000)">50,000 ៛</button>
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('KHR',100000)">100,000 ៛</button>
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('KHR',200000)">200,000 ៛</button>
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('KHR',500000)">500,000 ៛</button>
+            <label>👤 ជ្រើសរើសសមណសិស្ស (ថ្នាក់ទាំង ៥) *</label>
+            <input id="inpBankAppStudent" type="text" list="bankFiveClassDatalist" placeholder="វាយឈ្មោះសមណសិស្សក្នុងថ្នាក់ទាំង ៥..." oninput="onBankAppStudentChanged_()">
+            <datalist id="bankFiveClassDatalist"></datalist>
+            <div id="bankAppStudentBalHint" style="font-size:12px;color:#0F766E;font-weight:700;margin-top:4px;"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>💱 រូបិយប័ណ្ណ</label>
+              <select id="selBankAppCurrency" onchange="onBankAppCurrencyChanged_()">
+                <option value="KHR">🇰🇭 រៀល (KHR ៛)</option>
+                <option value="USD">🇺🇸 ដុល្លារ (USD $)</option>
+              </select>
             </div>
+            <div class="field">
+              <label>💵 ចំនួនទឹកប្រាក់អនុញ្ញាត *</label>
+              <input id="inpBankAppAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="ឧ. 50,000 ៛" style="font-variant-numeric:tabular-nums;font-weight:700;border-color:#D97706;background:#FFFBEB;color:#92400E;" oninput="formatBankAppAmtInput_(this)" onclick="clampBankAppAmtCaret_(this)" onfocus="clampBankAppAmtCaret_(this)" onkeyup="clampBankAppAmtCaret_(this)">
+            </div>
+          </div>
+          <div id="bankAppQuickChips" class="bank-quick-chips" style="margin:-6px 0 10px;"></div>
+          <div class="field">
+            <label>🏷️ ប្រភេទចំណាយ</label>
+            <select id="selBankAppCategory"></select>
           </div>
           <div class="field">
-            <label>🇺🇸 ចំនួនអនុញ្ញាតដកជាដុល្លារ (USD $)</label>
-            <input id="inpBankLimUsd" type="text" inputmode="decimal" autocomplete="off" placeholder="0 $" style="font-variant-numeric:tabular-nums;font-weight:700;" oninput="formatBankLimInput_(this,'USD')" onclick="clampBankLimCaret_(this,'USD')" onfocus="clampBankLimCaret_(this,'USD')" onkeyup="clampBankLimCaret_(this,'USD')">
-            <div class="bank-quick-chips">
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('USD',0)">0 $</button>
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('USD',5)">5 $</button>
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('USD',10)">10 $</button>
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('USD',20)">20 $</button>
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('USD',50)">50 $</button>
-              <button type="button" class="bank-chip-btn" onclick="setBankLimQuick_('USD',100)">100 $</button>
-            </div>
+            <label>🧾 វិក្កយបត្រ / មូលហេតុអនុញ្ញាត (ចាំបាច់!) *</label>
+            <input id="inpBankAppNote" type="text" maxlength="180" placeholder="ឧ. ទិញសៀវភៅរៀន / ថ្លៃថ្នាំពេទ្យ...">
           </div>
           <div class="field">
-            <label>📝 កំណត់ចំណាំ (ស្រេចចិត្ត)</label>
-            <input id="inpBankLimNote" type="text" maxlength="160" placeholder="ឧ. សម្រាប់ទិញសៀវភៅ/ថ្នាំពេទ្យថ្ងៃនេះ...">
+            <label>🤝 អ្នកអាចប្រគល់សាច់ប្រាក់</label>
+            <select id="selBankAppAssignee"></select>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:12px;">
-            <button type="button" class="btn btn-danger btn-sm" onclick="lockBankWithdrawLimitZero()">🔒 បិទការដក (0)</button>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="closeBankWithdrawLimitModal()">បោះបង់</button>
-              <button id="btnSaveBankLim" type="button" class="btn btn-green btn-sm" onclick="saveBankWithdrawLimitNow()">✅ រក្សាទុកចំនួនអនុញ្ញាត</button>
-            </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeBankApproveModal()">បោះបង់</button>
+            <button id="btnSubmitBankApproval" type="button" class="btn btn-sm" style="background:linear-gradient(135deg,#D97706,#B45309);border:1px solid #92400E;color:#fff;font-weight:800;padding:9px 16px;" onclick="submitBankWithdrawApprovalNow()">🔑 បញ្ជាក់អនុញ្ញាត (១២ ម៉ោង)</button>
           </div>
         </div>
       </div>
@@ -6778,7 +6784,7 @@
       }
       // 3. Any open modal overlays (newest/highest priority first)
       var modalClosers = [
-        ["bankWithdrawLimitModal", function() { if (typeof closeBankWithdrawLimitModal === "function") closeBankWithdrawLimitModal(); }],
+        ["bankApproveWdModal", function() { if (typeof closeBankApproveModal === "function") closeBankApproveModal(); }],
         ["bankTxModal", function() { if (typeof closeBankTxModal === "function") closeBankTxModal(); }],
         ["bankPassbookModal", function() { if (typeof closeBankPassbookModal === "function") closeBankPassbookModal(); }],
         ["bankCreateAccModal", function() { if (typeof closeBankCreateAccModal === "function") closeBankCreateAccModal(); }],
@@ -20056,15 +20062,104 @@
           return '<option value="' + escapeHtml(a.name) + '">' + escapeHtml([a.className, a.kuti].filter(Boolean).join(" • ")) + '</option>';
         }).join("");
       }
+      var dlFive = document.getElementById("bankFiveClassDatalist");
+      if (dlFive) {
+        dlFive.innerHTML = (d.accounts || []).filter(function(a) { return !!a.isFiveClass; }).map(function(a) {
+          return '<option value="' + escapeHtml(a.name) + '">' + escapeHtml([a.className, a.kuti].filter(Boolean).join(" • ")) + '</option>';
+        }).join("");
+      }
+      var btnApp = document.getElementById("btnBankApproveWithdraw");
+      if (btnApp) btnApp.classList.toggle("hidden", !d.canApproveFiveClass);
       var shLink = document.getElementById("btnBankOpenSheet");
       if (shLink) {
         var canOpenSheet = !!(d.bankSpreadsheetUrl && STATE.user && STATE.user.role === "ADMIN");
         shLink.classList.toggle("hidden", !canOpenSheet);
         if (canOpenSheet) shLink.href = d.bankSpreadsheetUrl;
       }
+      renderBankActiveApprovals_();
       renderBankAccounts_();
       renderBankLedger_();
       renderBankStewards_();
+    }
+
+    function fmtBankCountdownKh_(expiresAtMs) {
+      var left = Math.max(0, Number(expiresAtMs || 0) - Date.now());
+      if (left <= 0) return "ផុតកំណត់ហើយ";
+      var totalMin = Math.ceil(left / 60000);
+      var hrs = Math.floor(totalMin / 60);
+      var mins = totalMin % 60;
+      if (hrs > 0) return "សល់ " + toKhmer(hrs) + " ម៉ោង " + toKhmer(mins) + " នាទី";
+      return "សល់ " + toKhmer(mins) + " នាទី";
+    }
+
+    function getActiveApprovalsForStudent_(studentName, curOpt) {
+      var d = BANK_STATE.data;
+      if (!d || !Array.isArray(d.withdrawApprovals)) return [];
+      var now = Date.now();
+      var nm = String(studentName || "").trim();
+      return d.withdrawApprovals.filter(function(a) {
+        if (a.status !== "ACTIVE" || !a.eligibleForMe) return false;
+        if (!a.expiresAtMs || now > a.expiresAtMs || Number(a.remainingAmount) <= 0) return false;
+        if (nm && a.studentName !== nm) return false;
+        if (curOpt && a.currency !== curOpt) return false;
+        return true;
+      });
+    }
+
+    function renderBankActiveApprovals_() {
+      var box = document.getElementById("bankActiveApprovalsBox");
+      if (!box || !BANK_STATE.data) return;
+      var d = BANK_STATE.data;
+      var now = Date.now();
+      var active = (d.withdrawApprovals || []).filter(function(a) {
+        return a.status === "ACTIVE" && a.expiresAtMs > now && Number(a.remainingAmount) > 0 && (d.canApproveFiveClass || a.eligibleForMe);
+      });
+      if (!active.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      box.classList.remove("hidden");
+      var h = '<div style="padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1.5px solid #F59E0B;">' +
+        '<div style="font-size:13.5px;font-weight:800;color:#92400E;margin-bottom:8px;">🔑 បញ្ជីអនុញ្ញាតដកប្រាក់សមណសិស្ស ៥ ថ្នាក់ (សុពលភាព ១២ ម៉ោង • ' + toKhmer(active.length) + ' ការអនុញ្ញាត)</div>';
+      active.forEach(function(a) {
+        var safeId = escapeHtml(a.id).replace(/'/g, "\\'");
+        var cd = fmtBankCountdownKh_(a.expiresAtMs);
+        var whoTag = a.assignedName ? ('🤝 សម្រាប់៖ <b>' + escapeHtml(a.assignedName) + '</b>') : '🤝 អ្នកគ្រប់គ្រងធនាគារណាម្នាក់';
+        h += '<div class="bank-acc-card" style="padding:9px 12px;margin-bottom:6px;background:#fff;border-color:#FCD34D;">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-size:13.5px;font-weight:800;color:#0F172A;">' + escapeHtml(a.studentName) + ' <span style="font-size:11.5px;color:#64748B;font-weight:600;">(' + escapeHtml(a.className) + ')</span></div>' +
+            '<div style="font-size:12px;color:#B45309;font-weight:800;margin-top:2px;">💵 អនុញ្ញាតដក៖ ' + fmtBankAmt_(a.currency, a.remainingAmount) + ' • ⏳ ' + escapeHtml(cd) + '</div>' +
+            '<div style="font-size:11.5px;color:#475569;margin-top:2px;">🧾 ' + escapeHtml(a.note || a.category) + ' • ' + whoTag + ' • ✍️ អនុម័ត៖ ' + escapeHtml(a.approvedBy) + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">' +
+            (a.eligibleForMe ? ('<button type="button" class="btn btn-danger btn-sm" style="padding:5px 10px;font-size:12px;" onclick="executeApprovedWithdraw_(\'' + safeId + '\')">💸 បើកប្រាក់ជូន</button>') : '') +
+            (d.canApproveFiveClass ? ('<button type="button" class="btn btn-outline btn-sm" style="padding:5px 9px;font-size:11.5px;color:#DC2626;border-color:#FECACA;" onclick="cancelBankApprovalNow(\'' + safeId + '\')">❌ បោះបង់</button>') : '') +
+          '</div>' +
+        '</div>';
+      });
+      h += '</div>';
+      box.innerHTML = h;
+    }
+
+    function executeApprovedWithdraw_(approvalId) {
+      var d = BANK_STATE.data;
+      if (!d || !Array.isArray(d.withdrawApprovals)) return;
+      var app = d.withdrawApprovals.find(function(a) { return a.id === approvalId; });
+      if (!app) return;
+      openBankTxModal("WITHDRAW", app.studentName, app);
+    }
+
+    function cancelBankApprovalNow(approvalId) {
+      if (!confirm("❌ តើអ្នកពិតជាចង់បោះបង់ការអនុញ្ញាតដកប្រាក់នេះមែនទេ?")) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+          loadBankOverview(false);
+        })
+        .withFailureHandler(function(err) { showToast("កំហុស៖ " + err.message, "err"); })
+        .apiBankCancelWithdrawApproval(STATE.token, approvalId);
     }
 
     function renderBankAccounts_() {
@@ -20087,19 +20182,27 @@
       }
       var html = "";
       var isAdminBank = !!(STATE.user && STATE.user.role === "ADMIN");
+      var canApprove5 = !!(BANK_STATE.data && BANK_STATE.data.canApproveFiveClass);
       list.forEach(function(a) {
         var safeNm = escapeHtml(a.name).replace(/'/g, "\\'");
         var customTag = a.isCustom ? ' <span class="role-pill-owner">🏷️ គណនីភារកិច្ច</span>' : '';
+        var activeApps = a.isFiveClass ? getActiveApprovalsForStudent_(a.name, "") : [];
+        var appTag = activeApps.length
+          ? (' <span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;">🔑 អនុញ្ញាតដក ' + fmtBankAmt_(activeApps[0].currency, activeApps[0].remainingAmount) + '</span>')
+          : '';
         var meta = a.isCustom
           ? [a.customCategory, a.kuti, a.note].filter(Boolean).join(" • ")
           : [a.className, a.kuti].filter(Boolean).join(" • ");
+        var approveBtnHtml = (a.isFiveClass && canApprove5)
+          ? ('<button type="button" class="btn btn-outline btn-sm" style="padding:5px 8px;border-color:#F59E0B;color:#92400E;background:#FFFBEB;" title="អនុញ្ញាតឱ្យអ្នកកាន់ប្រាក់ដក (សុពលភាព ១២ ម៉ោង)" onclick="openBankApproveModal(\'' + safeNm + '\')">🔑</button>')
+          : '';
         var delBtnHtml = (a.isCustom && isAdminBank)
           ? ('<button type="button" class="btn btn-outline btn-sm" style="padding:5px 8px;color:#DC2626;border-color:#FECACA;" title="លុបគណនីភារកិច្ចនេះ (ត្រូវសល់ 0 សិន)" onclick="deleteBankCustomAcc(\'' + safeNm + '\')">🗑️</button>')
           : '';
         html +=
           '<div class="bank-acc-card">' +
             '<div style="min-width:0; flex:1;">' +
-              '<div style="font-size:14.5px;font-weight:800;color:var(--ink);">' + escapeHtml(a.name) + customTag + '</div>' +
+              '<div style="font-size:14.5px;font-weight:800;color:var(--ink);">' + escapeHtml(a.name) + customTag + appTag + '</div>' +
               (meta ? ('<div style="font-size:12px;color:var(--muted);">' + escapeHtml(meta) + (a.lastTxDate ? (' • ថ្មីៗ៖ ' + escapeHtml(a.lastTxDate)) : '') + '</div>') : '') +
               '<div class="bank-bal-pills" style="margin-top:6px;">' +
                 '<span class="bank-bal-pill ' + (a.khr > 0 ? 'khr' : 'zero') + '">🇰🇭 ' + fmtBankKhr_(a.khr) + '</span>' +
@@ -20109,6 +20212,7 @@
             '<div style="display:flex; gap:5px; flex-wrap:wrap; flex-shrink:0;">' +
               '<button type="button" class="btn btn-green btn-sm" style="padding:5px 9px;" title="ដាក់ប្រាក់" onclick="openBankTxModal(\'DEPOSIT\', \'' + safeNm + '\')">➕ ដាក់</button>' +
               '<button type="button" class="btn btn-danger btn-sm" style="padding:5px 9px;" title="ដកប្រាក់/វិក្កយបត្រ" onclick="openBankTxModal(\'WITHDRAW\', \'' + safeNm + '\')">➖ ដក</button>' +
+              approveBtnHtml +
               '<button type="button" class="btn btn-outline btn-sm" style="padding:5px 9px;" title="ផ្ទេរប្រាក់" onclick="openBankTxModal(\'TRANSFER\', \'' + safeNm + '\')">🔄 ផ្ទេរ</button>' +
               '<button type="button" class="btn btn-outline btn-sm" style="padding:5px 9px;" title="សៀវភៅគណនី" onclick="openBankPassbook(\'' + safeNm + '\')">📖</button>' +
               delBtnHtml +
@@ -20179,17 +20283,22 @@
       var stw = BANK_STATE.data.stewards || [];
       var nonStw = BANK_STATE.data.nonStewardUsers || [];
       var canManage = !!BANK_STATE.data.canReverse;
-      var canSetLim = !!BANK_STATE.data.canSetWithdrawLimits;
       var cashSum = (BANK_STATE.data.summary && BANK_STATE.data.summary.stewardCashSummary) || [];
+      var allApps = BANK_STATE.data.withdrawApprovals || [];
       var h = "";
+      h += '<div style="padding:11px 13px;border-radius:12px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;font-size:12.2px;margin-bottom:12px;line-height:1.55;">' +
+        '🛡️ <b>គោលការណ៍សុវត្ថិភាពដកប្រាក់៖</b><br>' +
+        '• <b>គណនីក្រៅថ្នាក់ទាំង ៥</b> (ក្រុមការងារ / គណនីភារកិច្ច)៖ អ្នកមានសិទ្ធិធនាគារអាចដកតាមសមតុល្យជាក់ស្តែងក្នុងគណនីបានដោយគ្មានកំណត់។<br>' +
+        '• <b>សមណសិស្សក្នុងថ្នាក់ទាំង ៥</b> (១ក, ១ខ, ១គ, ២, ៣)៖ ត្រូវការ <b>ការអនុញ្ញាតពីម្ចាស់ប្រព័ន្ធ</b> តាមឈ្មោះ និងចំនួនទឹកប្រាក់ជាក់លាក់ (សុពលភាព <b>១២ ម៉ោង</b> — បើមិនដកក្នុង ១២ ម៉ោង នឹងអស់សុពលភាពដោយស្វ័យប្រវត្តិ)។' +
+      '</div>';
       if (canManage) {
         var opts = '<option value="">— ជ្រើសរើសអ្នកប្រើប្រាស់ ដើម្បីផ្តល់សិទ្ធិធនាគារ —</option>' +
           nonStw.map(function(u) {
             return '<option value="' + escapeHtml(u.username) + '">' + escapeHtml(cleanPersonDisplayName_(u.displayName) || u.displayName) + '</option>';
           }).join("");
         h += '<div style="padding:12px 14px;border-radius:14px;background:#F0FDF4;border:1.5px solid #86EFAC;margin-bottom:14px;">' +
-          '<div style="font-size:13.5px;font-weight:800;color:#166534;margin-bottom:6px;">➕ អនុញ្ញាតអ្នកប្រើប្រាស់ឱ្យដាក់ / ដក / ផ្ទេរប្រាក់</div>' +
-          '<div style="font-size:12px;color:#15803D;margin-bottom:8px;">🔒 សិទ្ធិនេះមិនអាចផ្ទេរភារកិច្ចបន្តឱ្យអ្នកផ្សេងបានឡើយ — ហើយសម្រាប់ការ <b>ដកប្រាក់</b> ត្រូវតែមានការកំណត់ចំនួនអនុញ្ញាតពីម្ចាស់ប្រព័ន្ធជាមុនសិន។</div>' +
+          '<div style="font-size:13.5px;font-weight:800;color:#166534;margin-bottom:6px;">➕ អនុញ្ញាតអ្នកប្រើប្រាស់ឱ្យចូលគ្រប់គ្រងធនាគារ</div>' +
+          '<div style="font-size:12px;color:#15803D;margin-bottom:8px;">🔒 សិទ្ធិនេះមិនអាចផ្ទេរភារកិច្ចបន្តឱ្យអ្នកផ្សេងបានឡើយ — មានតែម្ចាស់ប្រព័ន្ធប៉ុណ្ណោះដែលអាចបន្ថែម ឬដកវិញបាន។</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
             '<select id="selBankGrantUser" style="flex:1;min-width:210px;padding:8px 10px;">' + opts + '</select>' +
             '<button id="btnBankGrantSteward" type="button" class="btn btn-green btn-sm" onclick="grantBankStewardNow()">➕ អនុញ្ញាតសិទ្ធិធនាគារ</button>' +
@@ -20201,26 +20310,26 @@
         var dispNm = cleanPersonDisplayName_(u.displayName) || u.displayName;
         var safeU = escapeHtml(u.username).replace(/'/g, "\\'");
         var safeN = escapeHtml(dispNm).replace(/'/g, "\\'");
-        var limHtml = "";
-        if (u.isUnlimited) {
-          limHtml = '<div style="font-size:12px;color:#15803D;font-weight:700;margin-top:2px;">🔓 ដកប្រាក់៖ គ្មានកំណត់</div>';
-        } else if ((Number(u.allowedKhr) || 0) > 0 || (Number(u.allowedUsd) || 0) > 0) {
-          limHtml = '<div style="font-size:12px;color:#0F766E;font-weight:700;margin-top:2px;">🔓 អនុញ្ញាតដក៖ ' + fmtBankKhr_(u.allowedKhr) + ' | ' + fmtBankUsd_(u.allowedUsd) +
-            (u.limitNote ? (' <span style="color:var(--muted);font-weight:500;">(' + escapeHtml(u.limitNote) + ')</span>') : '') + '</div>';
-        } else {
-          limHtml = '<div style="font-size:12px;color:#DC2626;font-weight:700;margin-top:2px;">🔒 ចំនួនដកមិនត្រូវបានអនុញ្ញាត (0 ៛ | $0.00)</div>';
-        }
-        var btns = "";
-        if (canSetLim && !u.isUnlimited) {
-          btns += '<button type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:11.5px;border-color:#DC2626;color:#991B1B;background:#FEF2F2;" onclick="openBankWithdrawLimitModal(\'' + safeU + '\')">💵 កំណត់ចំនួនដក</button>';
-        }
-        if (canManage && u.canRevoke) {
-          btns += '<button type="button" class="btn btn-danger btn-sm" style="padding:4px 10px;font-size:11.5px;" onclick="revokeBankStewardNow(\'' + safeU + '\',\'' + safeN + '\')">❌ ដកសិទ្ធិ</button>';
-        } else if (!btns) {
-          btns = '<span style="font-size:12px;color:#15803D;font-weight:700;">🏦 គ្រប់គ្រងពេញសិទ្ធិ</span>';
-        }
-        h += '<div class="bank-acc-card" style="padding:10px 13px;"><div><b>' + escapeHtml(dispNm) + '</b>' + limHtml + '</div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + btns + '</div></div>';
+        var subDesc = u.isOwnerAuth
+          ? '<div style="font-size:12px;color:#15803D;font-weight:700;margin-top:2px;">🔑 អាចអនុញ្ញាតដកប្រាក់ ៥ ថ្នាក់ (១២ ម៉ោង) & គ្រប់គ្រងពេញសិទ្ធិ</div>'
+          : '<div style="font-size:12px;color:#475569;margin-top:2px;">🏦 ដាក់/ផ្ទេរសេរី • ដកក្រៅ ៥ ថ្នាក់សេរី • ដកក្នុង ៥ ថ្នាក់តាមការអនុញ្ញាត ១២ ម៉ោង</div>';
+        var btns = (canManage && u.canRevoke)
+          ? '<button type="button" class="btn btn-danger btn-sm" style="padding:4px 10px;font-size:11.5px;" onclick="revokeBankStewardNow(\'' + safeU + '\',\'' + safeN + '\')">❌ ដកសិទ្ធិ</button>'
+          : '<span style="font-size:12px;color:#15803D;font-weight:700;">🏦 គ្រប់គ្រងពេញសិទ្ធិ</span>';
+        h += '<div class="bank-acc-card" style="padding:10px 13px;"><div><b>' + escapeHtml(dispNm) + '</b>' + subDesc + '</div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + btns + '</div></div>';
       });
+      if (allApps.length > 0) {
+        h += '<div style="font-size:14px;font-weight:800;margin:14px 0 8px;">🔑 ប្រវត្តិការអនុញ្ញាតដកប្រាក់ ៥ ថ្នាក់ (១២ ម៉ោង)</div>';
+        allApps.slice(0, 20).forEach(function(a) {
+          var stLbl = a.status === "ACTIVE" ? ('<span class="badge-on" style="background:#FEF3C7;color:#92400E;">⏳ កំពុងមានសុពលភាព (' + fmtBankCountdownKh_(a.expiresAtMs) + ')</span>')
+            : (a.status === "USED" ? '<span class="badge-on">✅ បានដករួចរាល់</span>'
+              : (a.status === "EXPIRED" ? '<span class="badge-off">⌛ ផុតកំណត់ ១២ ម៉ោង</span>' : '<span class="badge-off">❌ បានបោះបង់</span>'));
+          h += '<div class="bank-acc-card" style="padding:9px 12px;">' +
+            '<div><b>' + escapeHtml(a.studentName) + '</b> <span style="font-size:12px;color:var(--muted);">(' + escapeHtml(a.className) + ')</span> • <b>' + fmtBankAmt_(a.currency, a.approvedAmount) + '</b>' +
+            '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">🧾 ' + escapeHtml(a.note || a.category) + ' • 🕒 ' + escapeHtml(a.createdAt) + '</div></div>' +
+            '<div>' + stLbl + '</div></div>';
+        });
+      }
       if (cashSum.length > 0) {
         h += '<div style="font-size:14px;font-weight:800;margin:14px 0 8px;">🧮 ផ្ទៀងផ្ទាត់សាច់ប្រាក់សុទ្ធតាមអ្នកកាន់ (Net Cash Handled)</div>';
         cashSum.forEach(function(c) {
@@ -20263,29 +20372,82 @@
         .apiBankSetSteward(STATE.token, username, false);
     }
 
-    function openBankWithdrawLimitModal(username) {
-      var stw = (BANK_STATE.data && BANK_STATE.data.stewards) || [];
-      var u = stw.find(function(x) { return String(x.username || "").toLowerCase() === String(username || "").toLowerCase(); });
-      if (!u) return;
-      var dispNm = cleanPersonDisplayName_(u.displayName) || u.displayName;
-      document.getElementById("inpBankLimUsername").value = u.username;
-      document.getElementById("bankLimModalTitle").textContent = "💵 កំណត់ចំនួនដក៖ " + dispNm;
-      var kEl = document.getElementById("inpBankLimKhr");
-      var uEl = document.getElementById("inpBankLimUsd");
-      kEl.value = (Number(u.allowedKhr) > 0) ? formatBankAmountValue_(String(u.allowedKhr), "KHR") : "";
-      uEl.value = (Number(u.allowedUsd) > 0) ? formatBankAmountValue_(String(u.allowedUsd), "USD") : "";
-      if (kEl.dataset) kEl.dataset.prevBankAmt = kEl.value;
-      if (uEl.dataset) uEl.dataset.prevBankAmt = uEl.value;
-      document.getElementById("inpBankLimNote").value = u.limitNote || "";
-      document.getElementById("bankWithdrawLimitModal").classList.remove("hidden");
+    function openBankApproveModal(prefillStudent, prefillCur, prefillAmt, prefillNote) {
+      var catSel = document.getElementById("selBankAppCategory");
+      if (catSel) {
+        catSel.innerHTML = BANK_WITHDRAW_CATS.map(function(c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join("");
+      }
+      var asgSel = document.getElementById("selBankAppAssignee");
+      if (asgSel) {
+        var stw = (BANK_STATE.data && BANK_STATE.data.stewards) || [];
+        var opts = '<option value="">👥 អ្នកគ្រប់គ្រងធនាគារណាម្នាក់ (Any authorized user)</option>' +
+          stw.filter(function(u) { return !u.isOwnerAuth; }).map(function(u) {
+            return '<option value="' + escapeHtml(u.username) + '">' + escapeHtml(cleanPersonDisplayName_(u.displayName) || u.displayName) + '</option>';
+          }).join("");
+        asgSel.innerHTML = opts;
+      }
+      document.getElementById("inpBankAppStudent").value = prefillStudent || "";
+      document.getElementById("selBankAppCurrency").value = (prefillCur === "USD") ? "USD" : "KHR";
+      var amtEl = document.getElementById("inpBankAppAmount");
+      amtEl.value = prefillAmt ? formatBankAmountValue_(String(prefillAmt), document.getElementById("selBankAppCurrency").value) : "";
+      if (amtEl.dataset) amtEl.dataset.prevBankAmt = amtEl.value;
+      document.getElementById("inpBankAppNote").value = prefillNote || "";
+      onBankAppCurrencyChanged_();
+      onBankAppStudentChanged_();
+      document.getElementById("bankApproveWdModal").classList.remove("hidden");
     }
 
-    function closeBankWithdrawLimitModal() {
-      document.getElementById("bankWithdrawLimitModal").classList.add("hidden");
+    function closeBankApproveModal() {
+      document.getElementById("bankApproveWdModal").classList.add("hidden");
     }
 
-    function formatBankLimInput_(el, cur) {
+    function onBankAppStudentChanged_() {
+      var nm = (document.getElementById("inpBankAppStudent").value || "").trim();
+      var accs = (BANK_STATE.data && BANK_STATE.data.accounts) || [];
+      var a = accs.find(function(x) { return x.name === nm; }) || null;
+      var hint = document.getElementById("bankAppStudentBalHint");
+      if (!hint) return;
+      if (!a) { hint.textContent = ""; return; }
+      if (!a.isFiveClass) {
+        hint.style.color = "#B45309";
+        hint.textContent = "ℹ️ គណនីនេះនៅក្រៅថ្នាក់ទាំង ៥ (អ្នកកាន់ប្រាក់អាចដកតាមសមតុល្យបានផ្ទាល់ មិនចាំបាច់អនុញ្ញាត ១២ ម៉ោងទេ)";
+      } else {
+        hint.style.color = "#0F766E";
+        hint.textContent = "🏦 សមតុល្យបច្ចុប្បន្ន (" + a.className + ")៖ " + fmtBankKhr_(a.khr) + "  |  " + fmtBankUsd_(a.usd);
+      }
+    }
+
+    function onBankAppCurrencyChanged_() {
+      var cur = document.getElementById("selBankAppCurrency").value;
+      var el = document.getElementById("inpBankAppAmount");
+      if (el) {
+        el.placeholder = (cur === "USD") ? "ឧ. 20 $" : "ឧ. 50,000 ៛";
+        el.inputMode = (cur === "USD") ? "decimal" : "numeric";
+        if (el.value) {
+          el.value = formatBankAmountValue_(el.value, cur);
+          if (el.dataset) el.dataset.prevBankAmt = el.value;
+        }
+      }
+      var box = document.getElementById("bankAppQuickChips");
+      if (box) {
+        var opts = (cur === "USD") ? [1, 5, 10, 20, 50, 100] : [5000, 10000, 20000, 50000, 100000, 200000];
+        box.innerHTML = opts.map(function(v) {
+          return '<button type="button" class="bank-chip-btn" onclick="setBankAppQuickAmt_(' + v + ')">' + fmtBankAmt_(cur, v) + '</button>';
+        }).join("");
+      }
+    }
+
+    function setBankAppQuickAmt_(v) {
+      var cur = document.getElementById("selBankAppCurrency").value;
+      var el = document.getElementById("inpBankAppAmount");
       if (!el) return;
+      el.value = formatBankAmountValue_(String(v), cur);
+      if (el.dataset) el.dataset.prevBankAmt = el.value;
+    }
+
+    function formatBankAppAmtInput_(el) {
+      if (!el) return;
+      var cur = document.getElementById("selBankAppCurrency").value || "KHR";
       var suffix = getBankCurrencySuffix_(cur);
       var prev = el.dataset ? (el.dataset.prevBankAmt || "") : "";
       var oldVal = el.value || "";
@@ -20309,8 +20471,9 @@
       }
     }
 
-    function clampBankLimCaret_(el, cur) {
+    function clampBankAppAmtCaret_(el) {
       if (!el || typeof el.selectionStart !== "number" || typeof el.setSelectionRange !== "function") return;
+      var cur = document.getElementById("selBankAppCurrency").value || "KHR";
       var suffix = getBankCurrencySuffix_(cur);
       var val = el.value || "";
       if (!val || val.slice(-suffix.length) !== suffix) return;
@@ -20320,41 +20483,41 @@
       }
     }
 
-    function setBankLimQuick_(cur, v) {
-      var el = document.getElementById(cur === "USD" ? "inpBankLimUsd" : "inpBankLimKhr");
-      if (!el) return;
-      var formatted = (v > 0) ? formatBankAmountValue_(String(v), cur) : "";
-      el.value = formatted;
-      if (el.dataset) el.dataset.prevBankAmt = formatted;
-    }
-
-    function lockBankWithdrawLimitZero() {
-      setBankLimQuick_("KHR", 0);
-      setBankLimQuick_("USD", 0);
-      saveBankWithdrawLimitNow();
-    }
-
-    function saveBankWithdrawLimitNow() {
-      var u = document.getElementById("inpBankLimUsername").value.trim();
-      if (!u) return;
-      var kVal = parseBankAmountInput_(document.getElementById("inpBankLimKhr").value) || "0";
-      var uVal = parseBankAmountInput_(document.getElementById("inpBankLimUsd").value) || "0";
-      var note = document.getElementById("inpBankLimNote").value.trim();
-      var btn = document.getElementById("btnSaveBankLim");
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងរក្សាទុក..."; }
+    function submitBankWithdrawApprovalNow() {
+      var st = document.getElementById("inpBankAppStudent").value.trim();
+      var cur = document.getElementById("selBankAppCurrency").value;
+      var amt = parseBankAmountInput_(document.getElementById("inpBankAppAmount").value);
+      var cat = document.getElementById("selBankAppCategory").value;
+      var note = document.getElementById("inpBankAppNote").value.trim();
+      var asg = document.getElementById("selBankAppAssignee").value;
+      if (!st) { showToast("⚠️ សូមជ្រើសរើសឈ្មោះសមណសិស្សក្នុងថ្នាក់ទាំង ៥!", "err"); return; }
+      if (!amt || Number(amt) <= 0) { showToast("⚠️ សូមបញ្ចូលចំនួនទឹកប្រាក់អនុញ្ញាត!", "err"); return; }
+      if (!note) { showToast("⚠️ សូមបញ្ជាក់មូលហេតុ/វិក្កយបត្រ!", "err"); return; }
+      var btn = document.getElementById("btnSubmitBankApproval");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងបង្កើតការអនុញ្ញាត..."; }
       google.script.run
         .withSuccessHandler(function(res) {
-          if (btn) { btn.disabled = false; btn.textContent = "✅ រក្សាទុកចំនួនអនុញ្ញាត"; }
+          if (btn) { btn.disabled = false; btn.textContent = "🔑 បញ្ជាក់អនុញ្ញាត (១២ ម៉ោង)"; }
           if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
-          closeBankWithdrawLimitModal();
+          closeBankApproveModal();
           showToast(res.message, "ok");
           loadBankOverview(false);
+          fetchNotifications_(true);
         })
         .withFailureHandler(function(err) {
-          if (btn) { btn.disabled = false; btn.textContent = "✅ រក្សាទុកចំនួនអនុញ្ញាត"; }
+          if (btn) { btn.disabled = false; btn.textContent = "🔑 បញ្ជាក់អនុញ្ញាត (១២ ម៉ោង)"; }
           showToast("កំហុស៖ " + err.message, "err");
         })
-        .apiBankSetWithdrawLimit(STATE.token, { username: u, allowedKhr: kVal, allowedUsd: uVal, note: note });
+        .apiBankCreateWithdrawApproval(STATE.token, { studentName: st, currency: cur, amount: amt, category: cat, note: note, assignedTo: asg });
+    }
+
+    function delegateWithdrawFromTxModal_() {
+      var st = document.getElementById("bankTxStudentSearch").value.trim();
+      var cur = document.getElementById("bankTxCurrency").value;
+      var amt = parseBankAmountInput_(document.getElementById("bankTxAmount").value);
+      var note = document.getElementById("bankTxNote").value.trim();
+      closeBankTxModal();
+      openBankApproveModal(st, cur, amt, note);
     }
 
     function getBankSubmitLabel_(m) {
@@ -20363,9 +20526,11 @@
       return "➕ បញ្ជាក់ការដាក់ប្រាក់";
     }
 
-    function openBankTxModal(mode, prefillStudent) {
+    function openBankTxModal(mode, prefillStudent, approvalObjOpt) {
       var m = (mode === "WITHDRAW" || mode === "TRANSFER") ? mode : "DEPOSIT";
       document.getElementById("bankTxMode").value = m;
+      var appIdEl = document.getElementById("bankTxApprovalId");
+      if (appIdEl) appIdEl.value = (approvalObjOpt && approvalObjOpt.id) ? approvalObjOpt.id : "";
       var card = document.getElementById("bankTxModalCard");
       if (card) {
         card.classList.remove("bank-modal-deposit", "bank-modal-withdraw", "bank-modal-transfer");
@@ -20392,9 +20557,20 @@
 
       document.getElementById("bankTxStudentSearch").value = prefillStudent || "";
       document.getElementById("bankTxToStudent").value = "";
-      document.getElementById("bankTxAmount").value = "";
       document.getElementById("bankTxSource").value = "";
-      document.getElementById("bankTxNote").value = "";
+      if (approvalObjOpt && m === "WITHDRAW") {
+        document.getElementById("bankTxCurrency").value = approvalObjOpt.currency || "KHR";
+        var fmtPre = formatBankAmountValue_(String(approvalObjOpt.remainingAmount || ""), approvalObjOpt.currency || "KHR");
+        var amtInp = document.getElementById("bankTxAmount");
+        amtInp.value = fmtPre;
+        if (amtInp.dataset) amtInp.dataset.prevBankAmt = fmtPre;
+        document.getElementById("bankTxNote").value = approvalObjOpt.note || "";
+        if (approvalObjOpt.category && cats.indexOf(approvalObjOpt.category) !== -1) catSel.value = approvalObjOpt.category;
+      } else {
+        document.getElementById("bankTxAmount").value = "";
+        if (document.getElementById("bankTxAmount").dataset) document.getElementById("bankTxAmount").dataset.prevBankAmt = "";
+        document.getElementById("bankTxNote").value = "";
+      }
       onBankTxCurrencyChanged_();
       onBankTxStudentChanged();
       updateBankAfterBalancePreview_();
@@ -20517,38 +20693,58 @@
       var box = document.getElementById("bankTxAfterHint");
       var allowBox = document.getElementById("bankTxAllowanceBox");
       var submitBtn = document.getElementById("btnBankTxSubmit");
+      var delBtn = document.getElementById("btnBankTxDelegateApprove");
       var mode = (document.getElementById("bankTxMode") && document.getElementById("bankTxMode").value) || "DEPOSIT";
       var cur = (document.getElementById("bankTxCurrency") && document.getElementById("bankTxCurrency").value) || "KHR";
       var amtNum = Number(parseBankAmountInput_(document.getElementById("bankTxAmount") && document.getElementById("bankTxAmount").value));
-      var pol = (BANK_STATE.data && BANK_STATE.data.myWithdrawPolicy) || { unlimited: false, khr: 0, usd: 0, note: "" };
+      var stName = (document.getElementById("bankTxStudentSearch") && document.getElementById("bankTxStudentSearch").value || "").trim();
+      var accs = (BANK_STATE.data && BANK_STATE.data.accounts) || [];
+      var acc = accs.find(function(a) { return a.name === stName; }) || null;
+      var canApprove5 = !!(BANK_STATE.data && BANK_STATE.data.canApproveFiveClass);
 
       var withdrawBlocked = false;
       var overAllowance = false;
-      var curAllowed = (cur === "USD") ? (Number(pol.usd) || 0) : (Number(pol.khr) || 0);
+      var matchedApp = null;
+
+      if (delBtn) {
+        delBtn.classList.toggle("hidden", !(mode === "WITHDRAW" && canApprove5 && (!acc || acc.isFiveClass)));
+      }
 
       if (allowBox) {
-        if (mode === "WITHDRAW" && !pol.unlimited) {
+        if (mode === "WITHDRAW" && acc) {
           allowBox.classList.remove("hidden", "ok", "blocked");
-          var anyAllowed = (Number(pol.khr) || 0) > 0 || (Number(pol.usd) || 0) > 0;
-          if (!anyAllowed) {
-            withdrawBlocked = true;
-            allowBox.classList.add("blocked");
-            allowBox.innerHTML = '🚫 <b>ចំនួនដកមិនត្រូវបានអនុញ្ញាត</b><div style="font-size:11.5px;font-weight:500;margin-top:2px;">ម្ចាស់ប្រព័ន្ធមិនទាន់អនុញ្ញាតឱ្យគណនីរបស់អ្នកដកប្រាក់ទេ — សូមជូនដំណឹងម្ចាស់ប្រព័ន្ធជាមុនសិន។</div>';
-          } else if (curAllowed <= 0) {
-            withdrawBlocked = true;
-            allowBox.classList.add("blocked");
-            allowBox.innerHTML = '🚫 <b>ចំនួនដកមិនត្រូវបានអនុញ្ញាត</b><div style="font-size:11.5px;font-weight:500;margin-top:2px;">ចំនួនដែលម្ចាស់ប្រព័ន្ធអនុញ្ញាតឱ្យដក៖ <b>' + fmtBankKhr_(pol.khr) + ' | ' + fmtBankUsd_(pol.usd) + '</b></div>';
-          } else {
+          if (!acc.isFiveClass) {
             allowBox.classList.add("ok");
-            allowBox.innerHTML = '✅ <b>ចំនួនទឹកប្រាក់ដែលម្ចាស់ប្រព័ន្ធអនុញ្ញាតឱ្យដក៖ ' + fmtBankKhr_(pol.khr) + ' | ' + fmtBankUsd_(pol.usd) + '</b>' +
-              (pol.note ? ('<div style="font-size:11.5px;font-weight:500;margin-top:2px;">📝 ' + escapeHtml(pol.note) + '</div>') : '');
+            allowBox.innerHTML = '🔓 <b>គណនីក្រៅថ្នាក់ទាំង ៥</b><div style="font-size:11.5px;font-weight:500;margin-top:2px;">អាចដកប្រាក់តាមសមតុល្យជាក់ស្តែងក្នុងគណនីបានដោយគ្មានកំណត់។</div>';
+          } else {
+            var activeForSt = getActiveApprovalsForStudent_(acc.name, cur);
+            var allCurApps = getActiveApprovalsForStudent_(acc.name, "");
+            var reqId = (document.getElementById("bankTxApprovalId") && document.getElementById("bankTxApprovalId").value) || "";
+            matchedApp = (reqId && activeForSt.find(function(x) { return x.id === reqId; })) || activeForSt[0] || null;
+            if (!canApprove5) {
+              if (!matchedApp) {
+                withdrawBlocked = true;
+                allowBox.classList.add("blocked");
+                var otherHint = allCurApps.length
+                  ? ('<div style="font-size:11.5px;font-weight:500;margin-top:2px;">ម្ចាស់ប្រព័ន្ធបានអនុញ្ញាតជូន ' + escapeHtml(acc.name) + ' តែ ' + fmtBankAmt_(allCurApps[0].currency, allCurApps[0].remainingAmount) + ' ប៉ុណ្ណោះ។</div>')
+                  : '<div style="font-size:11.5px;font-weight:500;margin-top:2px;">សមណសិស្សក្នុងថ្នាក់ទាំង ៥ ត្រូវការការអនុញ្ញាតពីម្ចាស់ប្រព័ន្ធជាមុនសិន (សុពលភាព ១២ ម៉ោង)។</div>';
+                allowBox.innerHTML = '🚫 <b>ចំនួនដកមិនត្រូវបានអនុញ្ញាត</b>' + otherHint;
+              } else {
+                allowBox.classList.add("ok");
+                allowBox.innerHTML = '✅ <b>ម្ចាស់ប្រព័ន្ធបានអនុញ្ញាតឱ្យដកជូន ' + escapeHtml(acc.name) + '៖ ' + fmtBankAmt_(matchedApp.currency, matchedApp.remainingAmount) + '</b>' +
+                  '<div style="font-size:11.5px;font-weight:500;margin-top:2px;">⏳ ' + escapeHtml(fmtBankCountdownKh_(matchedApp.expiresAtMs)) + (matchedApp.note ? (' • 🧾 ' + escapeHtml(matchedApp.note)) : '') + '</div>';
+              }
+            } else {
+              allowBox.classList.add("ok");
+              allowBox.innerHTML = '🔑 <b>សមណសិស្សក្នុងថ្នាក់ទាំង ៥ (' + escapeHtml(acc.className) + ')</b><div style="font-size:11.5px;font-weight:500;margin-top:2px;">អ្នកអាចចុច <b>🔑 អនុញ្ញាតឱ្យអ្នកកាន់ប្រាក់ដក (១២ម៉)</b> ដើម្បីឱ្យអ្នកផ្សេងប្រគល់ប្រាក់ជំនួស ឬដកប្រាក់ដោយផ្ទាល់។</div>';
+            }
           }
         } else {
           allowBox.classList.add("hidden");
         }
       }
 
-      if (mode === "WITHDRAW" && !pol.unlimited && !withdrawBlocked && amtNum > 0 && amtNum > curAllowed) {
+      if (mode === "WITHDRAW" && acc && acc.isFiveClass && !canApprove5 && matchedApp && amtNum > 0 && amtNum > Number(matchedApp.remainingAmount)) {
         overAllowance = true;
       }
       if (submitBtn && !BANK_STATE.busy) {
@@ -20556,14 +20752,11 @@
       }
 
       if (!box) return;
-      if (overAllowance) {
+      if (overAllowance && matchedApp) {
         box.style.color = "#DC2626";
-        box.textContent = "🚫 ចំនួនដកមិនត្រូវបានអនុញ្ញាត (អនុញ្ញាតឱ្យដកត្រឹម " + fmtBankAmt_(cur, curAllowed) + " ប៉ុណ្ណោះ)";
+        box.textContent = "🚫 ចំនួនដកមិនត្រូវបានអនុញ្ញាត (អនុញ្ញាតឱ្យដកជូន " + acc.name + " ត្រឹម " + fmtBankAmt_(cur, matchedApp.remainingAmount) + " ប៉ុណ្ណោះ)";
         return;
       }
-      var stName = (document.getElementById("bankTxStudentSearch") && document.getElementById("bankTxStudentSearch").value || "").trim();
-      var accs = (BANK_STATE.data && BANK_STATE.data.accounts) || [];
-      var acc = accs.find(function(a) { return a.name === stName; }) || null;
       if (!acc || !amtNum || isNaN(amtNum) || amtNum <= 0) {
         box.textContent = "";
         return;
@@ -20624,14 +20817,19 @@
 
       if (!st1) { showToast("⚠️ សូមជ្រើសរើសឈ្មោះសមណសិស្ស!", "err"); return; }
       if (!amt || Number(amt) <= 0) { showToast("⚠️ សូមបញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវ!", "err"); return; }
+      var approvalId = (document.getElementById("bankTxApprovalId") && document.getElementById("bankTxApprovalId").value) || "";
       if (mode === "WITHDRAW") {
-        var polChk = (BANK_STATE.data && BANK_STATE.data.myWithdrawPolicy) || { unlimited: false, khr: 0, usd: 0 };
-        if (!polChk.unlimited) {
-          var allowedCur = (cur === "USD") ? (Number(polChk.usd) || 0) : (Number(polChk.khr) || 0);
-          if (allowedCur <= 0 || Number(amt) > allowedCur) {
+        var accsChk = (BANK_STATE.data && BANK_STATE.data.accounts) || [];
+        var accChk = accsChk.find(function(a) { return a.name === st1; }) || null;
+        var canApprove5Chk = !!(BANK_STATE.data && BANK_STATE.data.canApproveFiveClass);
+        if (accChk && accChk.isFiveClass && !canApprove5Chk) {
+          var appsChk = getActiveApprovalsForStudent_(accChk.name, cur);
+          var matchChk = (approvalId && appsChk.find(function(x) { return x.id === approvalId; })) || appsChk[0] || null;
+          if (!matchChk || Number(amt) > Number(matchChk.remainingAmount)) {
             showToast("🚫 ចំនួនដកមិនត្រូវបានអនុញ្ញាត", "err");
             return;
           }
+          approvalId = matchChk.id;
         }
       }
       if (mode === "TRANSFER" && !st2) { showToast("⚠️ សូមជ្រើសរើសសមណសិស្សអ្នកទទួល!", "err"); return; }
@@ -20661,7 +20859,7 @@
           .apiBankDeposit(STATE.token, { studentName: st1, currency: cur, amount: amt, category: cat, source: src, note: note });
       } else if (mode === "WITHDRAW") {
         google.script.run.withSuccessHandler(onDone).withFailureHandler(onErr)
-          .apiBankWithdraw(STATE.token, { studentName: st1, currency: cur, amount: amt, category: cat, note: note });
+          .apiBankWithdraw(STATE.token, { studentName: st1, currency: cur, amount: amt, category: cat, note: note, approvalId: approvalId });
       } else {
         google.script.run.withSuccessHandler(onDone).withFailureHandler(onErr)
           .apiBankTransfer(STATE.token, { fromStudent: st1, toStudent: st2, currency: cur, amount: amt, note: note });
