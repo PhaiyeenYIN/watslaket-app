@@ -5086,15 +5086,15 @@
             <button id="btnBankCreateCustomAcc" type="button" class="btn btn-outline btn-sm hidden" style="border-color:#D97706;color:#92400E;background:#FFFBEB;" onclick="openBankCreateAccModal()">🏷️ + គណនីទិញសម្ភារៈ/ភារកិច្ច</button>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="btnBankBalanceReport" type="button" class="btn btn-outline btn-sm" style="border-color:#0F766E;color:#0F766E;background:#F0FDFA;font-weight:800;" onclick="openBankBalanceReportModal()" title="មើលបញ្ជីឈ្មោះ &amp; សមតុល្យបច្ចុប្បន្ន ឬផ្ញើជា PDF ទៅ Telegram">📋 របាយការណ៍សមតុល្យ</button>
+            <button id="btnBankBalanceReport" type="button" class="btn btn-outline btn-sm hidden" style="border-color:#0F766E;color:#0F766E;background:#F0FDFA;font-weight:800;" onclick="openBankBalanceReportModal()" title="មើលបញ្ជីឈ្មោះ &amp; សមតុល្យបច្ចុប្បន្ន ឬផ្ញើជា PDF ទៅ Telegram (តែម្ចាស់ប្រព័ន្ធ)">📋 របាយការណ៍សមតុល្យ</button>
             <a id="btnBankOpenSheet" href="#" target="_blank" class="btn btn-outline btn-sm hidden" style="text-decoration:none;">📊 បើក Google Sheet</a>
-            <button id="btnBankBackupNow" type="button" class="btn btn-outline btn-sm hidden" style="border-color:#4F46E5;color:#3730A3;background:#EEF2FF;font-weight:800;" onclick="sendBankBackupNow()" title="ផ្ញើឯកសារ Excel (.xlsx) និង PDF ទៅ Telegram ឯកជនឥឡូវនេះ">📦 ទាញ Backup (Excel+PDF) ឥឡូវ</button>
+            <button id="btnBankBackupNow" type="button" class="btn btn-outline btn-sm hidden" style="border-color:#4F46E5;color:#3730A3;background:#EEF2FF;font-weight:800;" onclick="sendBankBackupNow()" title="ផ្ញើឯកសារ Excel (.xlsx) និង PDF ទៅ Telegram ម្ចាស់ប្រព័ន្ធឥឡូវនេះ">📦 ទាញ Backup (Excel+PDF) ឥឡូវ</button>
             <button id="btnBankTgSettings" type="button" class="btn btn-outline btn-sm hidden" onclick="openBankTgModal()">✈️ Telegram ឯកជន</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="loadBankOverview(false)">🔄 ផ្ទុកឡើងវិញ</button>
           </div>
         </div>
         <div id="bankBackupScheduleStrip" class="bank-backup-strip hidden">
-          <span>⏰ <b>Backup ស្វ័យប្រវត្តិ៖</b> ផ្ញើឯកសារ <b>Excel (.xlsx) + PDF</b> រាល់ថ្ងៃម៉ោង <b>៩:០០ យប់</b> ទៅ Telegram ឯកជន — ឬចុច <b>📦 ទាញ Backup (Excel+PDF) ឥឡូវ</b> ដើម្បីទទួលបានភ្លាមៗពេលណាក៏បាន!</span>
+          <span>🔒 <b>Backup ស្វ័យប្រវត្តិ (តែម្ចាស់ប្រព័ន្ធ OWNER)៖</b> ផ្ញើឯកសារ <b>Excel (.xlsx) + PDF</b> រាល់ថ្ងៃម៉ោង <b>៩:០០ យប់</b> ទៅ Telegram ឯកជនរបស់ម្ចាស់ប្រព័ន្ធតែម្នាក់ប៉ុណ្ណោះ — ឬចុច <b>📦 ទាញ Backup (Excel+PDF) ឥឡូវ</b> ដើម្បីទទួលបានភ្លាមៗ!</span>
         </div>
 
         <div id="bankActiveApprovalsBox" class="hidden" style="margin-bottom:12px;"></div>
@@ -5339,8 +5339,12 @@
               <option value="ALL">👥 គ្រប់ឈ្មោះទាំងអស់ (រួមទាំង 0 ៛)</option>
             </select>
           </div>
+          <div id="bankBalRepRecipientsBox" style="background:#F8FAFC;border:1.5px solid #CCFBF1;border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+            <div style="font-size:12px;font-weight:800;color:#0F766E;margin-bottom:6px;">🔒 ជ្រើសអ្នកទទួល PDF តាម Telegram (លំនាំដើម៖ ផ្ញើតែម្ចាស់ប្រព័ន្ធ OWNER ប៉ុណ្ណោះ — ការពារទិន្នន័យឯកជន)៖</div>
+            <div id="bankBalRepRecipientsList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <button id="btnSendBankBalPdfTg" type="button" class="btn btn-primary btn-sm" style="background:#0F766E;border-color:#0D9488;" onclick="sendBankBalanceReportToTg()">✈️ ផ្ញើ PDF ទៅ Telegram</button>
+            <button id="btnSendBankBalPdfTg" type="button" class="btn btn-primary btn-sm" style="background:#0F766E;border-color:#0D9488;" onclick="sendBankBalanceReportToTg()">✈️ ផ្ញើ PDF ទៅអ្នកដែលបានជ្រើស</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="printBankBalanceReport()">🖨️ បោះពុម្ព / រក្សាទុក PDF</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="copyBankBalanceReportText()">📋 ចម្លងជាអក្សរ</button>
           </div>
@@ -6248,10 +6252,13 @@
       if (navBankEl) navBankEl.classList.toggle("hidden", !canManageBank);
       var btnBankTg = document.getElementById("btnBankTgSettings");
       if (btnBankTg) btnBankTg.classList.toggle("hidden", !isAdmin);
+      // OWNER-only privacy buttons (Balance Report, Backup Now, Backup Strip, Open Sheet) are toggled strictly by server d.canApproveFiveClass in renderBankAll_()
+      var btnBankBalRep = document.getElementById("btnBankBalanceReport");
+      if (btnBankBalRep) btnBankBalRep.classList.add("hidden");
       var btnBankBk = document.getElementById("btnBankBackupNow");
-      if (btnBankBk) btnBankBk.classList.toggle("hidden", !isAdmin);
+      if (btnBankBk) btnBankBk.classList.add("hidden");
       var bkStrip = document.getElementById("bankBackupScheduleStrip");
-      if (bkStrip) bkStrip.classList.toggle("hidden", !isAdmin);
+      if (bkStrip) bkStrip.classList.add("hidden");
       var btnBankNewAcc = document.getElementById("btnBankCreateCustomAcc");
       if (btnBankNewAcc) btnBankNewAcc.classList.toggle("hidden", !isAdmin);
       var hoBankNote = document.getElementById("hoBankNoTransferNotice");
@@ -20329,11 +20336,18 @@
           return '<option value="' + escapeHtml(a.name) + '">' + escapeHtml([a.className, a.kuti].filter(Boolean).join(" • ")) + '</option>';
         }).join("");
       }
+      var isOwnerBankAuth = !!d.canApproveFiveClass;
       var btnApp = document.getElementById("btnBankApproveWithdraw");
-      if (btnApp) btnApp.classList.toggle("hidden", !d.canApproveFiveClass);
+      if (btnApp) btnApp.classList.toggle("hidden", !isOwnerBankAuth);
+      var btnBalRep = document.getElementById("btnBankBalanceReport");
+      if (btnBalRep) btnBalRep.classList.toggle("hidden", !isOwnerBankAuth);
+      var btnBkNow = document.getElementById("btnBankBackupNow");
+      if (btnBkNow) btnBkNow.classList.toggle("hidden", !isOwnerBankAuth);
+      var bkStripEl = document.getElementById("bankBackupScheduleStrip");
+      if (bkStripEl) bkStripEl.classList.toggle("hidden", !isOwnerBankAuth);
       var shLink = document.getElementById("btnBankOpenSheet");
       if (shLink) {
-        var canOpenSheet = !!(d.bankSpreadsheetUrl && STATE.user && STATE.user.role === "ADMIN");
+        var canOpenSheet = !!(d.bankSpreadsheetUrl && isOwnerBankAuth);
         shLink.classList.toggle("hidden", !canOpenSheet);
         if (canOpenSheet) shLink.href = d.bankSpreadsheetUrl;
       }
@@ -21709,6 +21723,9 @@
           if (btn) { btn.disabled = false; btn.textContent = origTxt || "💾 រក្សាទុក"; }
           if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
           document.getElementById("inpBankTgToken").value = "";
+          if (BANK_STATE.data && Array.isArray(res.recipients)) {
+            BANK_STATE.data.bankTgRecipients = res.recipients;
+          }
           closeBankTgModal();
           showToast(res.message, "ok");
         })
@@ -22092,9 +22109,37 @@
       };
     }
 
+    function renderBankBalReportRecipients_() {
+      var listEl = document.getElementById("bankBalRepRecipientsList");
+      if (!listEl) return;
+      var recips = (BANK_STATE.data && Array.isArray(BANK_STATE.data.bankTgRecipients))
+        ? BANK_STATE.data.bankTgRecipients
+        : [];
+      if (!recips.length) {
+        listEl.innerHTML = '<div style="font-size:12px;color:#B45309;font-weight:700;">⚠️ មិនទាន់មានបញ្ជី Telegram ID ទេ — សូមពិនិត្យការកំណត់ Telegram ឯកជន។</div>';
+        return;
+      }
+      // Privacy default: ONLY Owner (isOwner === true) is checked by default; all other IDs are UNCHECKED until Owner explicitly selects them!
+      listEl.innerHTML = recips.map(function(r) {
+        var checkedAttr = r.isOwner ? " checked" : "";
+        var badgeBg = r.isOwner ? "#ECFDF5" : "#FFFFFF";
+        var badgeBorder = r.isOwner ? "#10B981" : "#CBD5E1";
+        var icon = r.isOwner ? "👑" : "👤";
+        var labelTxt = r.isOwner ? ("ម្ចាស់ប្រព័ន្ធ (Owner) • " + r.id) : ("អ្នកទទួលបន្ថែម • " + r.id);
+        return '<label style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:1.5px solid ' + badgeBorder + ';background:' + badgeBg + ';cursor:pointer;font-size:12px;font-weight:700;color:var(--ink);">' +
+          '<input type="checkbox" class="bank-bal-rep-rcpt-chk" value="' + escapeHtml(r.id) + '"' + checkedAttr + ' style="width:16px;height:16px;accent-color:#0F766E;cursor:pointer;">' +
+          '<span>' + icon + ' ' + escapeHtml(labelTxt) + '</span>' +
+        '</label>';
+      }).join("");
+    }
+
     function openBankBalanceReportModal() {
       var modal = document.getElementById("bankBalReportModal");
       if (!modal) return;
+      if (BANK_STATE.data && !BANK_STATE.data.canApproveFiveClass) {
+        showToast("🔒 របាយការណ៍សមតុល្យជាទិន្នន័យឯកជន — សិទ្ធិសម្រាប់តែម្ចាស់ប្រព័ន្ធ (OWNER) ប៉ុណ្ណោះ!", "err");
+        return;
+      }
       modal.classList.remove("hidden");
       if (!BANK_STATE.data || !Array.isArray(BANK_STATE.data.accounts)) {
         var fast = (typeof swrLoad === "function") ? swrLoad("bank_overview", 600000) : null;
@@ -22106,6 +22151,7 @@
           return;
         }
       }
+      renderBankBalReportRecipients_();
       renderBankBalanceReportTable_();
     }
 
@@ -22117,6 +22163,14 @@
     function renderBankBalanceReportTable_() {
       var modal = document.getElementById("bankBalReportModal");
       if (!modal || modal.classList.contains("hidden")) return;
+      if (BANK_STATE.data && !BANK_STATE.data.canApproveFiveClass) {
+        modal.classList.add("hidden");
+        return;
+      }
+      var rcptList = document.getElementById("bankBalRepRecipientsList");
+      if (rcptList && !rcptList.querySelector(".bank-bal-rep-rcpt-chk") && BANK_STATE.data && Array.isArray(BANK_STATE.data.bankTgRecipients) && BANK_STATE.data.bankTgRecipients.length) {
+        renderBankBalReportRecipients_();
+      }
       var body = document.getElementById("bankBalRepBody");
       var sumEl = document.getElementById("bankBalRepSummary");
       var dateEl = document.getElementById("bankBalRepDateLine");
@@ -22172,23 +22226,38 @@
     }
 
     function sendBankBalanceReportToTg() {
+      if (!BANK_STATE.data || !BANK_STATE.data.canApproveFiveClass) {
+        showToast("🔒 សិទ្ធិសម្រាប់តែម្ចាស់ប្រព័ន្ធ (OWNER) ប៉ុណ្ណោះ!", "err");
+        return;
+      }
+      var checks = document.querySelectorAll("#bankBalRepRecipientsList .bank-bal-rep-rcpt-chk:checked");
+      var targetChatIds = [];
+      for (var i = 0; i < checks.length; i++) {
+        var v = String(checks[i].value || "").trim();
+        if (v) targetChatIds.push(v);
+      }
+      if (!targetChatIds.length) {
+        showToast("⚠️ សូមជ្រើសរើសអ្នកទទួល Telegram យ៉ាងតិច ១ នាក់ជាមុនសិន!", "err");
+        return;
+      }
       var rep = getBankBalanceReportRows_();
       var btn = document.getElementById("btnSendBankBalPdfTg");
       if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងបង្កើត & ផ្ញើ PDF..."; }
-      showToast("✈️ កំពុងបង្កើត PDF បញ្ជីសមតុល្យផ្ញើទៅ Telegram...", "");
+      showToast("✈️ កំពុងបង្កើត PDF ផ្ញើទៅអ្នកទទួល " + toKhmer(targetChatIds.length) + " នាក់...", "");
       google.script.run
         .withSuccessHandler(function(res) {
-          if (btn) { btn.disabled = false; btn.textContent = "✈️ ផ្ញើ PDF ទៅ Telegram"; }
+          if (btn) { btn.disabled = false; btn.textContent = "✈️ ផ្ញើ PDF ទៅអ្នកដែលបានជ្រើស"; }
           if (!res || !res.ok) { showToast((res && res.error) || "ផ្ញើ PDF បរាជ័យ!", "err"); return; }
           showToast(res.message, "ok");
         })
         .withFailureHandler(function(err) {
-          if (btn) { btn.disabled = false; btn.textContent = "✈️ ផ្ញើ PDF ទៅ Telegram"; }
+          if (btn) { btn.disabled = false; btn.textContent = "✈️ ផ្ញើ PDF ទៅអ្នកដែលបានជ្រើស"; }
           showToast("កំហុស៖ " + err.message, "err");
         })
         .apiBankSendBalanceListPdf(STATE.token, {
           onlyWithBalance: rep.onlyWithBalance,
-          classFilter: rep.classFilter
+          classFilter: rep.classFilter,
+          targetChatIds: targetChatIds
         });
     }
 
