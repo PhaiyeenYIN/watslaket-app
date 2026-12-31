@@ -2198,6 +2198,74 @@
     html[data-theme="dark"] .owner-claim-card, html[data-theme="dark"] .owner-gov-box { background: rgba(180, 83, 9, 0.18); border-color: #D97706; }
     html[data-theme="dark"] .owner-gov-row { background: #1E293B; border-color: #475569; }
     html[data-theme="dark"] .role-pill-lock { background: #1E293B; color: #CBD5E1; border-color: #475569; }
+
+    /* REPORTS UNIFIED SUB-HUB BAR (របាយការណ៍ + ដាស់តឿន + លទ្ធផល) */
+    .rep-hub-bar {
+      max-width: 1180px; width: 100%; margin: 14px auto 0; padding: 0 24px;
+    }
+    @media (max-width: 959px) { .rep-hub-bar { padding: 0 12px; margin-top: 10px; } }
+    .rep-hub-pills {
+      display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-card);
+    }
+    .rep-hub-btn {
+      font-family: inherit; font-size: 13px; font-weight: 800; padding: 8px 16px; border-radius: 12px;
+      border: none; background: transparent; color: var(--muted); cursor: pointer; transition: all 0.14s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .rep-hub-btn:hover { background: var(--brand-soft); color: var(--brand-dark); }
+    .rep-hub-btn.active { background: var(--brand); color: #fff; box-shadow: 0 4px 12px rgba(46,139,34,0.28); }
+
+    /* MONK STUDENT CUSTODIAL MINI-BANKING UI (🏦 ធនាគារសមណសិស្ស) */
+    .bank-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 860px) { .bank-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .bank-kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px;
+      box-shadow: var(--shadow-card); position: relative; overflow: hidden;
+    }
+    .bank-kpi.khr { border-top: 4px solid #16A34A; }
+    .bank-kpi.usd { border-top: 4px solid #2563EB; }
+    .bank-kpi.in  { border-top: 4px solid #0D9488; }
+    .bank-kpi.out { border-top: 4px solid #DC2626; }
+    .bank-kpi-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .bank-kpi-val { font-size: 21px; font-weight: 800; color: var(--ink); margin-top: 4px; letter-spacing: -0.01em; }
+    .bank-kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .bank-actions-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .bank-acc-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 15px;
+      margin-bottom: 8px; transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .bank-acc-card:hover { border-color: #86EFAC; box-shadow: 0 4px 14px rgba(22,163,74,0.08); }
+    .bank-bal-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .bank-bal-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px;
+      font-size: 13px; font-weight: 800;
+    }
+    .bank-bal-pill.khr { background: #ECFDF5; color: #166534; border: 1px solid #86EFAC; }
+    .bank-bal-pill.usd { background: #EFF6FF; color: #1E40AF; border: 1px solid #93C5FD; }
+    .bank-bal-pill.zero { background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; font-weight: 600; }
+    .bank-tx-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 13px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+      margin-bottom: 7px;
+    }
+    .bank-tx-row.rev-done { opacity: 0.62; border-style: dashed; }
+    .bank-amt-pos { color: #15803D; font-weight: 800; font-size: 14.5px; }
+    .bank-amt-neg { color: #DC2626; font-weight: 800; font-size: 14.5px; }
+    .bank-amt-trf { color: #1D4ED8; font-weight: 800; font-size: 14.5px; }
+    .bank-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .bank-chip-btn {
+      font-family: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); cursor: pointer;
+    }
+    .bank-chip-btn:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
+    html[data-theme="dark"] .bank-bal-pill.khr { background: rgba(22,163,74,0.2); color: #86EFAC; border-color: #22C55E; }
+    html[data-theme="dark"] .bank-bal-pill.usd { background: rgba(37,99,235,0.22); color: #93C5FD; border-color: #3B82F6; }
+    html[data-theme="dark"] .bank-bal-pill.zero { background: #1E293B; color: #94A3B8; border-color: #334155; }
     .role-pill-supreme {
       display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px;
       font-size: 11px; font-weight: 800; background: linear-gradient(135deg, #FEF3C7, #FDE68A);
@@ -3017,9 +3085,8 @@
 
         <div id="sbAdminDivider" class="sidebar-divider hidden"></div>
         <div id="sbAdminGroupLbl" class="sidebar-group-lbl hidden">របាយការណ៍ &amp; តាមដាន</div>
-        <button id="navReports" class="nav-tab hidden" onclick="switchMainView('reports')" title="របាយការណ៍"><span class="nav-ico">🏛️</span><span class="nav-txt">របាយការណ៍</span><span class="nav-chev">›</span></button>
-        <button id="navAlerts" class="nav-tab hidden" onclick="switchMainView('alerts')" title="ដាស់តឿន"><span class="nav-ico">⚠️</span><span class="nav-txt">ដាស់តឿន</span><span class="nav-chev">›</span></button>
-        <button id="navResults" class="nav-tab hidden" onclick="switchMainView('results')" title="លទ្ធផល"><span class="nav-ico">🏆</span><span class="nav-txt">លទ្ធផល</span><span class="nav-chev">›</span></button>
+        <button id="navReports" class="nav-tab hidden" onclick="switchMainView('reports')" title="របាយការណ៍ • ដាស់តឿន • លទ្ធផល"><span class="nav-ico">🏛️</span><span class="nav-txt">របាយការណ៍</span><span class="nav-chev">›</span></button>
+        <button id="navBank" class="nav-tab hidden" onclick="switchMainView('bank')" title="ធនាគារសមណសិស្ស (ដាក់ប្រាក់ • ដកប្រាក់ • ផ្ទេរប្រាក់)"><span class="nav-ico">🏦</span><span class="nav-txt">ធនាគារសមណសិស្ស</span><span class="nav-chev">›</span></button>
       </nav>
 
       <div class="sidebar-footer">
@@ -3094,6 +3161,15 @@
 
       <!-- INCOMING OWNER GOVERNANCE CONSENT BANNER (OWNER INVITATION OR OWNER REMOVAL/DEMOTION REQUEST) -->
       <div id="ownerGovTopBanner" class="hidden"></div>
+
+      <!-- UNIFIED REPORTS HUB BAR (របាយការណ៍ទូទៅ | ដាស់តឿន | លទ្ធផល) -->
+      <div id="reportsHubBar" class="rep-hub-bar hidden">
+        <div class="rep-hub-pills" role="tablist">
+          <button id="repHubBtnReports" type="button" class="rep-hub-btn active" onclick="switchMainView('reports')">🏛️ របាយការណ៍ទូទៅ</button>
+          <button id="repHubBtnAlerts" type="button" class="rep-hub-btn" onclick="switchMainView('alerts')">⚠️ ដាស់តឿន</button>
+          <button id="repHubBtnResults" type="button" class="rep-hub-btn" onclick="switchMainView('results')">🏆 លទ្ធផល</button>
+        </div>
+      </div>
 
     <!-- VIEW 0: LIVE EXECUTIVE PRINCIPAL DASHBOARD (ADMIN LANDING) -->
     <div id="dashboardSection" class="container hidden">
@@ -4061,6 +4137,7 @@
 
             <div class="field">
               <label>៣. ភារកិច្ចស្រង់វត្តមានដែលត្រូវផ្ទេរ</label>
+              <div id="hoBankNoTransferNotice" class="hidden" style="margin-bottom:8px;padding:8px 11px;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:12px;font-weight:700;">🔒 សិទ្ធិគ្រប់គ្រង 🏦 ធនាគារសមណសិស្ស មិនអាចផ្ទេរទៅអ្នកដទៃបានទេ — មានតែ OWNER ឬ ADMIN ប៉ុណ្ណោះដែលអាចកំណត់អ្នកទទួលបន្ទុកបាន។</div>
               <div class="ho-seg" role="group" style="margin-bottom:4px;">
                 <button id="hoScopeAllBtn" type="button" class="ho-seg-btn active" onclick="setHandoverScope('all')">✅ ទាំងអស់របស់ខ្ញុំ</button>
                 <button id="hoScopePickBtn" type="button" class="ho-seg-btn" onclick="setHandoverScope('pick')">☑️ ជ្រើសតែផ្នែកខ្លះ</button>
@@ -4801,6 +4878,255 @@
       </div>
     </div>
 
+    <!-- VIEW BANK: MONK STUDENT CUSTODIAL MINI-BANKING (🏦 ធនាគារសមណសិស្ស) -->
+    <div id="bankSection" class="container hidden">
+      <div class="bank-kpi-grid">
+        <div class="bank-kpi khr">
+          <div class="bank-kpi-lbl">🇰🇭 សមតុល្យសរុបក្នុងធនាគារ (រៀល)</div>
+          <div id="bankKpiTotalKhr" class="bank-kpi-val">0 ៛</div>
+          <div id="bankKpiAccCount" class="bank-kpi-sub">គណនីមានទឹកប្រាក់៖ ០ អង្គ</div>
+        </div>
+        <div class="bank-kpi usd">
+          <div class="bank-kpi-lbl">🇺🇸 សមតុល្យសរុបក្នុងធនាគារ (ដុល្លារ)</div>
+          <div id="bankKpiTotalUsd" class="bank-kpi-val">$0.00</div>
+          <div id="bankKpiTxCount" class="bank-kpi-sub">ប្រតិបត្តិការសរុប៖ ០ ដង</div>
+        </div>
+        <div class="bank-kpi in">
+          <div class="bank-kpi-lbl">📥 ដាក់ប្រាក់ថ្ងៃនេះ</div>
+          <div id="bankKpiTodayInKhr" class="bank-kpi-val" style="color:#15803D;">+0 ៛</div>
+          <div id="bankKpiTodayInUsd" class="bank-kpi-sub">+$0.00</div>
+        </div>
+        <div class="bank-kpi out">
+          <div class="bank-kpi-lbl">📤 ដកប្រាក់/វិក្កយបត្រថ្ងៃនេះ</div>
+          <div id="bankKpiTodayOutKhr" class="bank-kpi-val" style="color:#DC2626;">-0 ៛</div>
+          <div id="bankKpiTodayOutUsd" class="bank-kpi-sub">-$0.00</div>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:14px 16px;">
+        <div class="bank-actions-bar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-green btn-sm" onclick="openBankTxModal('DEPOSIT', '')">➕ ដាក់ប្រាក់ (Deposit)</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="openBankTxModal('WITHDRAW', '')">➖ ដកប្រាក់ / ទូទាត់វិក្កយបត្រ</button>
+            <button type="button" class="btn btn-primary btn-sm" style="background:#2563EB;border-color:#1D4ED8;" onclick="openBankTxModal('TRANSFER', '')">🔄 ផ្ទេរប្រាក់ (Transfer)</button>
+            <button id="btnBankCreateCustomAcc" type="button" class="btn btn-outline btn-sm hidden" style="border-color:#D97706;color:#92400E;background:#FFFBEB;" onclick="openBankCreateAccModal()">🏷️ + គណនីទិញសម្ភារៈ/ភារកិច្ច</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a id="btnBankOpenSheet" href="#" target="_blank" class="btn btn-outline btn-sm hidden" style="text-decoration:none;">📊 បើក Google Sheet</a>
+            <button id="btnBankBackupNow" type="button" class="btn btn-outline btn-sm hidden" onclick="sendBankBackupNow()">📦 Backup Excel+PDF</button>
+            <button id="btnBankTgSettings" type="button" class="btn btn-outline btn-sm hidden" onclick="openBankTgModal()">✈️ Telegram ឯកជន</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadBankOverview(false)">🔄 ផ្ទុកឡើងវិញ</button>
+          </div>
+        </div>
+
+        <div class="ho-seg" role="tablist" style="margin-bottom:12px;">
+          <button id="bankTabAccounts" type="button" class="ho-seg-btn active" onclick="switchBankSubTab('accounts')">👥 គណនីសមណសិស្ស</button>
+          <button id="bankTabLedger" type="button" class="ho-seg-btn" onclick="switchBankSubTab('ledger')">📜 ប្រវត្តិប្រតិបត្តិការ</button>
+          <button id="bankTabStewards" type="button" class="ho-seg-btn" onclick="switchBankSubTab('stewards')">🛡️ អ្នកគ្រប់គ្រង &amp; សាច់ប្រាក់</button>
+        </div>
+
+        <!-- SUBTAB 1: STUDENT ACCOUNTS -->
+        <div id="bankPaneAccounts">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center;">
+            <input id="inpBankSearch" type="text" placeholder="🔍 ស្វែងរកឈ្មោះសមណសិស្ស ឬ កុដិ..." oninput="renderBankAccounts_()" style="flex:1; min-width:200px;">
+            <select id="selBankClassFilter" onchange="renderBankAccounts_()" style="width:185px;">
+              <option value="">គ្រប់គណនីទាំងអស់</option>
+              <option value="__CUSTOM__">🏷️ គណនីភារកិច្ច/ទិញសម្ភារៈ</option>
+              <option value="ថ្នាក់ទី ១ ក">ថ្នាក់ទី ១ ក</option>
+              <option value="ថ្នាក់ទី ១ ខ">ថ្នាក់ទី ១ ខ</option>
+              <option value="ថ្នាក់ទី ១ គ">ថ្នាក់ទី ១ គ</option>
+              <option value="ថ្នាក់ទី ២">ថ្នាក់ទី ២</option>
+              <option value="ថ្នាក់ទី ៣">ថ្នាក់ទី ៣</option>
+              <option value="ក្រុមការងារ">ក្រុមការងារ</option>
+            </select>
+            <button id="btnBankOnlyHasBal" type="button" class="btn btn-outline btn-sm" onclick="toggleBankHasBalanceOnly()">💰 តែអ្នកមានប្រាក់</button>
+          </div>
+          <div id="bankAccountsList"><div class="loader loader-anim">សូមរងចាំ</div></div>
+        </div>
+
+        <!-- SUBTAB 2: GLOBAL LEDGER -->
+        <div id="bankPaneLedger" class="hidden">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <input id="inpBankLedgerSearch" type="text" placeholder="🔍 ស្វែងរកឈ្មោះ វិក្កយបត្រ ឬអ្នកទទួលខុសត្រូវ..." oninput="renderBankLedger_()" style="flex:1; min-width:200px;">
+            <select id="selBankLedgerType" onchange="renderBankLedger_()" style="width:155px;">
+              <option value="">គ្រប់ប្រភេទ</option>
+              <option value="DEPOSIT">💰 ដាក់ប្រាក់</option>
+              <option value="WITHDRAW">💸 ដក/បង់វិក្កយបត្រ</option>
+              <option value="TRANSFER">🔄 ផ្ទេរប្រាក់</option>
+              <option value="REVERSAL">↩️ ត្រឡប់ប្រតិបត្តិការ</option>
+            </select>
+            <select id="selBankLedgerCur" onchange="renderBankLedger_()" style="width:115px;">
+              <option value="">រៀល &amp; ដុល្លារ</option>
+              <option value="KHR">🇰🇭 រៀល (៛)</option>
+              <option value="USD">🇺🇸 ដុល្លារ ($)</option>
+            </select>
+          </div>
+          <div id="bankLedgerList"><div class="loader">មិនទាន់មានប្រតិបត្តិការទេ</div></div>
+        </div>
+
+        <!-- SUBTAB 3: AUTHORIZED STEWARDS & CASH RECONCILIATION -->
+        <div id="bankPaneStewards" class="hidden">
+          <div style="padding:10px 13px;border-radius:12px;background:#FFFBEB;border:1px solid #FCD34D;color:#92400E;font-size:12.5px;margin-bottom:12px;">
+            🔒 <b>គោលការណ៍សុវត្ថិភាព៖</b> ភារកិច្ចធនាគារសមណសិស្ស <b>មិនអាចផ្ទេរភារកិច្ច (Handover)</b> ទៅអ្នកដទៃបានទេ។ មានតែ <b>OWNER</b> ឬ <b>ADMIN</b> ប៉ុណ្ណោះដែលអាចកំណត់អ្នកគ្រប់គ្រងនៅក្នុង <i>ការកំណត់ → គ្រប់គ្រងអ្នកប្រើ</i> ហើយមានតែ OWNER/ADMIN ទេដែលអាចត្រឡប់ (Reverse) ប្រតិបត្តិការខុសបាន។
+          </div>
+          <div id="bankStewardsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BANKING TRANSACTION MODAL (DEPOSIT / WITHDRAW / TRANSFER) -->
+    <div id="bankTxModal" class="viewas-modal-bg hidden" onclick="if(event.target===this) closeBankTxModal()">
+      <div class="viewas-modal" style="max-width:520px;">
+        <div class="viewas-modal-hd">
+          <div id="bankTxModalTitle" style="font-size:15.5px;font-weight:800;color:var(--ink);">➕ ដាក់ប្រាក់</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeBankTxModal()">✖️</button>
+        </div>
+        <div class="viewas-modal-body" style="padding:16px;">
+          <input type="hidden" id="bankTxMode" value="DEPOSIT">
+
+          <div class="field">
+            <label id="bankTxStudentLbl">👤 ជ្រើសរើសសមណសិស្ស</label>
+            <input id="bankTxStudentSearch" type="text" list="bankStudentsDatalist" placeholder="វាយឈ្មោះសមណសិស្ស..." oninput="onBankTxStudentChanged()">
+            <datalist id="bankStudentsDatalist"></datalist>
+            <div id="bankTxStudentBalHint" style="font-size:12px;color:#0F766E;font-weight:700;margin-top:4px;"></div>
+          </div>
+
+          <div id="bankTxToWrap" class="field hidden">
+            <label>📥 ផ្ទេរទៅសមណសិស្ស (អ្នកទទួល)</label>
+            <input id="bankTxToStudent" type="text" list="bankStudentsDatalist" placeholder="វាយឈ្មោះអ្នកទទួល..." oninput="onBankTxStudentChanged()">
+            <div id="bankTxToBalHint" style="font-size:12px;color:#1D4ED8;font-weight:700;margin-top:4px;"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>💱 រូបិយប័ណ្ណ (Currency)</label>
+              <select id="bankTxCurrency" onchange="renderBankQuickChips_()">
+                <option value="KHR">🇰🇭 រៀល (KHR ៛)</option>
+                <option value="USD">🇺🇸 ដុល្លារ (USD $)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>💵 ចំនួនទឹកប្រាក់</label>
+              <input id="bankTxAmount" type="number" step="any" min="0" inputmode="decimal" placeholder="ឧ. 50000">
+            </div>
+          </div>
+          <div id="bankTxQuickChips" class="bank-quick-chips" style="margin:-6px 0 12px;"></div>
+
+          <div id="bankTxCatWrap" class="field">
+            <label id="bankTxCatLbl">🏷️ ប្រភេទ</label>
+            <select id="bankTxCategory"></select>
+          </div>
+
+          <div id="bankTxSourceWrap" class="field">
+            <label>📨 ប្រភព / អ្នកផ្ញើបច្ច័យ (ឧ. ម្តាយផ្ញើតាម ABA)</label>
+            <input id="bankTxSource" type="text" placeholder="ឧ. ម្តាយផ្ញើ / ពុទ្ធបរិស័ទប្រគេន...">
+          </div>
+
+          <div class="field">
+            <label id="bankTxNoteLbl">📝 កំណត់ចំណាំ / វិក្កយបត្រ</label>
+            <input id="bankTxNote" type="text" maxlength="200" placeholder="ឧ. ទិញសៀវភៅរៀន / ថ្លៃថ្នាំពេទ្យ...">
+          </div>
+
+          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeBankTxModal()">បោះបង់</button>
+            <button id="btnBankTxSubmit" type="button" class="btn btn-primary" onclick="submitBankTx()">✅ បញ្ជាក់ប្រតិបត្តិការ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENT PASSBOOK / STATEMENT MODAL -->
+    <div id="bankPassbookModal" class="viewas-modal-bg hidden" onclick="if(event.target===this) closeBankPassbookModal()">
+      <div class="viewas-modal" style="max-width:680px;">
+        <div class="viewas-modal-hd">
+          <div id="bankPassbookTitle" style="font-size:15.5px;font-weight:800;color:var(--ink);">📖 សៀវភៅគណនីសមណសិស្ស</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="printBankPassbook()">🖨️ បោះពុម្ព</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeBankPassbookModal()">✖️</button>
+          </div>
+        </div>
+        <div id="bankPassbookBody" class="viewas-modal-body" style="padding:16px;">
+          <div class="loader loader-anim">សូមរងចាំ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATE CUSTOM TASK / PURCHASING ACCOUNT MODAL -->
+    <div id="bankCreateAccModal" class="viewas-modal-bg hidden" onclick="if(event.target===this) closeBankCreateAccModal()">
+      <div class="viewas-modal" style="max-width:480px;">
+        <div class="viewas-modal-hd">
+          <div style="font-size:15px;font-weight:800;color:var(--ink);">🏷️ បង្កើតគណនីភារកិច្ច / ទិញសម្ភារៈបន្ថែម</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeBankCreateAccModal()">✖️</button>
+        </div>
+        <div class="viewas-modal-body" style="padding:16px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+            ℹ️ សមណសិស្សគ្រប់អង្គក្នុងសាលាមានគណនីធនាគារស្វ័យប្រវត្តិរួចហើយ។ ប្រើផ្ទាំងនេះដើម្បីបន្ថែមគណនីពិសេសសម្រាប់ <b>អ្នកទទួលបន្ទុកទិញសម្ភារៈ ម្ហូបអាហារ មូលនិធិសុខភាព ឬវិក្កយបត្រផ្សេងៗ</b>។
+          </div>
+          <div class="field">
+            <label>🏦 ឈ្មោះគណនីភារកិច្ចថ្មី *</label>
+            <input id="inpBankCustomName" type="text" placeholder="ឧ. 🛒 គណនីទិញម្ហូបប្រចាំថ្ងៃ / មូលនិធិសៀវភៅ">
+            <div class="bank-quick-chips">
+              <button type="button" class="bank-chip-btn" onclick="document.getElementById('inpBankCustomName').value='🛒 គណនីទិញម្ហូប/សម្ភារៈ'">🛒 ទិញម្ហូប/សម្ភារៈ</button>
+              <button type="button" class="bank-chip-btn" onclick="document.getElementById('inpBankCustomName').value='💊 មូលនិធិថ្នាំពេទ្យ/សុខភាព'">💊 ថ្នាំពេទ្យ</button>
+              <button type="button" class="bank-chip-btn" onclick="document.getElementById('inpBankCustomName').value='📚 គណនីទិញសៀវភៅ/សម្ភារៈសិក្សា'">📚 សៀវភៅ</button>
+              <button type="button" class="bank-chip-btn" onclick="document.getElementById('inpBankCustomName').value='🧾 គណនីទូទាត់វិក្កយបត្រទឹកភ្លើង'">🧾 វិក្កយបត្រ</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>👤 ឈ្មោះអ្នកទទួលបន្ទុកទិញ (ស្រេចចិត្ត)</label>
+            <input id="inpBankCustomResp" type="text" placeholder="ឧ. សាមណេរ សុខ / អាចារ្យ...">
+          </div>
+          <div class="field">
+            <label>📝 កំណត់ចំណាំ (ស្រេចចិត្ត)</label>
+            <input id="inpBankCustomNote" type="text" placeholder="ឧ. សម្រាប់បង់វិក្កយបត្រប្រចាំសប្ដាហ៍">
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeBankCreateAccModal()">បោះបង់</button>
+            <button id="btnSubmitCustomAcc" type="button" class="btn btn-primary" onclick="submitCreateBankCustomAcc()">✅ បង្កើតគណនី</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRIVATE TELEGRAM BANK BOT SETTINGS MODAL (1-ON-1 DM ONLY — NEVER GROUP!) -->
+    <div id="bankTgModal" class="viewas-modal-bg hidden" onclick="if(event.target===this) closeBankTgModal()">
+      <div class="viewas-modal" style="max-width:520px;">
+        <div class="viewas-modal-hd">
+          <div style="font-size:15px;font-weight:800;color:var(--ink);">✈️ Telegram ឯកជនសម្រាប់ធនាគារ (Private DM Only)</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeBankTgModal()">✖️</button>
+        </div>
+        <div class="viewas-modal-body" style="padding:16px;">
+          <div style="padding:10px 12px;border-radius:12px;background:#ECFDF5;border:1px solid #86EFAC;color:#166534;font-size:12.5px;margin-bottom:12px;">
+            🔒 <b>ឯកជនភាព ១០០%៖</b> សារជូនដំណឹងរឿងលុយកាក់ (ដកប្រាក់ • ផ្ទេរប្រាក់ • ត្រឡប់ • ដាក់ប្រាក់ធំ) ត្រូវបានផ្ញើ <b>តែក្នុងសារឯកជន (Private DM)</b> ប៉ុណ្ណោះ — <b>មិនផ្ញើចូលគ្រុប Telegram ឡើយ!</b><br>
+            • ប្រសិនបើទុកទទេ ប្រព័ន្ធនឹងប្រើ Bot បច្ចុប្បន្នផ្ញើផ្ទាល់ទៅគណនី Telegram ផ្ទាល់ខ្លួនរបស់ Owner។<br>
+            • ឬអ្នកអាចបង្កើត Bot ថ្មីពី <b>@BotFather</b> រួចបញ្ចូល Token ខាងក្រោមដើម្បីបំបែកឆាតធនាគារដាច់ដោយឡែក!
+          </div>
+          <div id="bankTgStatusBadge" style="font-size:12px;font-weight:700;margin-bottom:10px;color:#0F766E;"></div>
+          <div class="field">
+            <label>🤖 Bank Bot Token ដាច់ដោយឡែក (ទុកទទេ = ប្រើ Bot បច្ចុប្បន្ន)</label>
+            <input id="inpBankTgToken" type="password" placeholder="ឧ. 123456789:ABCdef... (ស្រេចចិត្ត)">
+          </div>
+          <div class="field">
+            <label>👤 Personal Telegram User ID ផ្ទាល់ខ្លួន (ដាក់ក្បៀសប្រសិនបើច្រើននាក់ • ហាមដាក់ Group ID មានសញ្ញា -)</label>
+            <input id="inpBankTgChatIds" type="text" placeholder="ទុកទទេ = ផ្ញើទៅ Owner ផ្ទាល់">
+          </div>
+          <div class="field">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input id="chkBankTgAllDeposits" type="checkbox" style="width:18px;height:18px;">
+              <span>ផ្ញើសារឯកជនសម្រាប់ <b>គ្រប់ការដាក់ប្រាក់ទាំងអស់</b> (បើមិនធីក = ផ្ញើតែដកប្រាក់ ផ្ទេរ ត្រឡប់ និងដាក់ប្រាក់ ≥ ២០០,០០០៛ / $៥០)</span>
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:12px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="testBankTgAlert()">📨 សាកល្បងផ្ញើសារឯកជន</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearBankDedicatedBot()">🔄 ប្រើ Bot ដើមវិញ</button>
+              <button id="btnSaveBankTg" type="button" class="btn btn-primary btn-sm" onclick="saveBankTgConfig()">💾 រក្សាទុក</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- MOBILE BOTTOM TAB BAR (< 960px — One-Handed Quick Navigation) -->
     <nav id="mobileBottomNav" class="mobile-bottom-nav">
       <button id="mNavDashboard" type="button" class="mob-tab hidden" onclick="switchMainView('dashboard')"><span class="mob-ico">📊</span><span>ផ្ទាំងមេ</span></button>
@@ -4808,8 +5134,7 @@
       <button id="mNavScores" type="button" class="mob-tab hidden" onclick="switchMainView('scores')"><span class="mob-ico">📝</span><span>ពិន្ទុ</span></button>
       <button id="mNavMyReports" type="button" class="mob-tab hidden" onclick="switchMainView('myReports')"><span class="mob-ico">📊</span><span>របាយការណ៍</span></button>
       <button id="mNavReports" type="button" class="mob-tab hidden" onclick="switchMainView('reports')"><span class="mob-ico">🏛️</span><span>របាយការណ៍</span></button>
-      <button id="mNavAlerts" type="button" class="mob-tab hidden" onclick="switchMainView('alerts')"><span class="mob-ico">⚠️</span><span>ដាស់តឿន</span></button>
-      <button id="mNavResults" type="button" class="mob-tab hidden" onclick="switchMainView('results')"><span class="mob-ico">🏆</span><span>លទ្ធផល</span></button>
+      <button id="mNavBank" type="button" class="mob-tab hidden" onclick="switchMainView('bank')"><span class="mob-ico">🏦</span><span>ធនាគារ</span></button>
       <button type="button" class="mob-tab" onclick="toggleMobileSidebar(true)"><span class="mob-ico">☰</span><span>ផ្សេងៗ</span></button>
     </nav>
   </div>
@@ -5539,22 +5864,31 @@
       if (navDashEl) navDashEl.classList.toggle("hidden", !canViewDash);
       var navAttEl = document.getElementById("navAttendance");
       if (navAttEl) navAttEl.classList.toggle("hidden", !hasAttTasks);
-      document.getElementById("navReports").classList.toggle("hidden", !isAdmin);
-      document.getElementById("navAlerts").classList.toggle("hidden", !isAdmin);
-      document.getElementById("navResults").classList.toggle("hidden", !isAdmin);
+      var canManageBank = isAdmin || !!res.user.canManageBank;
+      var navRepEl = document.getElementById("navReports");
+      if (navRepEl) navRepEl.classList.toggle("hidden", !isAdmin);
+      var navBankEl = document.getElementById("navBank");
+      if (navBankEl) navBankEl.classList.toggle("hidden", !canManageBank);
+      var btnBankTg = document.getElementById("btnBankTgSettings");
+      if (btnBankTg) btnBankTg.classList.toggle("hidden", !isAdmin);
+      var btnBankBk = document.getElementById("btnBankBackupNow");
+      if (btnBankBk) btnBankBk.classList.toggle("hidden", !isAdmin);
+      var btnBankNewAcc = document.getElementById("btnBankCreateCustomAcc");
+      if (btnBankNewAcc) btnBankNewAcc.classList.toggle("hidden", !isAdmin);
+      var hoBankNote = document.getElementById("hoBankNoTransferNotice");
+      if (hoBankNote) hoBankNote.classList.toggle("hidden", !(!isAdmin && !!res.user.canManageBank));
       var btnTabAdm = document.getElementById("btnSettingsTabAdmin");
       if (btnTabAdm) btnTabAdm.classList.toggle("hidden", !isAdmin);
       ["sbAdminDivider", "sbAdminGroupLbl"].forEach(function(id) {
         var el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden", !isAdmin);
+        if (el) el.classList.toggle("hidden", !(isAdmin || canManageBank));
       });
       var mDb = document.getElementById("mNavDashboard"); if (mDb) mDb.classList.toggle("hidden", !canViewDash);
       var mAt = document.getElementById("mNavAttendance"); if (mAt) mAt.classList.toggle("hidden", !hasAttTasks);
       var mSc = document.getElementById("mNavScores"); if (mSc) mSc.classList.toggle("hidden", isAdmin || STATE.schoolTargets.length === 0);
       var mMy = document.getElementById("mNavMyReports"); if (mMy) mMy.classList.toggle("hidden", isAdmin || STATE.targets.length === 0);
       var mRp = document.getElementById("mNavReports"); if (mRp) mRp.classList.toggle("hidden", !isAdmin);
-      var mAl = document.getElementById("mNavAlerts"); if (mAl) mAl.classList.toggle("hidden", !isAdmin);
-      var mRs = document.getElementById("mNavResults"); if (mRs) mRs.classList.toggle("hidden", !isAdmin);
+      var mBk = document.getElementById("mNavBank"); if (mBk) mBk.classList.toggle("hidden", !canManageBank);
 
       var btnDashTg = document.getElementById("btnDashSendTg");
       if (btnDashTg) btnDashTg.classList.toggle("hidden", !isAdmin);
@@ -6253,8 +6587,9 @@
         myReports: "របាយការណ៍ខ្ញុំ",
         handover: "ផ្ទេរភារកិច្ច",
         reports: "របាយការណ៍",
-        alerts: "ដាស់តឿនអវត្តមាន",
-        results: "លទ្ធផល",
+        alerts: "របាយការណ៍ • ដាស់តឿន",
+        results: "របាយការណ៍ • លទ្ធផល",
+        bank: "ធនាគារសមណសិស្ស",
         admin: "ការកំណត់",
         userSettings: "ការកំណត់",
         dataFlow: "លំហូរទិន្នន័យ (Live Flow)"
@@ -6262,14 +6597,22 @@
       var tEl = document.getElementById("lblTopPageTitle");
       if (tEl) tEl.textContent = VIEW_TITLES[view] || "វត្តស្លាកែត";
 
-      ["dashboard", "dataFlow", "attendance", "scores", "myReports", "handover", "reports", "alerts", "results", "admin", "userSettings"].forEach(function(v) {
+      var isInReportsHub = (view === "reports" || view === "alerts" || view === "results");
+      var repHubEl = document.getElementById("reportsHubBar");
+      if (repHubEl) repHubEl.classList.toggle("hidden", !isInReportsHub);
+      var hbRep = document.getElementById("repHubBtnReports"); if (hbRep) hbRep.classList.toggle("active", view === "reports");
+      var hbAlt = document.getElementById("repHubBtnAlerts");  if (hbAlt) hbAlt.classList.toggle("active", view === "alerts");
+      var hbRes = document.getElementById("repHubBtnResults"); if (hbRes) hbRes.classList.toggle("active", view === "results");
+
+      ["dashboard", "dataFlow", "attendance", "scores", "myReports", "handover", "reports", "alerts", "results", "bank", "admin", "userSettings"].forEach(function(v) {
         var cap = v.charAt(0).toUpperCase() + v.slice(1);
         var secEl = document.getElementById(v + "Section");
         var navEl = document.getElementById("nav" + cap);
         var mNavEl = document.getElementById("mNav" + cap);
         if (secEl) secEl.classList.toggle("hidden", v !== view);
-        if (navEl) navEl.classList.toggle("active", v === view);
-        if (mNavEl) mNavEl.classList.toggle("active", v === view);
+        var isActiveNav = (v === "reports") ? isInReportsHub : (v === view);
+        if (navEl) navEl.classList.toggle("active", isActiveNav);
+        if (mNavEl) mNavEl.classList.toggle("active", isActiveNav);
       });
       var admSec = document.getElementById("adminSection");
       if (admSec && view !== "userSettings") admSec.classList.remove("settings-embedded-admin");
@@ -6286,6 +6629,7 @@
       else if (view === "reports") initReportsView();
       else if (view === "alerts") loadAlertsSection();
       else if (view === "results") loadAdminResults();
+      else if (view === "bank") loadBankOverview(true);
       else if (view === "userSettings") switchSettingsHubTab(ACTIVE_SETTINGS_TAB || "notifications");
     }
 
@@ -10860,6 +11204,11 @@
           groups["👁️ សិទ្ធិពិសេស (Special Permissions)"].push({
             key: item,
             label: "🚪 បើក/បិទ សញ្ញា មានធុរៈ/ទៅស្រុក (Leave Pass Manager)"
+          });
+        } else if (item === "BANK_MANAGE") {
+          groups["👁️ សិទ្ធិពិសេស (Special Permissions)"].push({
+            key: item,
+            label: "🏦 គ្រប់គ្រងធនាគារសមណសិស្ស (ដាក់ប្រាក់/ដកប្រាក់/ផ្ទេរ — មិនអាចផ្ទេរភារកិច្ចបានទេ)"
           });
         } else if (item.indexOf(":") === -1) {
           groups["🌟 សកម្មភាពប្រចាំថ្ងៃ"].push({ key: item, label: item });
@@ -19277,6 +19626,537 @@
           showToast("កំហុស៖ " + err.message, "err");
         })
         .apiEndHandover(STATE.token, handoverId);
+    }
+
+    // ==================== MONK STUDENT CUSTODIAL MINI-BANKING UI CONTROLLER ====================
+    var BANK_STATE = {
+      data: null,
+      subTab: "accounts",
+      onlyHasBalance: false,
+      busy: false,
+      currentPassbook: null
+    };
+    var BANK_DEPOSIT_CATS = ["ផ្ញើបច្ច័យពីគ្រួសារ", "ពុទ្ធបរិស័ទប្រគេន", "បច្ច័យរង្វាន់/អាហារូបករណ៍", "ផ្សេងៗ"];
+    var BANK_WITHDRAW_CATS = ["📚 សៀវភៅ/សម្ភារៈសិក្សា", "💊 ថ្នាំពេទ្យ/សុខភាព", "🧣 ស្បង់ចីវរ/បរិក្ខារ", "🧾 វិក្កយបត្រ/ទឹកភ្លើង", "🍽️ ភេសជ្ជៈ/ចំណី", "📦 ផ្សេងៗ"];
+
+    function fmtBankKhr_(n) {
+      var v = Math.round(Number(n) || 0);
+      return (v < 0 ? "-" : "") + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ៛";
+    }
+    function fmtBankUsd_(n) {
+      var v = Number(n) || 0;
+      return (v < 0 ? "-" : "") + "$" + Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    function fmtBankAmt_(cur, n) {
+      return (String(cur || "KHR").toUpperCase() === "USD") ? fmtBankUsd_(n) : fmtBankKhr_(n);
+    }
+
+    function loadBankOverview(useSwr) {
+      if (!STATE.token) return;
+      var painted = false;
+      if (useSwr) {
+        var cached = swrLoad("bank_overview", 600000);
+        if (cached && cached.ok) {
+          BANK_STATE.data = cached;
+          renderBankAll_();
+          painted = true;
+        }
+      }
+      if (!painted) {
+        var accBox = document.getElementById("bankAccountsList");
+        if (accBox) accBox.innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            if (res && res.expired) { doLogout(); showToast(res.error, "err"); return; }
+            if (!painted) {
+              var accBox2 = document.getElementById("bankAccountsList");
+              if (accBox2) accBox2.innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "Error") + '</div>';
+            }
+            return;
+          }
+          BANK_STATE.data = res;
+          swrSave("bank_overview", res);
+          renderBankAll_();
+        })
+        .withFailureHandler(function(err) {
+          if (!painted) {
+            var accBox3 = document.getElementById("bankAccountsList");
+            if (accBox3) accBox3.innerHTML = '<div class="err-box">' + escapeHtml(err.message) + '</div>';
+          }
+        })
+        .apiBankGetOverview(STATE.token);
+    }
+
+    function switchBankSubTab(tab) {
+      BANK_STATE.subTab = tab || "accounts";
+      ["accounts", "ledger", "stewards"].forEach(function(k) {
+        var cap = k.charAt(0).toUpperCase() + k.slice(1);
+        var b = document.getElementById("bankTab" + cap);
+        var p = document.getElementById("bankPane" + cap);
+        if (b) b.classList.toggle("active", k === BANK_STATE.subTab);
+        if (p) p.classList.toggle("hidden", k !== BANK_STATE.subTab);
+      });
+    }
+
+    function toggleBankHasBalanceOnly() {
+      BANK_STATE.onlyHasBalance = !BANK_STATE.onlyHasBalance;
+      var btn = document.getElementById("btnBankOnlyHasBal");
+      if (btn) btn.classList.toggle("active", BANK_STATE.onlyHasBalance);
+      renderBankAccounts_();
+    }
+
+    function renderBankAll_() {
+      var d = BANK_STATE.data;
+      if (!d || !d.ok) return;
+      var sum = d.summary || {};
+      var setTxt = function(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("bankKpiTotalKhr", fmtBankKhr_(sum.totalKhr || 0));
+      setTxt("bankKpiTotalUsd", fmtBankUsd_(sum.totalUsd || 0));
+      setTxt("bankKpiAccCount", "គណនីមានទឹកប្រាក់៖ " + toKhmer(sum.activeAccountsCount || 0) + " / " + toKhmer(sum.totalStudentsCount || 0) + " អង្គ");
+      setTxt("bankKpiTxCount", "ប្រតិបត្តិការសរុប៖ " + toKhmer(sum.totalTxCount || 0) + " ដង");
+      setTxt("bankKpiTodayInKhr", "+" + fmtBankKhr_(sum.todayDepositKhr || 0));
+      setTxt("bankKpiTodayInUsd", "+" + fmtBankUsd_(sum.todayDepositUsd || 0));
+      setTxt("bankKpiTodayOutKhr", "-" + fmtBankKhr_(sum.todayWithdrawKhr || 0));
+      setTxt("bankKpiTodayOutUsd", "-" + fmtBankUsd_(sum.todayWithdrawUsd || 0));
+
+      var dl = document.getElementById("bankStudentsDatalist");
+      if (dl) {
+        dl.innerHTML = (d.accounts || []).map(function(a) {
+          return '<option value="' + escapeHtml(a.name) + '">' + escapeHtml([a.className, a.kuti].filter(Boolean).join(" • ")) + '</option>';
+        }).join("");
+      }
+      var shLink = document.getElementById("btnBankOpenSheet");
+      if (shLink) {
+        var canOpenSheet = !!(d.bankSpreadsheetUrl && STATE.user && STATE.user.role === "ADMIN");
+        shLink.classList.toggle("hidden", !canOpenSheet);
+        if (canOpenSheet) shLink.href = d.bankSpreadsheetUrl;
+      }
+      renderBankAccounts_();
+      renderBankLedger_();
+      renderBankStewards_();
+    }
+
+    function renderBankAccounts_() {
+      var box = document.getElementById("bankAccountsList");
+      if (!box || !BANK_STATE.data) return;
+      var q = (document.getElementById("inpBankSearch") && document.getElementById("inpBankSearch").value || "").trim().toLowerCase();
+      var cls = (document.getElementById("selBankClassFilter") && document.getElementById("selBankClassFilter").value) || "";
+      var list = (BANK_STATE.data.accounts || []).filter(function(a) {
+        if (BANK_STATE.onlyHasBalance && !(a.khr > 0 || a.usd > 0)) return false;
+        if (cls && a.className !== cls) return false;
+        if (q) {
+          var hay = (a.name + " " + (a.className || "") + " " + (a.kuti || "")).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      if (!list.length) {
+        box.innerHTML = '<div class="loader">មិនមានឈ្មោះសមណសិស្សត្រូវតាមការស្វែងរកទេ។</div>';
+        return;
+      }
+      var html = "";
+      var isAdminBank = !!(STATE.user && STATE.user.role === "ADMIN");
+      list.forEach(function(a) {
+        var safeNm = escapeHtml(a.name).replace(/'/g, "\\'");
+        var customTag = a.isCustom ? ' <span class="role-pill-owner">🏷️ គណនីភារកិច្ច</span>' : '';
+        var meta = a.isCustom
+          ? [a.customCategory, a.kuti, a.note].filter(Boolean).join(" • ")
+          : [a.className, a.kuti].filter(Boolean).join(" • ");
+        var delBtnHtml = (a.isCustom && isAdminBank)
+          ? ('<button type="button" class="btn btn-outline btn-sm" style="padding:5px 8px;color:#DC2626;border-color:#FECACA;" title="លុបគណនីភារកិច្ចនេះ (ត្រូវសល់ 0 សិន)" onclick="deleteBankCustomAcc(\'' + safeNm + '\')">🗑️</button>')
+          : '';
+        html +=
+          '<div class="bank-acc-card">' +
+            '<div style="min-width:0; flex:1;">' +
+              '<div style="font-size:14.5px;font-weight:800;color:var(--ink);">' + escapeHtml(a.name) + customTag + '</div>' +
+              (meta ? ('<div style="font-size:12px;color:var(--muted);">' + escapeHtml(meta) + (a.lastTxDate ? (' • ថ្មីៗ៖ ' + escapeHtml(a.lastTxDate)) : '') + '</div>') : '') +
+              '<div class="bank-bal-pills" style="margin-top:6px;">' +
+                '<span class="bank-bal-pill ' + (a.khr > 0 ? 'khr' : 'zero') + '">🇰🇭 ' + fmtBankKhr_(a.khr) + '</span>' +
+                '<span class="bank-bal-pill ' + (a.usd > 0 ? 'usd' : 'zero') + '">🇺🇸 ' + fmtBankUsd_(a.usd) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; gap:5px; flex-wrap:wrap; flex-shrink:0;">' +
+              '<button type="button" class="btn btn-green btn-sm" style="padding:5px 9px;" title="ដាក់ប្រាក់" onclick="openBankTxModal(\'DEPOSIT\', \'' + safeNm + '\')">➕ ដាក់</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" style="padding:5px 9px;" title="ដកប្រាក់/វិក្កយបត្រ" onclick="openBankTxModal(\'WITHDRAW\', \'' + safeNm + '\')">➖ ដក</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" style="padding:5px 9px;" title="ផ្ទេរប្រាក់" onclick="openBankTxModal(\'TRANSFER\', \'' + safeNm + '\')">🔄 ផ្ទេរ</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" style="padding:5px 9px;" title="សៀវភៅគណនី" onclick="openBankPassbook(\'' + safeNm + '\')">📖</button>' +
+              delBtnHtml +
+            '</div>' +
+          '</div>';
+      });
+      box.innerHTML = html;
+    }
+
+    function renderBankTxRowHtml_(tx, canReverse) {
+      var isDep = (tx.type === "DEPOSIT" || tx.type === "TRANSFER_IN");
+      var isWd = (tx.type === "WITHDRAW" || tx.type === "TRANSFER_OUT");
+      var isRev = (tx.type === "REVERSAL");
+      var icon = tx.type === "DEPOSIT" ? "💰 ដាក់ប្រាក់"
+        : (tx.type === "WITHDRAW" ? "💸 ដក/វិក្កយបត្រ"
+          : (tx.type === "TRANSFER_OUT" ? ("🔄 ផ្ទេរទៅ " + tx.counterparty)
+            : (tx.type === "TRANSFER_IN" ? ("🔄 ទទួលពី " + tx.counterparty) : "↩️ ត្រឡប់ប្រតិបត្តិការ")));
+      var amtSign = isWd ? "-" : (tx.amount >= 0 ? "+" : "");
+      var amtCls = isRev ? "bank-amt-trf" : (isWd ? "bank-amt-neg" : "bank-amt-pos");
+      var showRevBtn = canReverse && !isRev && !tx.reversedBy;
+      return (
+        '<div class="bank-tx-row ' + (tx.reversedBy ? 'rev-done' : '') + '">' +
+          '<div style="min-width:0; flex:1;">' +
+            '<div style="font-size:13.5px;font-weight:800;color:var(--ink);">' + escapeHtml(tx.studentName) + ' <span style="font-weight:600;color:var(--muted);">• ' + escapeHtml(icon) + '</span>' +
+              (tx.reversedBy ? ' <span class="badge-off">បានត្រឡប់</span>' : '') +
+            '</div>' +
+            '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' +
+              (tx.category ? ('🏷️ ' + escapeHtml(tx.category) + ' • ') : '') +
+              (tx.note ? escapeHtml(tx.note) : (tx.counterparty ? ('ប្រភព៖ ' + escapeHtml(tx.counterparty)) : '')) +
+            '</div>' +
+            '<div style="font-size:11.5px;color:#64748B;margin-top:2px;">✍️ ' + escapeHtml(tx.actor) + ' • 🕒 ' + escapeHtml(tx.timestamp) + ' • សល់៖ <b>' + fmtBankAmt_(tx.currency, tx.balanceAfter) + '</b></div>' +
+          '</div>' +
+          '<div style="text-align:right; flex-shrink:0;">' +
+            '<div class="' + amtCls + '">' + amtSign + fmtBankAmt_(tx.currency, Math.abs(tx.amount)) + '</div>' +
+            (showRevBtn ? ('<button type="button" class="btn btn-outline btn-sm" style="margin-top:4px;padding:3px 8px;font-size:11px;" onclick="reverseBankTx(\'' + escapeHtml(tx.txId) + '\')">↩️ ត្រឡប់</button>') : '') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderBankLedger_() {
+      var box = document.getElementById("bankLedgerList");
+      if (!box || !BANK_STATE.data) return;
+      var q = (document.getElementById("inpBankLedgerSearch") && document.getElementById("inpBankLedgerSearch").value || "").trim().toLowerCase();
+      var tp = (document.getElementById("selBankLedgerType") && document.getElementById("selBankLedgerType").value) || "";
+      var cr = (document.getElementById("selBankLedgerCur") && document.getElementById("selBankLedgerCur").value) || "";
+      var canRev = !!BANK_STATE.data.canReverse;
+      var list = (BANK_STATE.data.recentLedger || []).filter(function(tx) {
+        if (tp === "TRANSFER" && tx.type !== "TRANSFER_OUT" && tx.type !== "TRANSFER_IN") return false;
+        else if (tp && tp !== "TRANSFER" && tx.type !== tp) return false;
+        if (cr && tx.currency !== cr) return false;
+        if (q) {
+          var hay = (tx.studentName + " " + tx.note + " " + tx.category + " " + tx.counterparty + " " + tx.actor + " " + tx.txId).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      if (!list.length) {
+        box.innerHTML = '<div class="loader">មិនមានប្រតិបត្តិការទេ។</div>';
+        return;
+      }
+      box.innerHTML = list.map(function(tx) { return renderBankTxRowHtml_(tx, canRev); }).join("");
+    }
+
+    function renderBankStewards_() {
+      var box = document.getElementById("bankStewardsList");
+      if (!box || !BANK_STATE.data) return;
+      var stw = BANK_STATE.data.stewards || [];
+      var cashSum = (BANK_STATE.data.summary && BANK_STATE.data.summary.stewardCashSummary) || [];
+      var h = '<div style="font-size:14px;font-weight:800;margin-bottom:8px;">👥 អ្នកមានសិទ្ធិគ្រប់គ្រងធនាគារ (' + toKhmer(stw.length) + ' នាក់)</div>';
+      stw.forEach(function(u) {
+        var pill = u.role === "OWNER" ? '<span class="role-pill-owner">👑 OWNER</span>'
+          : (u.role === "ADMIN" ? '<span class="role-pill-admin">🛡️ ADMIN</span>' : '<span class="badge-on">🏦 STEWARD (មិនអាចផ្ទេរភារកិច្ច)</span>');
+        h += '<div class="bank-acc-card" style="padding:10px 13px;"><div><b>' + escapeHtml(u.displayName) + '</b> <span style="font-size:12px;color:var(--muted);">@' + escapeHtml(u.username) + '</span></div><div>' + pill + '</div></div>';
+      });
+      if (cashSum.length > 0) {
+        h += '<div style="font-size:14px;font-weight:800;margin:14px 0 8px;">🧮 ផ្ទៀងផ្ទាត់សាច់ប្រាក់សុទ្ធតាមអ្នកកាន់ (Net Cash Handled)</div>';
+        cashSum.forEach(function(c) {
+          h += '<div class="bank-acc-card" style="padding:10px 13px;"><div><b>' + escapeHtml(c.actor) + '</b> <span style="font-size:12px;color:var(--muted);">(' + toKhmer(c.txCount) + ' ប្រតិបត្តិការ)</span></div>' +
+            '<div class="bank-bal-pills"><span class="bank-bal-pill khr">🇰🇭 ' + fmtBankKhr_(c.netKhr) + '</span><span class="bank-bal-pill usd">🇺🇸 ' + fmtBankUsd_(c.netUsd) + '</span></div></div>';
+        });
+      }
+      box.innerHTML = h;
+    }
+
+    function openBankTxModal(mode, prefillStudent) {
+      var m = (mode === "WITHDRAW" || mode === "TRANSFER") ? mode : "DEPOSIT";
+      document.getElementById("bankTxMode").value = m;
+      document.getElementById("bankTxModalTitle").textContent =
+        m === "DEPOSIT" ? "➕ ដាក់ប្រាក់ចូលគណនីសមណសិស្ស"
+          : (m === "WITHDRAW" ? "➖ ដកប្រាក់ / ទូទាត់វិក្កយបត្រ" : "🔄 ផ្ទេរប្រាក់រវាងសមណសិស្ស");
+      document.getElementById("bankTxStudentLbl").textContent = (m === "TRANSFER") ? "📤 ផ្ទេរពីសមណសិស្ស (អ្នកផ្ទេរ)" : "👤 ជ្រើសរើសសមណសិស្ស";
+      document.getElementById("bankTxToWrap").classList.toggle("hidden", m !== "TRANSFER");
+      document.getElementById("bankTxSourceWrap").classList.toggle("hidden", m !== "DEPOSIT");
+      document.getElementById("bankTxCatWrap").classList.toggle("hidden", m === "TRANSFER");
+      document.getElementById("bankTxNoteLbl").textContent =
+        m === "DEPOSIT" ? "📝 កំណត់ចំណាំ (ស្រេចចិត្ត)"
+          : (m === "WITHDRAW" ? "🧾 វិក្កយបត្រ / មូលហេតុចំណាយ (ចាំបាច់!)" : "📝 មូលហេតុផ្ទេរប្រាក់ (ចាំបាច់!)");
+
+      var catSel = document.getElementById("bankTxCategory");
+      var cats = (m === "WITHDRAW") ? BANK_WITHDRAW_CATS : BANK_DEPOSIT_CATS;
+      catSel.innerHTML = cats.map(function(c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join("");
+
+      document.getElementById("bankTxStudentSearch").value = prefillStudent || "";
+      document.getElementById("bankTxToStudent").value = "";
+      document.getElementById("bankTxAmount").value = "";
+      document.getElementById("bankTxSource").value = "";
+      document.getElementById("bankTxNote").value = "";
+      renderBankQuickChips_();
+      onBankTxStudentChanged();
+      document.getElementById("bankTxModal").classList.remove("hidden");
+    }
+
+    function closeBankTxModal() {
+      document.getElementById("bankTxModal").classList.add("hidden");
+    }
+
+    function renderBankQuickChips_() {
+      var cur = document.getElementById("bankTxCurrency").value;
+      var box = document.getElementById("bankTxQuickChips");
+      var opts = (cur === "USD") ? [1, 5, 10, 20, 50, 100] : [5000, 10000, 20000, 50000, 100000, 200000];
+      box.innerHTML = opts.map(function(v) {
+        return '<button type="button" class="bank-chip-btn" onclick="document.getElementById(\'bankTxAmount\').value=\'' + v + '\'">' + fmtBankAmt_(cur, v) + '</button>';
+      }).join("");
+    }
+
+    function onBankTxStudentChanged() {
+      var accs = (BANK_STATE.data && BANK_STATE.data.accounts) || [];
+      var findAcc = function(nm) {
+        var t = String(nm || "").trim();
+        return accs.find(function(a) { return a.name === t; }) || null;
+      };
+      var a1 = findAcc(document.getElementById("bankTxStudentSearch").value);
+      document.getElementById("bankTxStudentBalHint").textContent = a1
+        ? ("🏦 សមតុល្យបច្ចុប្បន្ន៖ " + fmtBankKhr_(a1.khr) + "  |  " + fmtBankUsd_(a1.usd))
+        : "";
+      var a2 = findAcc(document.getElementById("bankTxToStudent").value);
+      document.getElementById("bankTxToBalHint").textContent = a2
+        ? ("🏦 សមតុល្យអ្នកទទួល៖ " + fmtBankKhr_(a2.khr) + "  |  " + fmtBankUsd_(a2.usd))
+        : "";
+    }
+
+    function submitBankTx() {
+      if (BANK_STATE.busy) return;
+      var mode = document.getElementById("bankTxMode").value;
+      var st1 = document.getElementById("bankTxStudentSearch").value.trim();
+      var st2 = document.getElementById("bankTxToStudent").value.trim();
+      var cur = document.getElementById("bankTxCurrency").value;
+      var amt = document.getElementById("bankTxAmount").value.trim();
+      var cat = document.getElementById("bankTxCategory").value;
+      var src = document.getElementById("bankTxSource").value.trim();
+      var note = document.getElementById("bankTxNote").value.trim();
+
+      if (!st1) { showToast("⚠️ សូមជ្រើសរើសឈ្មោះសមណសិស្ស!", "err"); return; }
+      if (!amt || Number(amt) <= 0) { showToast("⚠️ សូមបញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវ!", "err"); return; }
+      if (mode === "TRANSFER" && !st2) { showToast("⚠️ សូមជ្រើសរើសសមណសិស្សអ្នកទទួល!", "err"); return; }
+      if ((mode === "WITHDRAW" || mode === "TRANSFER") && !note) { showToast("⚠️ សូមបញ្ជាក់មូលហេតុ/វិក្កយបត្រ!", "err"); return; }
+
+      var btn = document.getElementById("btnBankTxSubmit");
+      BANK_STATE.busy = true;
+      btn.disabled = true; btn.textContent = "⏳ កំពុងដំណើរការ...";
+
+      var onDone = function(res) {
+        BANK_STATE.busy = false;
+        btn.disabled = false; btn.textContent = "✅ បញ្ជាក់ប្រតិបត្តិការ";
+        if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+        closeBankTxModal();
+        showToast(res.message, "ok");
+        loadBankOverview(false);
+        fetchNotifications_(true);
+      };
+      var onErr = function(err) {
+        BANK_STATE.busy = false;
+        btn.disabled = false; btn.textContent = "✅ បញ្ជាក់ប្រតិបត្តិការ";
+        showToast("កំហុស៖ " + err.message, "err");
+      };
+
+      if (mode === "DEPOSIT") {
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(onErr)
+          .apiBankDeposit(STATE.token, { studentName: st1, currency: cur, amount: amt, category: cat, source: src, note: note });
+      } else if (mode === "WITHDRAW") {
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(onErr)
+          .apiBankWithdraw(STATE.token, { studentName: st1, currency: cur, amount: amt, category: cat, note: note });
+      } else {
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(onErr)
+          .apiBankTransfer(STATE.token, { fromStudent: st1, toStudent: st2, currency: cur, amount: amt, note: note });
+      }
+    }
+
+    function openBankPassbook(studentName) {
+      document.getElementById("bankPassbookTitle").textContent = "📖 សៀវភៅគណនី៖ " + studentName;
+      document.getElementById("bankPassbookBody").innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
+      document.getElementById("bankPassbookModal").classList.remove("hidden");
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            document.getElementById("bankPassbookBody").innerHTML = '<div class="err-box">' + escapeHtml((res && res.error) || "Error") + '</div>';
+            return;
+          }
+          BANK_STATE.currentPassbook = res;
+          var b = res.balances || {};
+          var h =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border-radius:14px;background:var(--bg);margin-bottom:12px;">' +
+              '<div><div style="font-size:16px;font-weight:800;">' + escapeHtml(res.student.name) + '</div>' +
+              '<div style="font-size:12px;color:var(--muted);">' + escapeHtml([res.student.className, res.student.kuti].filter(Boolean).join(" • ")) + '</div></div>' +
+              '<div class="bank-bal-pills"><span class="bank-bal-pill khr">🇰🇭 ' + fmtBankKhr_(b.khr) + '</span><span class="bank-bal-pill usd">🇺🇸 ' + fmtBankUsd_(b.usd) + '</span></div>' +
+            '</div>' +
+            '<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">📥 ដាក់សរុប៖ <b>' + fmtBankKhr_(b.depKhr) + '</b> / <b>' + fmtBankUsd_(b.depUsd) + '</b> &nbsp;•&nbsp; 📤 ដកសរុប៖ <b>' + fmtBankKhr_(b.wdKhr) + '</b> / <b>' + fmtBankUsd_(b.wdUsd) + '</b></div>';
+          var txs = res.transactions || [];
+          h += txs.length
+            ? txs.map(function(tx) { return renderBankTxRowHtml_(tx, !!res.canReverse); }).join("")
+            : '<div class="loader">មិនទាន់មានប្រតិបត្តិការសម្រាប់សមណសិស្សនេះទេ។</div>';
+          document.getElementById("bankPassbookBody").innerHTML = h;
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById("bankPassbookBody").innerHTML = '<div class="err-box">' + escapeHtml(err.message) + '</div>';
+        })
+        .apiBankGetStudentStatement(STATE.token, studentName);
+    }
+
+    function closeBankPassbookModal() {
+      document.getElementById("bankPassbookModal").classList.add("hidden");
+    }
+
+    function printBankPassbook() {
+      var pb = BANK_STATE.currentPassbook;
+      if (!pb) return;
+      var w = window.open("", "_blank");
+      if (!w) { showToast("សូមអនុញ្ញាត Popup ដើម្បីបោះពុម្ព!", "err"); return; }
+      var rowsHtml = (pb.transactions || []).map(function(tx, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(tx.timestamp) + '</td><td>' + escapeHtml(tx.type) + '</td><td>' +
+          fmtBankAmt_(tx.currency, tx.amount) + '</td><td>' + fmtBankAmt_(tx.currency, tx.balanceAfter) + '</td><td>' +
+          escapeHtml(tx.note || tx.category || "") + '</td><td>' + escapeHtml(tx.actor) + '</td></tr>';
+      }).join("");
+      w.document.write('<!DOCTYPE html><html lang="km"><head><meta charset="utf-8"><title>សៀវភៅគណនី - ' + escapeHtml(pb.student.name) + '</title>' +
+        '<style>body{font-family:"Battambang",sans-serif;padding:20px;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}</style></head><body>' +
+        '<h2>🏦 សៀវភៅគណនីសមណសិស្ស៖ ' + escapeHtml(pb.student.name) + '</h2>' +
+        '<p>សមតុល្យបច្ចុប្បន្ន៖ <b>' + fmtBankKhr_(pb.balances.khr) + '</b> | <b>' + fmtBankUsd_(pb.balances.usd) + '</b></p>' +
+        '<table><thead><tr><th>#</th><th>កាលបរិច្ឆេទ</th><th>ប្រភេទ</th><th>ចំនួន</th><th>សមតុល្យសល់</th><th>មូលហេតុ/វិក្កយបត្រ</th><th>អ្នកទទួលខុសត្រូវ</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+        '<script>window.onload=function(){window.print();};<\/script></body></html>');
+      w.document.close();
+    }
+
+    function reverseBankTx(txId) {
+      var reason = prompt("↩️ បញ្ជាក់មូលហេតុនៃការត្រឡប់ប្រតិបត្តិការ " + txId + " (មានតែ OWNER/ADMIN)៖");
+      if (!reason || !reason.trim()) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+          loadBankOverview(false);
+          if (BANK_STATE.currentPassbook && !document.getElementById("bankPassbookModal").classList.contains("hidden")) {
+            openBankPassbook(BANK_STATE.currentPassbook.student.name);
+          }
+        })
+        .withFailureHandler(function(err) { showToast("កំហុស៖ " + err.message, "err"); })
+        .apiBankReverseTransaction(STATE.token, txId, reason.trim());
+    }
+
+    function openBankTgModal() {
+      document.getElementById("bankTgModal").classList.remove("hidden");
+      document.getElementById("inpBankTgToken").value = "";
+      document.getElementById("bankTgStatusBadge").textContent = "⏳ កំពុងពិនិត្យការកំណត់...";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { document.getElementById("bankTgStatusBadge").textContent = "❌ " + ((res && res.error) || "Error"); return; }
+          document.getElementById("bankTgStatusBadge").textContent = res.hasDedicatedBot
+            ? "✅ កំពុងប្រើ Bank Bot ដាច់ដោយឡែក (Private DM Only)"
+            : "ℹ️ កំពុងប្រើ Bot បច្ចុប្បន្នផ្ញើ Private DM ទៅគណនី Owner (មិនផ្ញើចូលគ្រុប)";
+          document.getElementById("inpBankTgChatIds").value = res.customChatIds || "";
+          document.getElementById("chkBankTgAllDeposits").checked = !!res.notifyAllDeposits;
+        })
+        .apiBankGetTelegramConfig(STATE.token);
+    }
+
+    function closeBankTgModal() {
+      document.getElementById("bankTgModal").classList.add("hidden");
+    }
+
+    function saveBankTgConfig() {
+      var btn = document.getElementById("btnSaveBankTg");
+      btn.disabled = true;
+      var payload = {
+        botToken: document.getElementById("inpBankTgToken").value.trim(),
+        chatIds: document.getElementById("inpBankTgChatIds").value.trim(),
+        notifyAllDeposits: document.getElementById("chkBankTgAllDeposits").checked
+      };
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+          openBankTgModal();
+        })
+        .withFailureHandler(function(err) { btn.disabled = false; showToast(err.message, "err"); })
+        .apiBankSaveTelegramConfig(STATE.token, payload);
+    }
+
+    function clearBankDedicatedBot() {
+      if (!confirm("ត្រឡប់ទៅប្រើ Bot បច្ចុប្បន្ន (Private DM) វិញ?")) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+          openBankTgModal();
+        })
+        .apiBankSaveTelegramConfig(STATE.token, { botToken: "__CLEAR__" });
+    }
+
+    function testBankTgAlert() {
+      showToast("📨 កំពុងផ្ញើសារសាកល្បងទៅ Telegram ឯកជន...", "");
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+        })
+        .withFailureHandler(function(err) { showToast(err.message, "err"); })
+        .apiBankTestTelegram(STATE.token);
+    }
+
+    function sendBankBackupNow() {
+      var btn = document.getElementById("btnBankBackupNow");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងបង្កើត Excel+PDF..."; }
+      showToast("📦 កំពុងបង្កើត Excel (.xlsx) និង PDF ផ្ញើទៅ Telegram ឯកជន...", "");
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (btn) { btn.disabled = false; btn.textContent = "📦 Backup Excel+PDF"; }
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+        })
+        .withFailureHandler(function(err) {
+          if (btn) { btn.disabled = false; btn.textContent = "📦 Backup Excel+PDF"; }
+          showToast("កំហុស៖ " + err.message, "err");
+        })
+        .apiBankSendBackupNow(STATE.token);
+    }
+
+    function openBankCreateAccModal() {
+      document.getElementById("inpBankCustomName").value = "";
+      document.getElementById("inpBankCustomResp").value = "";
+      document.getElementById("inpBankCustomNote").value = "";
+      document.getElementById("bankCreateAccModal").classList.remove("hidden");
+    }
+    function closeBankCreateAccModal() {
+      document.getElementById("bankCreateAccModal").classList.add("hidden");
+    }
+    function submitCreateBankCustomAcc() {
+      var name = document.getElementById("inpBankCustomName").value.trim();
+      var resp = document.getElementById("inpBankCustomResp").value.trim();
+      var note = document.getElementById("inpBankCustomNote").value.trim();
+      if (!name) { showToast("⚠️ សូមបញ្ចូលឈ្មោះគណនីភារកិច្ចថ្មី!", "err"); return; }
+      var btn = document.getElementById("btnSubmitCustomAcc");
+      btn.disabled = true; btn.textContent = "⏳ កំពុងបង្កើត...";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = "✅ បង្កើតគណនី";
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          closeBankCreateAccModal();
+          showToast(res.message, "ok");
+          loadBankOverview(false);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.textContent = "✅ បង្កើតគណនី";
+          showToast(err.message, "err");
+        })
+        .apiBankCreateCustomAccount(STATE.token, { name: name, responsible: resp, note: note });
+    }
+    function deleteBankCustomAcc(accName) {
+      if (!confirm("🗑️ តើអ្នកពិតជាចង់លុបគណនីភារកិច្ច «" + accName + "» មែនទេ?\n(សមតុល្យត្រូវតែសល់ 0 ៛ និង $0.00 សិន)")) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message, "ok");
+          loadBankOverview(false);
+        })
+        .withFailureHandler(function(err) { showToast(err.message, "err"); })
+        .apiBankDeleteCustomAccount(STATE.token, accName);
     }
   </script>
 </body>
