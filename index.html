@@ -6190,7 +6190,8 @@
       var isImpersonating = !!res.user.isImpersonating;
       var isRealAdmin = isAdmin || isImpersonating;
       var canViewDash = isAdmin || !!res.user.canViewDashboard;
-      var canManageLeave = canViewDash;
+      var canManageLeave = isAdmin || !!res.user.canManageLeave;
+      var canOpenLeaveModal = canViewDash || canManageLeave;
       DASH_STATE.data = null;
       DASH_STATE.lastLoadedDate = "";
       loadGlobalHeaderStyle();
@@ -6279,9 +6280,9 @@
       var btnDashTg = document.getElementById("btnDashSendTg");
       if (btnDashTg) btnDashTg.classList.toggle("hidden", !isAdmin);
       var btnDashLp = document.getElementById("btnDashLeavePass");
-      if (btnDashLp) btnDashLp.classList.toggle("hidden", !canManageLeave);
+      if (btnDashLp) btnDashLp.classList.toggle("hidden", !canOpenLeaveModal);
       var btnAttLp = document.getElementById("btnAttLeavePass");
-      if (btnAttLp) btnAttLp.classList.toggle("hidden", !canManageLeave);
+      if (btnAttLp) btnAttLp.classList.toggle("hidden", !canOpenLeaveModal);
       var roBadge = document.getElementById("dashReadOnlyBadge");
       if (roBadge) roBadge.classList.toggle("hidden", isAdmin || !canViewDash);
 
@@ -6791,7 +6792,7 @@
           }
         }).apiMarkNotificationsRead(STATE.token, "one", id);
       }
-      if (targetView === "leavePass" && STATE.user && (STATE.user.role === "ADMIN" || STATE.user.canManageLeave)) {
+      if (targetView === "leavePass" && STATE.user && (STATE.user.role === "ADMIN" || STATE.user.canManageLeave || STATE.user.canViewDashboard)) {
         openLeavePassModal();
       } else if (targetView === "userSettings") {
         switchMainView("userSettings");
@@ -7203,7 +7204,7 @@
     function scheduleBackgroundPrefetch() {
       setTimeout(function() {
         if (!STATE.token || !STATE.user) return;
-        var canLeave = (STATE.user.role === "ADMIN" || !!STATE.user.canManageLeave);
+        var canLeave = (STATE.user.role === "ADMIN" || !!STATE.user.canManageLeave || !!STATE.user.canViewDashboard);
         if (canLeave && !LEAVE_PASS_STATE.data) {
           google.script.run.withSuccessHandler(function(r) {
             if (r && r.ok && r.data) {
@@ -7731,7 +7732,7 @@
       if (liveEl) liveEl.innerHTML = res.isRealToday ? '<span class="dash-live-dot"></span>ផ្ទាល់ថ្ងៃនេះ' : '📅 ពិនិត្យថ្ងៃចាស់';
 
       var isReadOnly = !!(res.readOnly || !(STATE.user && STATE.user.role === "ADMIN"));
-      var canLeaveMgr = !!(res.canManageLeave || (STATE.user && (STATE.user.role === "ADMIN" || STATE.user.canManageLeave)));
+      var canLeaveMgr = !!(res.canManageLeave || (STATE.user && (STATE.user.role === "ADMIN" || STATE.user.canManageLeave || STATE.user.canViewDashboard)));
       var btnDashTg2 = document.getElementById("btnDashSendTg");
       if (btnDashTg2) btnDashTg2.classList.toggle("hidden", isReadOnly);
       var btnDashLp2 = document.getElementById("btnDashLeavePass");
@@ -10382,7 +10383,11 @@
           renderStudents();
           if (res && res.currentTargets) syncLiveTargets(res.currentTargets);
           if (!res || !res.ok) { if (res && res.expired) doLogout(); showToast((res && res.error) || "Error", "err"); return; }
-          showToast(res.message, "ok");
+          if (Array.isArray(res.homeLeaveWarnings) && res.homeLeaveWarnings.length > 0) {
+            showToast(res.homeLeaveWarnings.join(" "), "err");
+          } else {
+            showToast(res.message, "ok");
+          }
         })
         .withFailureHandler(function(err) {
           STATE.isSubmitting = false; btn.disabled = false;
@@ -16139,7 +16144,12 @@
       var away = d.homeList || d.awayRows || [];
       var inVat = d.inPagodaList || d.inVatRoster || [];
       var dropped = d.droppedList || [];
-      var activeTab = LEAVE_PASS_STATE.tab || "leave";
+      var canEditStudy = !!(STATE.user && (STATE.user.role === "ADMIN" || STATE.user.canManageLeave));
+      var canEditHomeLeave = !!(STATE.user && (STATE.user.role === "ADMIN" || STATE.user.canViewDashboard));
+      var activeTab = LEAVE_PASS_STATE.tab || (canEditHomeLeave ? "leave" : "dropout");
+      if (activeTab === "dropout" && !canEditStudy) activeTab = "leave";
+      if (activeTab === "leave" && !canEditHomeLeave && canEditStudy) activeTab = "dropout";
+      LEAVE_PASS_STATE.tab = activeTab;
       var isBatch = (LEAVE_PASS_STATE.mode === "batch");
       var reasons = ["ទៅស្រុក", "មានធុរៈ", "អាពាធ"];
 
@@ -16149,8 +16159,8 @@
       '</div>';
 
       h += '<div class="tabs" style="margin-bottom:12px;">' +
-        '<button type="button" class="tab-btn ' + (activeTab === "leave" ? "active" : "") + '" onclick="switchLeavePassTab(\'leave\')">🚪 មានធុរៈ/ទៅស្រុក (' + toKhmer(away.length) + ')</button>' +
-        '<button type="button" class="tab-btn ' + (activeTab === "dropout" ? "active" : "") + '" onclick="switchLeavePassTab(\'dropout\')">🚫 បោះបង់ / ឈប់សិក្សា (' + toKhmer(dropped.length) + ')</button>' +
+        (canEditHomeLeave ? ('<button type="button" class="tab-btn ' + (activeTab === "leave" ? "active" : "") + '" onclick="switchLeavePassTab(\'leave\')">🚪 មានធុរៈ/ទៅស្រុក (' + toKhmer(away.length) + ')</button>') : '') +
+        (canEditStudy ? ('<button type="button" class="tab-btn ' + (activeTab === "dropout" ? "active" : "") + '" onclick="switchLeavePassTab(\'dropout\')">🚫 បោះបង់ / ឈប់សិក្សា (' + toKhmer(dropped.length) + ')</button>') : '') +
       '</div>';
 
       if (activeTab === "dropout") {
