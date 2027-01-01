@@ -3155,6 +3155,39 @@
     html[data-theme="dark"] .ho-date-preview { background: rgba(21,128,61,0.22); border-color: #34D399; color: #A7F3D0; }
     html[data-theme="dark"] .ho-task-box, html[data-theme="dark"] .ho-item-card { background: #1E293B; border-color: #334155; }
     html[data-theme="dark"] .ho-chip, html[data-theme="dark"] .ho-reason-chip { background: #0F172A; border-color: #334155; color: #CBD5E1; }
+    /* ==================== STAGE 1: PERSONAL PRODUCTIVITY DASHBOARD ==================== */
+    .prod-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .prod-kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+    .prod-kpi-lbl { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .prod-kpi-val { font-size: 24px; font-weight: 900; color: var(--ink); line-height: 1.15; }
+    .prod-kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .prod-delta { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; margin-top: 5px; }
+    .prod-delta.up { background: #DCFCE7; color: #166534; }
+    .prod-delta.down { background: #FEE2E2; color: #991B1B; }
+    .prod-delta.flat { background: #F1F5F9; color: #475569; }
+    .prod-debrief-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .prod-debrief-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+    .prod-debrief-box.well { border-left: 4px solid #16A34A; }
+    .prod-debrief-box.warn { border-left: 4px solid #DC2626; }
+    .prod-debrief-title { font-size: 13.5px; font-weight: 800; margin-bottom: 8px; color: var(--ink); }
+    .prod-debrief-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--ink); }
+    .prod-debrief-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .prod-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+    .prod-pill.done { background: #DCFCE7; color: #166534; }
+    .prod-pill.wait { background: #EFF6FF; color: #1D4ED8; }
+    .prod-pill.over { background: #FEE2E2; color: #991B1B; }
+    .prod-pill.off  { background: #F1F5F9; color: #475569; }
+    .prod-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .prod-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .prod-table th, .prod-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    .prod-table th { font-size: 11.5px; font-weight: 800; color: var(--muted); background: rgba(148,163,184,0.08); white-space: nowrap; }
+    .prod-team-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .prod-team-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 12.5px; }
+    .prod-team-row:last-child { border-bottom: none; }
+    @media (max-width: 820px) {
+      .prod-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .prod-debrief-grid, .prod-team-split { grid-template-columns: 1fr; }
+    }
   </style>
   <script>
     (function(){
@@ -3251,8 +3284,9 @@
 
       <nav class="nav-bar">
         <div class="sidebar-group-lbl">ប្រតិបត្តិការណ៍</div>
+        <button id="navProductivity" class="nav-tab active" onclick="switchMainView('productivity')" title="ផលិតភាពប្រចាំថ្ងៃ (ថ្ងៃនេះ vs ម្សិលមិញ)"><span class="nav-ico">📈</span><span class="nav-txt">ផលិតភាព</span><span class="nav-chev">›</span></button>
         <button id="navDashboard" class="nav-tab hidden" onclick="switchMainView('dashboard')" title="ផ្ទាំងគ្រប់គ្រង"><span class="nav-ico">📊</span><span class="nav-txt">ផ្ទាំងគ្រប់គ្រង</span><span class="nav-chev">›</span></button>
-        <button id="navAttendance" class="nav-tab active" onclick="switchMainView('attendance')" title="ស្រង់វត្តមាន"><span class="nav-ico">📋</span><span class="nav-txt">ស្រង់វត្តមាន</span><span class="nav-chev">›</span></button>
+        <button id="navAttendance" class="nav-tab" onclick="switchMainView('attendance')" title="ស្រង់វត្តមាន"><span class="nav-ico">📋</span><span class="nav-txt">ស្រង់វត្តមាន</span><span class="nav-chev">›</span></button>
         <button id="navScores" class="nav-tab hidden" onclick="switchMainView('scores')" title="បញ្ចូលពិន្ទុ"><span class="nav-ico">📝</span><span class="nav-txt">បញ្ចូលពិន្ទុ</span><span class="nav-chev">›</span></button>
         <button id="navMyReports" class="nav-tab hidden" onclick="switchMainView('myReports')" title="របាយការណ៍ខ្ញុំ"><span class="nav-ico">📊</span><span class="nav-txt">របាយការណ៍ខ្ញុំ</span><span class="nav-chev">›</span></button>
         <button id="navHandover" class="nav-tab" onclick="switchMainView('handover')" title="ផ្ទេរភារកិច្ចបណ្ដោះអាសន្ន"><span class="nav-ico">🤝</span><span class="nav-txt">ផ្ទេរភារកិច្ច</span><span id="navHandoverBadge" class="nav-badge-red hidden">0</span><span class="nav-chev">›</span></button>
@@ -3345,6 +3379,45 @@
           <button id="repHubBtnResults" type="button" class="rep-hub-btn" onclick="switchMainView('results')">🏆 លទ្ធផល</button>
         </div>
       </div>
+
+    <!-- VIEW P1: PERSONAL PRODUCTIVITY DASHBOARD (STAGE 1 — TODAY VS YESTERDAY) -->
+    <div id="productivitySection" class="container hidden">
+      <div class="dash-hero">
+        <div>
+          <div class="dash-hero-title">
+            📈 ផលិតភាពប្រចាំថ្ងៃ
+            <span class="dash-live-pill"><span class="dash-live-dot"></span>ថ្ងៃនេះ vs ម្សិលមិញ</span>
+          </div>
+          <div id="prodHeroSub" class="dash-hero-sub">កំពុងផ្ទុកទិន្នន័យផលិតភាព...</div>
+        </div>
+        <div class="dash-hero-ctrl">
+          <button id="btnProdGoAtt" type="button" class="btn btn-green btn-sm" onclick="switchMainView('attendance')">📋 ស្រង់វត្តមានឥឡូវ</button>
+          <button id="btnProdRefresh" type="button" class="btn btn-outline btn-sm" onclick="refreshProductivityNow()">🔄 ផ្ទុកឡើងវិញ</button>
+        </div>
+      </div>
+
+      <div id="prodBodyWrap">
+        <div class="dash-card">
+          <div class="loader loader-anim">សូមរងចាំ</div>
+        </div>
+      </div>
+
+      <!-- Persistent Team Comparison Card (Owner & Admin ONLY; keeps search cursor intact while typing & during 60s poll!) -->
+      <div id="prodTeamCard" class="dash-card hidden">
+        <div id="prodTeamHeaderWrap"></div>
+        <div id="prodTeamSplitWrap" class="prod-team-split"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+          <input id="inpProdTeamSearch" type="text" autocomplete="off" placeholder="🔍 ស្វែងរកឈ្មោះ..." oninput="setProdTeamSearch_(this.value)" style="flex:1;min-width:160px;max-width:260px;padding:6px 10px;border-radius:10px;border:1px solid var(--border);font-size:12.5px;">
+          <div id="prodTeamFilterBtns" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
+        </div>
+        <div class="prod-table-wrap">
+          <table class="prod-table">
+            <thead><tr><th>ឈ្មោះ</th><th>ថ្ងៃនេះ (ត្រឹមម៉ោងនេះ)</th><th>ម្សិលមិញ (ម៉ោងដូចគ្នា)</th><th>ប្រៀបធៀប</th><th>រង់ចាំ / ហួសម៉ោង</th></tr></thead>
+            <tbody id="prodTeamTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
 
     <!-- VIEW 0: LIVE EXECUTIVE PRINCIPAL DASHBOARD (ADMIN LANDING) -->
     <div id="dashboardSection" class="container hidden">
@@ -5659,8 +5732,9 @@
 
     <!-- MOBILE BOTTOM TAB BAR (< 960px — One-Handed Quick Navigation) -->
     <nav id="mobileBottomNav" class="mobile-bottom-nav">
+      <button id="mNavProductivity" type="button" class="mob-tab active" onclick="switchMainView('productivity')"><span class="mob-ico">📈</span><span>ផលិតភាព</span></button>
+      <button id="mNavAttendance" type="button" class="mob-tab" onclick="switchMainView('attendance')"><span class="mob-ico">📋</span><span>វត្តមាន</span></button>
       <button id="mNavDashboard" type="button" class="mob-tab hidden" onclick="switchMainView('dashboard')"><span class="mob-ico">📊</span><span>ផ្ទាំងមេ</span></button>
-      <button id="mNavAttendance" type="button" class="mob-tab active" onclick="switchMainView('attendance')"><span class="mob-ico">📋</span><span>វត្តមាន</span></button>
       <button id="mNavScores" type="button" class="mob-tab hidden" onclick="switchMainView('scores')"><span class="mob-ico">📝</span><span>ពិន្ទុ</span></button>
       <button id="mNavMyReports" type="button" class="mob-tab hidden" onclick="switchMainView('myReports')"><span class="mob-ico">📊</span><span>របាយការណ៍</span></button>
       <button id="mNavReports" type="button" class="mob-tab hidden" onclick="switchMainView('reports')"><span class="mob-ico">🏛️</span><span>របាយការណ៍</span></button>
@@ -6554,19 +6628,20 @@
       document.getElementById("myRepYear").value = yNow;
 
       var allowedViews = isAdmin
-        ? ["dashboard", "attendance", "scores", "reports", "alerts", "results", "admin"]
-        : [];
+        ? ["productivity", "dashboard", "attendance", "scores", "reports", "alerts", "results", "admin"]
+        : ["productivity"];
       if (!isAdmin) {
         if (canViewDash) allowedViews.push("dashboard");
         if (hasAttTasks) allowedViews.push("attendance");
         if (STATE.schoolTargets.length > 0) allowedViews.push("scores");
         if (STATE.targets.length > 0) allowedViews.push("myReports");
-        if (allowedViews.length === 0) allowedViews.push("attendance");
       }
-      var defaultHome = (isAdmin || (!hasAttTasks && canViewDash)) ? "dashboard" : "attendance";
+      var btnProdAtt = document.getElementById("btnProdGoAtt");
+      if (btnProdAtt) btnProdAtt.classList.toggle("hidden", !hasAttTasks);
+      var defaultHome = "productivity";
       var startView = (initialView && allowedViews.indexOf(initialView) !== -1) ? initialView : defaultHome;
-      if (startView === "scores" && !isAdmin && STATE.schoolTargets.length === 0) startView = "attendance";
-      if (startView === "myReports" && (isAdmin || STATE.targets.length === 0)) startView = "attendance";
+      if (startView === "scores" && !isAdmin && STATE.schoolTargets.length === 0) startView = defaultHome;
+      if (startView === "myReports" && (isAdmin || STATE.targets.length === 0)) startView = defaultHome;
 
       var hasInitQr = !!(isAdmin && window.__INIT_QR__);
       if (hasInitQr) startView = "reports";
@@ -6987,6 +7062,29 @@
         BANK_STATE.loadingOverview = false;
         BANK_STATE.lastError = "";
       }
+      if (typeof PRODUCTIVITY_STATE === "object" && PRODUCTIVITY_STATE) {
+        PRODUCTIVITY_STATE.data = null;
+        PRODUCTIVITY_STATE.loading = false;
+        PRODUCTIVITY_STATE.lastError = "";
+        PRODUCTIVITY_STATE.teamSearch = "";
+        PRODUCTIVITY_STATE.teamFilter = "ALL";
+        var pw = document.getElementById("prodBodyWrap");
+        if (pw) pw.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>';
+        var pBtn = document.getElementById("btnProdRefresh");
+        if (pBtn) { pBtn.disabled = false; pBtn.textContent = "🔄 ផ្ទុកឡើងវិញ"; }
+        if (typeof clearProdTeamDom_ === "function") {
+          clearProdTeamDom_();
+        } else {
+          var pCard = document.getElementById("prodTeamCard");
+          if (pCard) pCard.classList.add("hidden");
+          var pInp = document.getElementById("inpProdTeamSearch");
+          if (pInp) pInp.value = "";
+          ["prodTeamHeaderWrap", "prodTeamSplitWrap", "prodTeamFilterBtns", "prodTeamTableBody"].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.innerHTML = "";
+          });
+        }
+      }
     }
 
     function hydrateCachedStartupStyles_() {
@@ -7102,6 +7200,10 @@
       if (res.governance && res.governance.ok && typeof applyOwnerGovernanceRes_ === "function") {
         applyOwnerGovernanceRes_(res.governance);
       }
+      if (res.productivity && typeof applyProductivityRes_ === "function") {
+        if (res.productivity.ok) applyProductivityRes_(res.productivity);
+        else if (typeof applyProductivityError_ === "function") applyProductivityError_(res.productivity.error || "មិនអាចផ្ទុកផ្ទាំងផលិតភាពបានទេ");
+      }
     }
 
     function loadStartupBundle_() {
@@ -7113,11 +7215,18 @@
         .withSuccessHandler(function(res) {
           if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
           STARTUP_BUNDLE_STATE_.inFlightGen = 0;
-          if (!res) { scheduleStartupBundleRetryOnce_(myGen); return; }
+          if (!res) {
+            if (typeof applyProductivityError_ === "function") applyProductivityError_("មិនទទួលបានទិន្នន័យពីប្រព័ន្ធទេ");
+            scheduleStartupBundleRetryOnce_(myGen);
+            return;
+          }
           if (res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
           if (!res.ok) {
             if (isUnknownApiMethodError_(res)) runLegacyStartupFallbackOnce_(myGen);
-            else scheduleStartupBundleRetryOnce_(myGen);
+            else {
+              if (typeof applyProductivityError_ === "function") applyProductivityError_(res.error || "កំហុសបណ្ដោះអាសន្ន");
+              scheduleStartupBundleRetryOnce_(myGen);
+            }
             return;
           }
           applyBundleParts_(res);
@@ -7130,6 +7239,7 @@
             runLegacyStartupFallbackOnce_(myGen);
           } else {
             // Internet / transient error: retry the single bundle ONCE after 4s (do not switch to 6 legacy calls!)
+            if (typeof applyProductivityError_ === "function") applyProductivityError_((err && err.message) || "កំហុសតភ្ជាប់បណ្ដាញ");
             scheduleStartupBundleRetryOnce_(myGen);
           }
         })
@@ -8560,6 +8670,7 @@
       toggleMobileSidebar(false);
       if (STATE.token) syncTopUrlSessionHash(STATE.token, view);
       var VIEW_TITLES = {
+        productivity: "ផលិតភាពប្រចាំថ្ងៃ",
         dashboard: "ផ្ទាំងគ្រប់គ្រង",
         attendance: "ស្រង់វត្តមាន",
         scores: "បញ្ចូលពិន្ទុ",
@@ -8583,7 +8694,7 @@
       var hbAlt = document.getElementById("repHubBtnAlerts");  if (hbAlt) hbAlt.classList.toggle("active", view === "alerts");
       var hbRes = document.getElementById("repHubBtnResults"); if (hbRes) hbRes.classList.toggle("active", view === "results");
 
-      ["dashboard", "dataFlow", "attendance", "scores", "myReports", "handover", "reports", "alerts", "results", "bank", "admin", "userSettings"].forEach(function(v) {
+      ["productivity", "dashboard", "dataFlow", "attendance", "scores", "myReports", "handover", "reports", "alerts", "results", "bank", "admin", "userSettings"].forEach(function(v) {
         var cap = v.charAt(0).toUpperCase() + v.slice(1);
         var secEl = document.getElementById(v + "Section");
         var navEl = document.getElementById("nav" + cap);
@@ -8599,7 +8710,8 @@
       closeNotifCenter();
       if (view !== "reports") stopQrCameraScan();
 
-      if (view === "dashboard") loadLiveDashboard();
+      if (view === "productivity") renderProductivityView_();
+      else if (view === "dashboard") loadLiveDashboard();
       else if (view === "dataFlow") loadLiveDataFlow(false);
       else if (view === "attendance") loadCurrentTarget();
       else if (view === "scores") onScoreTargetChanged();
@@ -8672,6 +8784,460 @@
           }
         }
       }, 900);
+    }
+
+    // ==================== STAGE 1: PERSONAL PRODUCTIVITY DASHBOARD (TODAY VS YESTERDAY) ====================
+    var PRODUCTIVITY_STATE = {
+      data: null,
+      loading: false,
+      lastError: "",
+      teamSearch: "",
+      teamFilter: "ALL"
+    };
+
+    function applyProductivityRes_(res) {
+      if (!res || !res.ok || !res.personal) return;
+      PRODUCTIVITY_STATE.data = res;
+      PRODUCTIVITY_STATE.loading = false;
+      PRODUCTIVITY_STATE.lastError = "";
+
+      // Privacy rule: store ONLY the user's OWN numeric summary in localStorage (NO team list, NO other names, NO monk names, NO phones!)
+      try {
+        var p = res.personal;
+        var safeOwnCache = {
+          ok: true,
+          stage: 1,
+          cachedPreview: true,
+          asOfTime: res.asOfTime || "",
+          todayIso: res.todayIso || "",
+          todayKhmer: res.todayKhmer || "",
+          yesterdayIso: res.yesterdayIso || "",
+          yesterdayKhmer: res.yesterdayKhmer || "",
+          personal: {
+            displayName: p.displayName || "",
+            isOversight: !!p.isOversight,
+            today: {
+              isoDate: p.today ? p.today.isoDate : "",
+              khmerDate: p.today ? p.today.khmerDate : "",
+              khDay: p.today ? p.today.khDay : "",
+              isSilDay: !!(p.today && p.today.isSilDay),
+              onLeave: !!(p.today && p.today.onLeave),
+              leaveReason: "",
+              state: p.today ? p.today.state : "NO_DUTY",
+              rate: p.today ? p.today.rate : null,
+              done: p.today ? (p.today.done || 0) : 0,
+              due: p.today ? (p.today.due || 0) : 0,
+              totalScheduled: p.today ? (p.today.totalScheduled || 0) : 0,
+              waiting: p.today ? (p.today.waiting || 0) : 0,
+              overdue: p.today ? (p.today.overdue || 0) : 0,
+              onTimeCount: p.today ? (p.today.onTimeCount || 0) : 0,
+              onTimeRate: p.today ? p.today.onTimeRate : null,
+              handedOutCount: p.today ? (p.today.handedOutCount || 0) : 0,
+              handedOut: [],
+              oversightSubmits: p.today ? (p.today.oversightSubmits || 0) : 0
+            },
+            yesterday: {
+              isoDate: p.yesterday ? p.yesterday.isoDate : "",
+              khmerDate: p.yesterday ? p.yesterday.khmerDate : "",
+              khDay: p.yesterday ? p.yesterday.khDay : "",
+              isSilDay: !!(p.yesterday && p.yesterday.isSilDay),
+              onLeave: !!(p.yesterday && p.yesterday.onLeave),
+              state: p.yesterday ? p.yesterday.state : "NO_DUTY",
+              rate: p.yesterday ? p.yesterday.rate : null,
+              doneSameTime: p.yesterday ? (p.yesterday.doneSameTime || 0) : 0,
+              dueSameTime: p.yesterday ? (p.yesterday.dueSameTime || 0) : 0,
+              doneFullDay: p.yesterday ? (p.yesterday.doneFullDay || 0) : 0,
+              totalScheduled: p.yesterday ? (p.yesterday.totalScheduled || 0) : 0,
+              onTimeRate: p.yesterday ? p.yesterday.onTimeRate : null,
+              oversightSubmits: p.yesterday ? (p.yesterday.oversightSubmits || 0) : 0
+            },
+            rateDelta: p.rateDelta,
+            avgSpeedDeltaMin: p.avgSpeedDeltaMin,
+            wentWell: [],
+            needsAttention: [],
+            rows: []
+          },
+          team: null
+        };
+        swrSave("productivity_personal", safeOwnCache);
+      } catch (ignoreProdCache) {}
+
+      if (STATE.activeView === "productivity") renderProductivityView_();
+    }
+
+    function applyProductivityError_(msg) {
+      PRODUCTIVITY_STATE.loading = false;
+      PRODUCTIVITY_STATE.lastError = String(msg || "មិនអាចផ្ទុកផ្ទាំងផលិតភាពបានទេ");
+      if (STATE.activeView === "productivity") renderProductivityView_();
+    }
+
+    function refreshProductivityNow() {
+      if (!STATE.token || PRODUCTIVITY_STATE.loading) return;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      PRODUCTIVITY_STATE.loading = true;
+      PRODUCTIVITY_STATE.lastError = "";
+      var btn = document.getElementById("btnProdRefresh");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងផ្ទុក..."; }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          PRODUCTIVITY_STATE.loading = false;
+          if (btn) { btn.disabled = false; btn.textContent = "🔄 ផ្ទុកឡើងវិញ"; }
+          if (!res) { applyProductivityError_("មិនទទួលបានទិន្នន័យពីប្រព័ន្ធទេ"); return; }
+          if (res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res.ok) { applyProductivityError_(res.error || "មិនអាចផ្ទុកផ្ទាំងផលិតភាពបានទេ"); return; }
+          applyProductivityRes_(res);
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          PRODUCTIVITY_STATE.loading = false;
+          if (btn) { btn.disabled = false; btn.textContent = "🔄 ផ្ទុកឡើងវិញ"; }
+          applyProductivityError_((err && err.message) || "កំហុសតភ្ជាប់បណ្ដាញ");
+        })
+        .apiGetProductivityDashboard(STATE.token);
+    }
+
+    function openAttendanceTargetFromProd_(targetKey) {
+      var key = String(targetKey || "").trim();
+      if (key) {
+        var sel = document.getElementById("selTarget");
+        if (sel && sel.options) {
+          for (var i = 0; i < sel.options.length; i++) {
+            if (sel.options[i].value === key) {
+              sel.value = key;
+              break;
+            }
+          }
+        }
+      }
+      // Set target BEFORE switching view so switchMainView('attendance') loads ONLY the chosen duty once!
+      switchMainView("attendance");
+    }
+
+    function setProdTeamSearch_(val) {
+      PRODUCTIVITY_STATE.teamSearch = String(val || "").trim().toLowerCase();
+      renderProdTeamTableBody_();
+    }
+
+    function setProdTeamFilter_(flt) {
+      PRODUCTIVITY_STATE.teamFilter = flt || "ALL";
+      renderProdTeamFilterBtns_();
+      renderProdTeamTableBody_();
+    }
+
+    function clearProdTeamDom_() {
+      var pCard = document.getElementById("prodTeamCard");
+      if (pCard) pCard.classList.add("hidden");
+      var pInp = document.getElementById("inpProdTeamSearch");
+      if (pInp) pInp.value = "";
+      ["prodTeamHeaderWrap", "prodTeamSplitWrap", "prodTeamFilterBtns", "prodTeamTableBody"].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = "";
+      });
+    }
+
+    function renderProdTeamFilterBtns_() {
+      var fWrap = document.getElementById("prodTeamFilterBtns");
+      var d = PRODUCTIVITY_STATE.data;
+      if (!fWrap || !d || !d.team) return;
+      var tm = d.team;
+      var flt = PRODUCTIVITY_STATE.teamFilter || "ALL";
+      fWrap.innerHTML =
+        '<button type="button" class="btn ' + (flt === "ALL" ? 'btn-primary' : 'btn-outline') + ' btn-sm" onclick="setProdTeamFilter_(\'ALL\')">ទាំងអស់ (' + escapeHtml(toKhmer(tm.members.length)) + ')</button>' +
+        '<button type="button" class="btn ' + (flt === "OVERDUE" ? 'btn-danger' : 'btn-outline') + ' btn-sm" onclick="setProdTeamFilter_(\'OVERDUE\')">⚠️ មានវេនសល់ (' + escapeHtml(toKhmer(tm.overdueMembersCount || 0)) + ')</button>' +
+        '<button type="button" class="btn ' + (flt === "PERFECT" ? 'btn-green' : 'btn-outline') + ' btn-sm" onclick="setProdTeamFilter_(\'PERFECT\')">✅ 100% (' + escapeHtml(toKhmer(tm.perfectCount || 0)) + ')</button>';
+    }
+
+    function renderProdTeamTableBody_() {
+      var tbody = document.getElementById("prodTeamTableBody");
+      var d = PRODUCTIVITY_STATE.data;
+      if (!tbody || !d || !d.team || !Array.isArray(d.team.members)) return;
+      var q = PRODUCTIVITY_STATE.teamSearch || "";
+      var flt = PRODUCTIVITY_STATE.teamFilter || "ALL";
+      var filtered = d.team.members.filter(function(m) {
+        if (q && String(m.displayName || "").toLowerCase().indexOf(q) === -1) return false;
+        if (flt === "OVERDUE") return m.todayOverdue > 0;
+        if (flt === "PERFECT") return m.todayState === "ACTIVE" && m.todayRate === 100;
+        if (flt === "WAITING") return m.todayState === "WAITING" || m.todayState === "NO_DUTY";
+        return true;
+      });
+      var rowsHtml = "";
+      if (filtered.length === 0) {
+        rowsHtml = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">មិនមានលទ្ធផលត្រូវនឹងការស្វែងរកទេ</td></tr>';
+      } else {
+        for (var mi = 0; mi < filtered.length; mi++) {
+          var mb = filtered[mi];
+          var tdBadge = mb.todayState === "NO_DUTY"
+            ? '<span class="prod-pill off">' + (mb.onLeave ? '🚪 មានច្បាប់' : 'គ្មានភារកិច្ច') + '</span>'
+            : (mb.todayState === "WAITING"
+                ? '<span class="prod-pill wait">⏳ រង់ចាំ (' + escapeHtml(toKhmer(mb.todayWaiting)) + ')</span>'
+                : ('<span class="prod-pill ' + (mb.todayRate === 100 ? 'done' : (mb.todayOverdue > 0 ? 'over' : 'wait')) + '">' + escapeHtml(toKhmer(mb.todayRate)) + '% (' + escapeHtml(toKhmer(mb.todayDone)) + '/' + escapeHtml(toKhmer(mb.todayDue)) + ')</span>'));
+          var ydBadge = mb.yestState === "NO_DATA"
+            ? '<span class="prod-pill off">គ្មានទិន្នន័យ</span>'
+            : (mb.yestState === "NO_DUTY"
+                ? '<span class="prod-pill off">គ្មានភារកិច្ច</span>'
+                : (mb.yestState === "WAITING"
+                    ? '<span class="prod-pill wait">⏳ រង់ចាំ</span>'
+                    : ('<span class="prod-pill off">' + escapeHtml(toKhmer(mb.yestRate)) + '% (' + escapeHtml(toKhmer(mb.yestDoneSameTime)) + '/' + escapeHtml(toKhmer(mb.yestDueSameTime)) + ')</span>')));
+          var remTxt = [];
+          if (mb.todayWaiting > 0) remTxt.push("⏳ រង់ចាំ " + toKhmer(mb.todayWaiting));
+          if (mb.todayOverdue > 0) remTxt.push("⚠️ ហួស " + toKhmer(mb.todayOverdue));
+          if (mb.handedOutCount > 0) remTxt.push("🤝 ផ្ទេរ " + toKhmer(mb.handedOutCount));
+          rowsHtml += '<tr>' +
+            '<td><b>' + escapeHtml(mb.displayName) + '</b></td>' +
+            '<td>' + tdBadge + '</td>' +
+            '<td>' + ydBadge + '</td>' +
+            '<td>' + fmtProdDeltaBadge_(mb.rateDelta, "%") + '</td>' +
+            '<td style="font-size:12px;">' + escapeHtml(remTxt.length ? remTxt.join(" • ") : "✅ រួចរាល់") + '</td>' +
+          '</tr>';
+        }
+      }
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function fmtProdStateValue_(dayObj) {
+      if (!dayObj) return "គ្មានភារកិច្ច";
+      if (dayObj.state === "NO_DATA") return "គ្មានទិន្នន័យ";
+      if (dayObj.state === "NO_DUTY") return "គ្មានភារកិច្ច";
+      if (dayObj.state === "WAITING") return "រង់ចាំដល់ម៉ោង";
+      return toKhmer(dayObj.rate !== null && dayObj.rate !== undefined ? dayObj.rate : 0) + "%";
+    }
+
+    function fmtProdDeltaBadge_(delta, unitKh) {
+      if (delta === null || delta === undefined || isNaN(delta)) {
+        return '<span class="prod-delta flat">— គ្មានទិន្នន័យប្រៀបធៀប</span>';
+      }
+      if (delta > 0) return '<span class="prod-delta up">▲ +' + escapeHtml(toKhmer(delta)) + escapeHtml(unitKh || "%") + ' ល្អជាងម្សិលមិញ</span>';
+      if (delta < 0) return '<span class="prod-delta down">▼ ' + escapeHtml(toKhmer(delta)) + escapeHtml(unitKh || "%") + ' ទាបជាងម្សិលមិញ</span>';
+      return '<span class="prod-delta flat">= ស្មើម្សិលមិញ</span>';
+    }
+
+    function fmtProdRowStatusPill_(status, timeStr, byWhoOpt) {
+      var t = timeStr ? (" " + escapeHtml(timeStr)) : "";
+      var byTag = byWhoOpt ? (' <span style="font-size:11px;color:var(--muted);">(ដោយ ' + escapeHtml(byWhoOpt) + ')</span>') : '';
+      if (status === "DONE") return '<span class="prod-pill done">✅ រួចរាល់' + t + '</span>' + byTag;
+      if (status === "SUBMITTED_LATE") return '<span class="prod-pill over">⚠️ បញ្ជូនយឺត' + t + '</span>' + byTag;
+      if (status === "DONE_LATER") return '<span class="prod-pill off">✅ ក្រោយម៉ោងនេះ' + t + '</span>' + byTag;
+      if (status === "WAITING") return '<span class="prod-pill wait">⏳ រង់ចាំដល់ម៉ោង</span>';
+      if (status === "OVERDUE") return '<span class="prod-pill over">⚠️ មិនទាន់បញ្ជូន</span>';
+      if (status === "LEAVE") return '<span class="prod-pill off">🚪 មានច្បាប់</span>';
+      if (status === "NO_DATA") return '<span class="prod-pill off">— គ្មានទិន្នន័យ</span>';
+      return '<span class="prod-pill off">— គ្មានភារកិច្ច</span>';
+    }
+
+    function renderProductivityView_() {
+      var wrap = document.getElementById("prodBodyWrap");
+      var subEl = document.getElementById("prodHeroSub");
+      if (!wrap) return;
+
+      // Instant non-blocking own-numbers preview from localStorage while startup bundle is in flight
+      if (!PRODUCTIVITY_STATE.data) {
+        var cachedOwn = swrLoad("productivity_personal", 600000);
+        if (cachedOwn && cachedOwn.ok && cachedOwn.personal) {
+          PRODUCTIVITY_STATE.data = cachedOwn;
+        }
+      }
+
+      var hasAtt = !!(STATE.user && (STATE.user.role === "ADMIN" || (STATE.targets && STATE.targets.length > 0)));
+      var btnGoAtt = document.getElementById("btnProdGoAtt");
+      if (btnGoAtt) btnGoAtt.classList.toggle("hidden", !hasAtt);
+
+      var d = PRODUCTIVITY_STATE.data;
+      if (!d || !d.personal) {
+        clearProdTeamDom_();
+        if (PRODUCTIVITY_STATE.lastError) {
+          if (subEl) subEl.textContent = "មិនអាចផ្ទុកផ្ទាំងផលិតភាពបានទេ — ផ្នែកផ្សេងៗនៅតែប្រើបានធម្មតា";
+          wrap.innerHTML =
+            '<div class="dash-card"><div class="err-box">' +
+              '⚠️ ' + escapeHtml(PRODUCTIVITY_STATE.lastError) +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
+                '<button type="button" class="btn btn-outline btn-sm" onclick="refreshProductivityNow()">🔄 ព្យាយាមម្ដងទៀត</button>' +
+                (hasAtt ? '<button type="button" class="btn btn-green btn-sm" onclick="switchMainView(\'attendance\')">📋 ទៅស្រង់វត្តមានឥឡូវ</button>' : '') +
+              '</div>' +
+            '</div></div>';
+          return;
+        }
+        if (subEl) subEl.textContent = "កំពុងផ្ទុកទិន្នន័យផលិតភាពប្រចាំថ្ងៃ...";
+        wrap.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>';
+        return;
+      }
+
+      var p = d.personal;
+      var td = p.today || {};
+      var yd = p.yesterday || {};
+      if (subEl) {
+        subEl.textContent = "ថ្ងៃនេះ៖ " + (d.todayKhmer || d.todayIso || "") +
+          " • ប្រៀបធៀបនឹងម្សិលមិញ (" + (d.yesterdayKhmer || d.yesterdayIso || "") + ") ត្រឹមម៉ោង " + (d.asOfTime || "") +
+          (d.cachedPreview ? " (កំពុងធ្វើបច្ចុប្បន្នភាព...)" : "");
+      }
+
+      var html = "";
+      if (PRODUCTIVITY_STATE.lastError) {
+        html += '<div style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<span>⚠️ មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ៖ ' + escapeHtml(PRODUCTIVITY_STATE.lastError) + '</span>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="refreshProductivityNow()">🔄 ផ្ទុកឡើងវិញ</button>' +
+        '</div>';
+      }
+
+      // 1. Personal 4 KPI Cards
+      var kpi1Val = p.isOversight
+        ? (toKhmer(td.oversightSubmits || 0) + " វេន")
+        : fmtProdStateValue_(td);
+      var kpi1Sub = p.isOversight
+        ? ("បញ្ជូនផ្ទាល់ត្រឹមម៉ោងនេះ (ម្សិលមិញ៖ " + toKhmer(yd.oversightSubmits || 0) + " វេន)")
+        : (td.state === "ACTIVE"
+            ? ("សម្រេច " + toKhmer(td.done || 0) + "/" + toKhmer(td.due || 0) + " វេន • ម្សិលមិញម៉ោងដូចគ្នា៖ " + (yd.state === "ACTIVE" ? (toKhmer(yd.doneSameTime || 0) + "/" + toKhmer(yd.dueSameTime || 0) + " (" + toKhmer(yd.rate) + "%)") : fmtProdStateValue_(yd)))
+            : (td.state === "WAITING"
+                ? ("មាន " + toKhmer(td.waiting || 0) + " វេនរង់ចាំដល់ម៉ោង")
+                : (td.onLeave ? ("មានច្បាប់៖ " + (td.leaveReason || "ឈប់សម្រាក")) : (td.isSilDay ? "ថ្ងៃសីល (គ្មានម៉ោងរៀន)" : "គ្មានភារកិច្ចកំណត់សម្រាប់ថ្ងៃនេះ"))));
+
+      var kpi2Val = (td.onTimeRate !== null && td.onTimeRate !== undefined) ? (toKhmer(td.onTimeRate) + "%") : "—";
+      var kpi2Sub = (td.done > 0)
+        ? ("ទាន់ពេល " + toKhmer(td.onTimeCount || 0) + "/" + toKhmer(td.done || 0) + " វេន")
+        : "មិនទាន់មានវេនបានបញ្ជូន";
+      var speedBadge = (p.avgSpeedDeltaMin !== null && p.avgSpeedDeltaMin !== undefined)
+        ? (p.avgSpeedDeltaMin > 0
+            ? '<span class="prod-delta up">⚡ លឿនជាងម្សិលមិញ ' + escapeHtml(toKhmer(p.avgSpeedDeltaMin)) + ' នាទី</span>'
+            : (p.avgSpeedDeltaMin < 0
+                ? '<span class="prod-delta down">🐢 យឺតជាងម្សិលមិញ ' + escapeHtml(toKhmer(Math.abs(p.avgSpeedDeltaMin))) + ' នាទី</span>'
+                : '<span class="prod-delta flat">= ម៉ោងប្រហែលម្សិលមិញ</span>'))
+        : '<span class="prod-delta flat">— ប្រៀបធៀបពេលវេលា</span>';
+
+      var kpi3Val = toKhmer(td.waiting || 0) + " រង់ចាំ";
+      var kpi3Sub = (td.overdue > 0)
+        ? ("⚠️ មិនទាន់បញ្ជូន (ហួសម៉ោង)៖ " + toKhmer(td.overdue) + " វេន")
+        : "✅ គ្មានវេនហួសម៉ោងទេ";
+
+      var kpi4Val = td.isSilDay ? "🪷 ថ្ងៃសីល" : (td.onLeave ? "🚪 មានច្បាប់" : (td.handedOutCount > 0 ? ("🤝 ផ្ទេរ " + toKhmer(td.handedOutCount)) : ("📅 " + (td.khDay || ""))));
+      var kpi4Sub = (td.handedOutCount > 0)
+        ? ("បានផ្ទេរភារកិច្ច " + toKhmer(td.handedOutCount) + " វេន (មិនកាត់ពិន្ទុ)")
+        : ("ភារកិច្ចសរុបថ្ងៃនេះ៖ " + toKhmer(td.totalScheduled || 0) + " វេន • ម្សិលមិញពេញថ្ងៃ៖ " + toKhmer(yd.doneFullDay || 0) + "/" + toKhmer(yd.totalScheduled || 0));
+
+      html += '<div class="prod-kpi-grid">' +
+        '<div class="prod-kpi-card"><div class="prod-kpi-lbl">✅ ការងារសម្រេច (ត្រឹមម៉ោង ' + escapeHtml(d.asOfTime || "") + ')</div><div class="prod-kpi-val">' + escapeHtml(kpi1Val) + '</div><div class="prod-kpi-sub">' + escapeHtml(kpi1Sub) + '</div>' + (p.isOversight ? '' : fmtProdDeltaBadge_(p.rateDelta, "%")) + '</div>' +
+        '<div class="prod-kpi-card"><div class="prod-kpi-lbl">⏱️ ភាពទាន់ពេលកំណត់</div><div class="prod-kpi-val">' + escapeHtml(kpi2Val) + '</div><div class="prod-kpi-sub">' + escapeHtml(kpi2Sub) + '</div>' + speedBadge + '</div>' +
+        '<div class="prod-kpi-card"><div class="prod-kpi-lbl">⏳ រង់ចាំ &amp; មិនទាន់បញ្ជូន</div><div class="prod-kpi-val">' + escapeHtml(kpi3Val) + '</div><div class="prod-kpi-sub" style="' + (td.overdue > 0 ? 'color:#DC2626;font-weight:700;' : 'color:#166534;font-weight:700;') + '">' + escapeHtml(kpi3Sub) + '</div></div>' +
+        '<div class="prod-kpi-card"><div class="prod-kpi-lbl">📌 ស្ថានភាពថ្ងៃនេះ</div><div class="prod-kpi-val" style="font-size:20px;">' + escapeHtml(kpi4Val) + '</div><div class="prod-kpi-sub">' + escapeHtml(kpi4Sub) + '</div></div>' +
+      '</div>';
+
+      // 2. Daily Coaching Debrief (What Went Well vs Needs Attention)
+      if (!d.cachedPreview) {
+        var wellList = Array.isArray(p.wentWell) ? p.wentWell : [];
+        var warnList = Array.isArray(p.needsAttention) ? p.needsAttention : [];
+        html += '<div class="prod-debrief-grid">' +
+          '<div class="prod-debrief-box well">' +
+            '<div class="prod-debrief-title">✅ អ្វីដែលធ្វើបានល្អថ្ងៃនេះ (Went Well)</div>' +
+            '<ul class="prod-debrief-list">' +
+              (wellList.length > 0
+                ? wellList.map(function(txt) { return '<li class="prod-debrief-item"><span>• ' + escapeHtml(txt) + '</span></li>'; }).join("")
+                : '<li class="prod-debrief-item" style="color:var(--muted);">កំពុងចាប់ផ្ដើមថ្ងៃថ្មី — សូមបន្តការងារឱ្យបានល្អ!</li>') +
+            '</ul>' +
+          '</div>' +
+          '<div class="prod-debrief-box warn">' +
+            '<div class="prod-debrief-title">⚠️ អ្វីដែលត្រូវកែលម្អ / នៅសល់ (Needs Attention)</div>' +
+            '<ul class="prod-debrief-list">' +
+              (warnList.length > 0
+                ? warnList.map(function(wObj, wi) {
+                    var btnJump = (wObj.targetKey && hasAtt)
+                      ? ('<button type="button" class="btn btn-green btn-sm" style="padding:3px 9px;font-size:11.5px;" onclick="openAttendanceTargetFromProd_(PRODUCTIVITY_STATE.data.personal.needsAttention[' + wi + '].targetKey)">📋 ស្រង់ឥឡូវ →</button>')
+                      : '';
+                    return '<li class="prod-debrief-item"><span>• ' + escapeHtml(wObj.text || "") + '</span>' + btnJump + '</li>';
+                  }).join("")
+                : '<li class="prod-debrief-item" style="color:#166534;font-weight:700;">🎉 ល្អណាស់! គ្មានភារកិច្ចយឺត ឬខកខានទេ</li>') +
+            '</ul>' +
+          '</div>' +
+        '</div>';
+      }
+
+      // 3. Personal Duty-by-Duty Comparison Table (Today vs Yesterday)
+      var rows = Array.isArray(p.rows) ? p.rows : [];
+      if (!p.isOversight) {
+        html += '<div class="dash-card" style="margin-bottom:12px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<h3 style="margin:0;font-size:14.5px;">📋 ប្រៀបធៀបតាមភារកិច្ចរបស់ខ្ញុំ (ម្សិលមិញ ⇄ ថ្ងៃនេះ)</h3>' +
+            '<span style="font-size:11.5px;color:var(--muted);">វេនដែលមិនទាន់ដល់ម៉ោង បង្ហាញជា «រង់ចាំ» (មិនរាប់ថាខកខានទេ)</span>' +
+          '</div>';
+        if (rows.length === 0) {
+          html += '<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px;">' +
+            escapeHtml(td.handedOutCount > 0 ? "ភារកិច្ចរបស់អ្នកត្រូវបានផ្ទេរឱ្យអ្នកជំនួសរួចរាល់សម្រាប់ថ្ងៃនេះ។" : "គ្មានភារកិច្ចកំណត់សម្រាប់ថ្ងៃនេះទេ។") +
+          '</div>';
+        } else {
+          html += '<div class="prod-table-wrap"><table class="prod-table">' +
+            '<thead><tr><th>ភារកិច្ច</th><th>ម៉ោងកំណត់</th><th>ម្សិលមិញ (ត្រឹមម៉ោងដូចគ្នា)</th><th>ថ្ងៃនេះ</th><th>សកម្មភាព</th></tr></thead><tbody>';
+          for (var ri = 0; ri < rows.length; ri++) {
+            var r = rows[ri];
+            var hoTag = r.isHandover ? (' <span class="prod-pill wait">🤝 ជំនួស ' + escapeHtml(r.handoverFromName || "") + '</span>') : '';
+            var dupNote = (r.todaySubmits > 1) ? (' <span style="font-size:11px;color:var(--muted);">(បញ្ជូន ' + escapeHtml(toKhmer(r.todaySubmits)) + ' ដង • រាប់ ១ វេន)</span>') : '';
+            var actBtn = (hasAtt && r.todayStatus !== "LEAVE")
+              ? ('<button type="button" class="btn ' + (r.todayStatus === "OVERDUE" ? 'btn-green' : 'btn-outline') + ' btn-sm" style="padding:4px 9px;font-size:11.5px;" onclick="openAttendanceTargetFromProd_(PRODUCTIVITY_STATE.data.personal.rows[' + ri + '].key)">' + (r.todayStatus === "DONE" ? '👁️ មើល' : '📋 ស្រង់→') + '</button>')
+              : '—';
+            html += '<tr>' +
+              '<td><b>' + escapeHtml(r.label || r.key) + '</b>' + hoTag + dupNote + '</td>' +
+              '<td>' + escapeHtml(r.dueLabel || "—") + '</td>' +
+              '<td>' + fmtProdRowStatusPill_(r.yestStatus, r.yestTime, r.yestSubmittedByName) + '</td>' +
+              '<td>' + fmtProdRowStatusPill_(r.todayStatus, r.todayTime, r.submittedByName) + '</td>' +
+              '<td>' + actBtn + '</td>' +
+            '</tr>';
+          }
+          html += '</tbody></table></div>';
+        }
+        if (Array.isArray(td.handedOut) && td.handedOut.length > 0) {
+          html += '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(59,130,246,0.08);font-size:12px;color:var(--ink);">' +
+            '🤝 <b>ភារកិច្ចដែលបានផ្ទេរចេញថ្ងៃនេះ (មិនប៉ះពាល់ពិន្ទុ)៖</b> ' +
+            td.handedOut.map(function(ho) { return escapeHtml(ho.label) + ' → ' + escapeHtml(ho.toName); }).join(" • ") +
+          '</div>';
+        }
+        html += '</div>';
+      }
+
+      wrap.innerHTML = html;
+
+      // 4. Owner & Admin ONLY: Persistent Team Comparison Card (updates ONLY header/split/tbody — NEVER touches #inpProdTeamSearch!)
+      var teamCard = document.getElementById("prodTeamCard");
+      if (teamCard) {
+        if (d.team && Array.isArray(d.team.members)) {
+          var tm = d.team;
+          var tmRateTxt = (tm.todayRate !== null && tm.todayRate !== undefined) ? (toKhmer(tm.todayRate) + "%") : "គ្មានភារកិច្ច";
+          var tmYestTxt = (tm.yestRate !== null && tm.yestRate !== undefined) ? (toKhmer(tm.yestRate) + "%") : "—";
+          var hWrap = document.getElementById("prodTeamHeaderWrap");
+          if (hWrap) {
+            hWrap.innerHTML =
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
+                '<div>' +
+                  '<h3 style="margin:0;font-size:15px;">👑 ប្រៀបធៀបផលិតភាពក្រុមការងារ (ថ្ងៃនេះ vs ម្សិលមិញ ត្រឹមម៉ោង ' + escapeHtml(d.asOfTime || "") + ')</h3>' +
+                  '<div style="font-size:12px;color:var(--muted);margin-top:2px;">រួមក្រុម៖ <b>' + escapeHtml(tmRateTxt) + '</b> (' + escapeHtml(toKhmer(tm.totalDoneToday || 0)) + '/' + escapeHtml(toKhmer(tm.totalDueToday || 0)) + ' វេន) • ម្សិលមិញ៖ <b>' + escapeHtml(tmYestTxt) + '</b> • សម្រេច 100%៖ ' + escapeHtml(toKhmer(tm.perfectCount || 0)) + ' នាក់ • មានវេនហួសម៉ោង៖ ' + escapeHtml(toKhmer(tm.overdueMembersCount || 0)) + ' នាក់</div>' +
+                '</div>' +
+                '<div>' + fmtProdDeltaBadge_(tm.rateDelta, "%") + '</div>' +
+              '</div>';
+          }
+          var sWrap = document.getElementById("prodTeamSplitWrap");
+          if (sWrap) {
+            sWrap.innerHTML =
+              '<div class="prod-debrief-box well">' +
+                '<div class="prod-debrief-title">🌟 ល្អបំផុត / រីកចម្រើន (គួរលើកទឹកចិត្ត)</div>' +
+                ((tm.topImproved && tm.topImproved.length > 0)
+                  ? tm.topImproved.map(function(m) {
+                      return '<div class="prod-team-row"><span><b>' + escapeHtml(m.displayName) + '</b></span><span><span class="prod-pill done">' + escapeHtml(toKhmer(m.todayRate)) + '%</span> ' + (m.rateDelta !== null && m.rateDelta > 0 ? '<span class="prod-delta up">▲ +' + escapeHtml(toKhmer(m.rateDelta)) + '%</span>' : '') + '</span></div>';
+                    }).join("")
+                  : '<div style="font-size:12px;color:var(--muted);">មិនទាន់មានទិន្នន័យគ្រប់គ្រាន់</div>') +
+              '</div>' +
+              '<div class="prod-debrief-box warn">' +
+                '<div class="prod-debrief-title">🚨 ត្រូវយកចិត្តទុកដាក់ / សួរនាំជួយ</div>' +
+                ((tm.needsSupport && tm.needsSupport.length > 0)
+                  ? tm.needsSupport.map(function(m) {
+                      var rTxt = (m.todayRate !== null && m.todayRate !== undefined) ? (toKhmer(m.todayRate) + "%") : "—";
+                      return '<div class="prod-team-row"><span><b>' + escapeHtml(m.displayName) + '</b></span><span><span class="prod-pill over">' + escapeHtml(rTxt) + (m.todayOverdue > 0 ? (' • សល់ ' + escapeHtml(toKhmer(m.todayOverdue))) : '') + '</span></span></div>';
+                    }).join("")
+                  : '<div style="font-size:12px;color:#166534;font-weight:700;">✅ ក្រុមការងារទាំងអស់ដំណើរការល្អ!</div>') +
+              '</div>';
+          }
+          renderProdTeamFilterBtns_();
+          renderProdTeamTableBody_();
+          teamCard.classList.remove("hidden");
+        } else {
+          clearProdTeamDom_();
+        }
+      }
     }
 
     // ==================== LIVE EXECUTIVE PRINCIPAL COMMAND DASHBOARD ====================
