@@ -3290,6 +3290,9 @@
         <button id="navScores" class="nav-tab hidden" onclick="switchMainView('scores')" title="បញ្ចូលពិន្ទុ"><span class="nav-ico">📝</span><span class="nav-txt">បញ្ចូលពិន្ទុ</span><span class="nav-chev">›</span></button>
         <button id="navMyReports" class="nav-tab hidden" onclick="switchMainView('myReports')" title="របាយការណ៍ខ្ញុំ"><span class="nav-ico">📊</span><span class="nav-txt">របាយការណ៍ខ្ញុំ</span><span class="nav-chev">›</span></button>
         <button id="navHandover" class="nav-tab" onclick="switchMainView('handover')" title="ផ្ទេរភារកិច្ចបណ្ដោះអាសន្ន"><span class="nav-ico">🤝</span><span class="nav-txt">ផ្ទេរភារកិច្ច</span><span id="navHandoverBadge" class="nav-badge-red hidden">0</span><span class="nav-chev">›</span></button>
+        <button id="navTasks" class="nav-tab hidden" onclick="switchMainView('tasks')" title="គ្រប់គ្រងភារកិច្ច (ផ្តល់ / ដកវិញ)"><span class="nav-ico">📌</span><span class="nav-txt">ភារកិច្ច</span><span id="navTasksBadge" class="nav-badge-red hidden">0</span><span class="nav-chev">›</span></button>
+        <button id="navMyArea" class="nav-tab hidden" onclick="switchMainView('myArea')" title="តំបន់របស់ខ្ញុំ (ដាស់សង្ឃ • តាមដានកុដិ)"><span class="nav-ico">🏘️</span><span class="nav-txt">តំបន់របស់ខ្ញុំ</span><span class="nav-chev">›</span></button>
+        <button id="navAreasSetup" class="nav-tab hidden" onclick="switchMainView('areasSetup')" title="រៀបចំតំបន់ កុដិ និងមេតំបន់"><span class="nav-ico">🗺️</span><span class="nav-txt">តំបន់ និង កុដិ</span><span class="nav-chev">›</span></button>
 
         <div id="sbAdminDivider" class="sidebar-divider hidden"></div>
         <div id="sbAdminGroupLbl" class="sidebar-group-lbl hidden">របាយការណ៍ &amp; តាមដាន</div>
@@ -3402,6 +3405,9 @@
         </div>
       </div>
 
+      <!-- Part B: User's Custom Tasks Today (My Own Tasks — Done / Number / Text reporting) -->
+      <div id="prodMyCustomTasksWrap" class="hidden"></div>
+
       <!-- Persistent Team Comparison Card (Owner & Admin ONLY; keeps search cursor intact while typing & during 60s poll!) -->
       <div id="prodTeamCard" class="dash-card hidden">
         <div id="prodTeamHeaderWrap"></div>
@@ -3416,6 +3422,82 @@
             <tbody id="prodTeamTableBody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- VIEW P2: PART B FLEXIBLE TASKS MANAGER (OWNER + DELEGATED ADMIN ONLY) -->
+    <div id="tasksSection" class="container hidden">
+      <div class="dash-hero">
+        <div>
+          <div class="dash-hero-title">
+            📌 គ្រប់គ្រងភារកិច្ច (ផ្តល់ &amp; ដកវិញ)
+            <span class="dash-live-pill"><span class="dash-live-dot"></span>ភ្លាមៗ</span>
+          </div>
+          <div id="tasksHeroSub" class="dash-hero-sub">ជ្រើសរើសមនុស្ស ផ្តល់ ឬដកភារកិច្ចណាមួយបានគ្រប់ពេលដោយមិនបាច់កែកូដ</div>
+        </div>
+        <div class="dash-hero-ctrl">
+          <button type="button" class="btn btn-green btn-sm" onclick="switchTasksSubTab_('give')">➕ ផ្តល់ភារកិច្ច</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadTasksManagerData_(true)">🔄 ផ្ទុកឡើងវិញ</button>
+        </div>
+      </div>
+
+      <div class="res-mode-bar" style="margin-bottom:10px;">
+        <button id="tasksTabPerson" type="button" class="res-mode-btn active" onclick="switchTasksSubTab_('person')">👤 តាមអ្នកប្រើ</button>
+        <button id="tasksTabGive" type="button" class="res-mode-btn" onclick="switchTasksSubTab_('give')">➕ ផ្តល់ភារកិច្ច</button>
+        <button id="tasksTabCustom" type="button" class="res-mode-btn" onclick="switchTasksSubTab_('custom')">📝 ភារកិច្ចផ្ទាល់ខ្លួន</button>
+        <button id="tasksTabSettings" type="button" class="res-mode-btn" onclick="switchTasksSubTab_('settings')">⏰ ម៉ោង &amp; សិទ្ធិ</button>
+        <button id="tasksTabHistory" type="button" class="res-mode-btn" onclick="switchTasksSubTab_('history')">📜 ប្រវត្តិ</button>
+      </div>
+
+      <div id="tasksBodyWrap">
+        <div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>
+      </div>
+    </div>
+
+    <!-- VIEW A1: LEADER AREA & WAKE-UP DASHBOARD ("តំបន់របស់ខ្ញុំ") -->
+    <div id="myAreaSection" class="container hidden">
+      <div class="dash-hero">
+        <div>
+          <div class="dash-hero-title">
+            🏘️ តំបន់របស់ខ្ញុំ
+            <span id="myAreaTempleAvgBadge" class="dash-live-pill hidden">🏛️ មធ្យមភាគវត្ត —</span>
+          </div>
+          <div id="myAreaHeroSub" class="dash-hero-sub">តាមដានការដាស់សង្ឃ និងកុដិក្នុងតំបន់របស់អ្នក</div>
+        </div>
+        <div class="dash-hero-ctrl">
+          <select id="selMyAreaPick" class="hidden" onchange="onMyAreaSelectChange_(this.value)" style="padding:6px 10px;border-radius:10px;border:1px solid var(--border);font-size:12.5px;"></select>
+          <input id="inpMyAreaDate" type="date" onchange="loadMyAreaDashboard_(true)" style="padding:5px 8px;border-radius:10px;border:1px solid var(--border);font-size:12.5px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadMyAreaDashboard_(true)">🔄 ផ្ទុកឡើងវិញ</button>
+        </div>
+      </div>
+      <div id="myAreaBodyWrap">
+        <div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>
+      </div>
+    </div>
+
+    <!-- VIEW A2: OWNER / ALLOWED ADMIN SETUP ("តំបន់ និង កុដិ") -->
+    <div id="areasSetupSection" class="container hidden">
+      <div class="dash-hero">
+        <div>
+          <div class="dash-hero-title">
+            🗺️ តំបន់ និង កុដិ
+            <span class="dash-live-pill"><span class="dash-live-dot"></span>បត់បែន ១០០%</span>
+          </div>
+          <div id="areasSetupHeroSub" class="dash-hero-sub">បង្កើតតំបន់ រៀបចំកុដិ ភ្ជាប់អក្ខរាវិរុទ្ធ កំណត់មេតំបន់ និងសិទ្ធិទាំងអស់ពីទូរស័ព្ទ</div>
+        </div>
+        <div class="dash-hero-ctrl">
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadAreasSetupData_(true)">🔄 ផ្ទុកឡើងវិញ</button>
+        </div>
+      </div>
+      <div class="res-mode-bar" style="margin-bottom:10px;">
+        <button id="areaTabAreas" type="button" class="res-mode-btn active" onclick="switchAreasSetupTab_('areas')">🗺️ តំបន់</button>
+        <button id="areaTabHouses" type="button" class="res-mode-btn" onclick="switchAreasSetupTab_('houses')">🏠 កុដិ &amp; អក្ខរាវិរុទ្ធ</button>
+        <button id="areaTabLeaders" type="button" class="res-mode-btn" onclick="switchAreasSetupTab_('leaders')">👥 មេតំបន់ &amp; សិទ្ធិ</button>
+        <button id="areaTabSettings" type="button" class="res-mode-btn" onclick="switchAreasSetupTab_('settings')">⏰ ដាស់សង្ឃ &amp; Admin</button>
+        <button id="areaTabHistory" type="button" class="res-mode-btn" onclick="switchAreasSetupTab_('history')">📜 ប្រវត្តិ &amp; Undo</button>
+      </div>
+      <div id="areasSetupBodyWrap">
+        <div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>
       </div>
     </div>
 
@@ -5738,6 +5820,9 @@
       <button id="mNavScores" type="button" class="mob-tab hidden" onclick="switchMainView('scores')"><span class="mob-ico">📝</span><span>ពិន្ទុ</span></button>
       <button id="mNavMyReports" type="button" class="mob-tab hidden" onclick="switchMainView('myReports')"><span class="mob-ico">📊</span><span>របាយការណ៍</span></button>
       <button id="mNavReports" type="button" class="mob-tab hidden" onclick="switchMainView('reports')"><span class="mob-ico">🏛️</span><span>របាយការណ៍</span></button>
+      <button id="mNavTasks" type="button" class="mob-tab hidden" onclick="switchMainView('tasks')"><span class="mob-ico">📌</span><span>ភារកិច្ច</span></button>
+      <button id="mNavMyArea" type="button" class="mob-tab hidden" onclick="switchMainView('myArea')"><span class="mob-ico">🏘️</span><span>តំបន់ខ្ញុំ</span></button>
+      <button id="mNavAreasSetup" type="button" class="mob-tab hidden" onclick="switchMainView('areasSetup')"><span class="mob-ico">🗺️</span><span>តំបន់/កុដិ</span></button>
       <button id="mNavBank" type="button" class="mob-tab hidden" onclick="switchMainView('bank')"><span class="mob-ico">🏦</span><span>ធនាគារ</span></button>
       <button type="button" class="mob-tab" onclick="toggleMobileSidebar(true)"><span class="mob-ico">☰</span><span>ផ្សេងៗ</span></button>
     </nav>
@@ -6628,7 +6713,7 @@
       document.getElementById("myRepYear").value = yNow;
 
       var allowedViews = isAdmin
-        ? ["productivity", "dashboard", "attendance", "scores", "reports", "alerts", "results", "admin"]
+        ? ["productivity", "dashboard", "attendance", "scores", "reports", "alerts", "results", "admin", "tasks"]
         : ["productivity"];
       if (!isAdmin) {
         if (canViewDash) allowedViews.push("dashboard");
@@ -7085,6 +7170,61 @@
           });
         }
       }
+      if (typeof TASKS_STATE === "object" && TASKS_STATE) {
+        TASKS_STATE.bundle = null;
+        TASKS_STATE.bundleError = "";
+        TASKS_STATE.canManageTasks = false;
+        TASKS_STATE.isOwner = false;
+        TASKS_STATE.mgrData = null;
+        TASKS_STATE.mgrLoading = false;
+        TASKS_STATE.mgrError = "";
+        TASKS_STATE.selectedUser = "";
+        TASKS_STATE.subTab = "person";
+        TASKS_STATE.giveDraft = null;
+        TASKS_STATE.dueTimeDraft = {};
+        TASKS_STATE.submittingAssignId = "";
+        var navT = document.getElementById("navTasks"); if (navT) navT.classList.add("hidden");
+        var mNavT = document.getElementById("mNavTasks"); if (mNavT) mNavT.classList.add("hidden");
+        var bdgT = document.getElementById("navTasksBadge"); if (bdgT) bdgT.classList.add("hidden");
+        var myCW = document.getElementById("prodMyCustomTasksWrap"); if (myCW) { myCW.innerHTML = ""; myCW.classList.add("hidden"); }
+        var tBodyW = document.getElementById("tasksBodyWrap"); if (tBodyW) tBodyW.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>';
+      }
+      if (typeof AREAS_STATE === "object" && AREAS_STATE) {
+        AREAS_STATE.summary = null;
+        AREAS_STATE.summaryError = "";
+        AREAS_STATE.canSetupAreas = false;
+        AREAS_STATE.isAreaLeader = false;
+        AREAS_STATE.setupData = null;
+        AREAS_STATE.setupLoading = false;
+        AREAS_STATE.setupError = "";
+        AREAS_STATE.setupTab = "areas";
+        AREAS_STATE.leaderData = null;
+        AREAS_STATE.leaderLoading = false;
+        AREAS_STATE.leaderError = "";
+        AREAS_STATE.leaderTempError = "";
+        AREAS_STATE.selectedAreaId = "";
+        AREAS_STATE.draftScope = "";
+        AREAS_STATE.draftMarks = {};
+        AREAS_STATE.moveSelected = {};
+        AREAS_STATE.moveTargetHouse = "";
+        AREAS_STATE.setupDraft = {};
+        AREAS_STATE.reqIds = {};
+        AREAS_STATE.inFlight = {};
+        AREAS_STATE.lastMoveAuditId = "";
+        AREAS_STATE.memberAttOpen = false;
+        AREAS_STATE.memberAttPeriod = "day";
+        AREAS_STATE.memberAttDateIso = "";
+        AREAS_STATE.memberAttData = null;
+        AREAS_STATE.memberAttLoading = false;
+        AREAS_STATE.memberAttError = "";
+        AREAS_STATE.memberAttReqSeq = (AREAS_STATE.memberAttReqSeq || 0) + 1;
+        AREAS_STATE.memberAttExpanded = {};
+        ["navMyArea", "mNavMyArea", "navAreasSetup", "mNavAreasSetup", "myAreaTempleAvgBadge", "selMyAreaPick"].forEach(function(id) {
+          var el = document.getElementById(id); if (el) el.classList.add("hidden");
+        });
+        var maW = document.getElementById("myAreaBodyWrap"); if (maW) maW.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>';
+        var asW = document.getElementById("areasSetupBodyWrap"); if (asW) asW.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>';
+      }
     }
 
     function hydrateCachedStartupStyles_() {
@@ -7203,6 +7343,12 @@
       if (res.productivity && typeof applyProductivityRes_ === "function") {
         if (res.productivity.ok) applyProductivityRes_(res.productivity);
         else if (typeof applyProductivityError_ === "function") applyProductivityError_(res.productivity.error || "មិនអាចផ្ទុកផ្ទាំងផលិតភាពបានទេ");
+      }
+      if (res.tasks && typeof applyTasksBundleRes_ === "function") {
+        applyTasksBundleRes_(res.tasks);
+      }
+      if (res.areas && typeof applyAreasBundleRes_ === "function") {
+        applyAreasBundleRes_(res.areas);
       }
     }
 
@@ -8671,6 +8817,9 @@
       if (STATE.token) syncTopUrlSessionHash(STATE.token, view);
       var VIEW_TITLES = {
         productivity: "ផលិតភាពប្រចាំថ្ងៃ",
+        tasks: "គ្រប់គ្រងភារកិច្ច",
+        myArea: "តំបន់របស់ខ្ញុំ",
+        areasSetup: "តំបន់ និង កុដិ",
         dashboard: "ផ្ទាំងគ្រប់គ្រង",
         attendance: "ស្រង់វត្តមាន",
         scores: "បញ្ចូលពិន្ទុ",
@@ -8694,7 +8843,7 @@
       var hbAlt = document.getElementById("repHubBtnAlerts");  if (hbAlt) hbAlt.classList.toggle("active", view === "alerts");
       var hbRes = document.getElementById("repHubBtnResults"); if (hbRes) hbRes.classList.toggle("active", view === "results");
 
-      ["productivity", "dashboard", "dataFlow", "attendance", "scores", "myReports", "handover", "reports", "alerts", "results", "bank", "admin", "userSettings"].forEach(function(v) {
+      ["productivity", "tasks", "myArea", "areasSetup", "dashboard", "dataFlow", "attendance", "scores", "myReports", "handover", "reports", "alerts", "results", "bank", "admin", "userSettings"].forEach(function(v) {
         var cap = v.charAt(0).toUpperCase() + v.slice(1);
         var secEl = document.getElementById(v + "Section");
         var navEl = document.getElementById("nav" + cap);
@@ -8711,6 +8860,9 @@
       if (view !== "reports") stopQrCameraScan();
 
       if (view === "productivity") renderProductivityView_();
+      else if (view === "tasks") loadTasksManagerData_(false);
+      else if (view === "myArea") loadMyAreaDashboard_(false);
+      else if (view === "areasSetup") loadAreasSetupData_(false);
       else if (view === "dashboard") loadLiveDashboard();
       else if (view === "dataFlow") loadLiveDataFlow(false);
       else if (view === "attendance") loadCurrentTarget();
@@ -9238,6 +9390,2035 @@
           clearProdTeamDom_();
         }
       }
+    }
+
+    // ==================== PART B: FLEXIBLE TASKS MANAGER & USER TASK REPORTING ====================
+    var TASKS_STATE = {
+      bundle: null,
+      bundleError: "",
+      canManageTasks: false,
+      isOwner: false,
+      mgrData: null,
+      mgrLoading: false,
+      mgrError: "",
+      selectedUser: "",
+      subTab: "person",
+      giveDraft: null,
+      dueTimeDraft: {},
+      giveRequestId: "",
+      reportReqIds: {}
+    };
+
+    function snapshotUnsavedTasksInputs_() {
+      if (document.getElementById("selGiveTaskKind")) {
+        TASKS_STATE.giveDraft = readCurrentGiveFormToDraft_();
+      }
+      var dueInps = document.querySelectorAll(".inpBuiltinDue");
+      if (dueInps && dueInps.length > 0) {
+        if (!TASKS_STATE.dueTimeDraft) TASKS_STATE.dueTimeDraft = {};
+        dueInps.forEach(function(inp) {
+          var bk = inp.getAttribute("data-bkey");
+          var orig = inp.getAttribute("data-orig") || "";
+          var cur = inp.value || "";
+          if (bk) {
+            if (cur !== orig) TASKS_STATE.dueTimeDraft[bk] = cur;
+            else delete TASKS_STATE.dueTimeDraft[bk];
+          }
+        });
+      }
+    }
+
+    function newTaskClientReqId_(prefix) {
+      return (prefix || "TRQ_") + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function applyTasksBundleRes_(res) {
+      if (!res) return;
+      if (!res.ok) {
+        TASKS_STATE.bundle = null;
+        TASKS_STATE.bundleError = res.error || "មិនអាចផ្ទុកភារកិច្ចបណ្ដោះអាសន្នបានទេ — សូមព្យាយាមម្ដងទៀត!";
+        renderMyCustomTasksBox_();
+        return;
+      }
+      TASKS_STATE.bundle = res;
+      TASKS_STATE.bundleError = "";
+      TASKS_STATE.canManageTasks = !!res.canManageTasks;
+      TASKS_STATE.isOwner = !!res.isOwner;
+      var navT = document.getElementById("navTasks");
+      if (navT) navT.classList.toggle("hidden", !TASKS_STATE.canManageTasks);
+      var mNavT = document.getElementById("mNavTasks");
+      if (mNavT) mNavT.classList.toggle("hidden", !TASKS_STATE.canManageTasks);
+      var bdgT = document.getElementById("navTasksBadge");
+      if (bdgT) {
+        var cnt = Number(res.pendingApprovalsCount || 0);
+        bdgT.classList.toggle("hidden", !(TASKS_STATE.canManageTasks && cnt > 0));
+        bdgT.textContent = toKhmer(cnt);
+      }
+      renderMyCustomTasksBox_();
+    }
+
+    function renderMyCustomTasksBox_(forceRebuild) {
+      var wrap = document.getElementById("prodMyCustomTasksWrap");
+      if (!wrap) return;
+      // Do NOT rebuild while user is typing, has unsent text, or is submitting a report!
+      if (!forceRebuild) {
+        if (TASKS_STATE.submittingAssignId) return;
+        var actEl = document.activeElement;
+        if (actEl && wrap.contains(actEl) && (actEl.tagName === "INPUT" || actEl.tagName === "TEXTAREA")) return;
+        var inps = wrap.querySelectorAll("input");
+        for (var k0 = 0; k0 < inps.length; k0++) {
+          if (String(inps[k0].value || "").trim()) return;
+        }
+      }
+      if (TASKS_STATE.bundleError) {
+        wrap.classList.remove("hidden");
+        wrap.innerHTML =
+          '<div class="dash-card" style="margin-bottom:12px;"><div class="err-box">' +
+            '⚠️ ' + escapeHtml(TASKS_STATE.bundleError) +
+            ' <button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="loadStartupBundle_();refreshProductivityNow()">🔄 ព្យាយាមម្ដងទៀត</button>' +
+          '</div></div>';
+        return;
+      }
+      var b = TASKS_STATE.bundle;
+      var list = (b && Array.isArray(b.myCustomTasks)) ? b.myCustomTasks : [];
+      var errBanner = (b && b.tempTasksReadError)
+        ? '<div class="err-box" style="margin-bottom:8px;">⚠️ មិនអាចផ្ទុកភារកិច្ចបណ្ដោះអាសន្នបានទេ — សូមព្យាយាមម្ដងទៀត! (ភារកិច្ចអចិន្ត្រៃយ៍នៅដំណើរការធម្មតា)</div>'
+        : '';
+      if (list.length === 0 && !errBanner) {
+        wrap.innerHTML = "";
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      var h = '<div class="dash-card" style="margin-bottom:12px;">' + errBanner +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+          '<h3 style="margin:0;font-size:14.5px;">📝 ភារកិច្ចផ្ទាល់ខ្លួនរបស់ខ្ញុំថ្ងៃនេះ (' + escapeHtml(toKhmer(list.length)) + ')</h3>' +
+        '</div>';
+      for (var i = 0; i < list.length; i++) {
+        var t = list[i];
+        var dueTag = t.dueTime ? ('⏰ កំណត់ ' + escapeHtml(t.dueTime)) : 'គ្មានម៉ោងកំណត់';
+        var ctrlHtml = "";
+        var isRejected = (t.reported && t.approvalStatus === "REJECTED");
+        if (t.reported && !isRejected) {
+          var stLbl = (t.approvalStatus === "PENDING_APPROVAL")
+            ? '<span class="prod-pill wait">⏳ រង់ចាំអនុម័ត</span>'
+            : '<span class="prod-pill done">✅ រួចរាល់' + (t.reportValue && t.reportValue !== "DONE" ? (': ' + escapeHtml(t.reportValue)) : '') + '</span>';
+          var byTxt = (!t.reportedBySelf && t.reportedByName) ? (' <span style="font-size:11px;color:var(--muted);">(ដោយ ' + escapeHtml(t.reportedByName) + ')</span>') : '';
+          ctrlHtml = stLbl + byTxt;
+        } else {
+          var rejBadge = isRejected ? '<div style="margin-bottom:4px;"><span class="prod-pill over">❌ មិនអនុម័ត — សូមផ្ញើម្ដងទៀត</span></div>' : '';
+          if (t.reportType === "NUMBER") {
+            ctrlHtml = rejBadge + '<div style="display:flex;gap:6px;align-items:center;">' +
+              '<input id="inpMyTaskVal_' + i + '" type="number" step="any" placeholder="បញ្ចូលលេខ..." style="width:110px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12.5px;">' +
+              '<button id="btnMyTaskSub_' + i + '" type="button" class="btn btn-green btn-sm" onclick="submitMyCustomTask_(' + i + ')">📤 ផ្ញើ</button>' +
+            '</div>';
+          } else if (t.reportType === "TEXT") {
+            ctrlHtml = rejBadge + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+              '<input id="inpMyTaskVal_' + i + '" type="text" maxlength="300" placeholder="សរសេររបាយការណ៍ខ្លី..." style="min-width:160px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12.5px;">' +
+              '<button id="btnMyTaskSub_' + i + '" type="button" class="btn btn-green btn-sm" onclick="submitMyCustomTask_(' + i + ')">📤 ផ្ញើ</button>' +
+            '</div>';
+          } else {
+            ctrlHtml = rejBadge + '<button id="btnMyTaskSub_' + i + '" type="button" class="btn btn-green btn-sm" onclick="submitMyCustomTask_(' + i + ')">✅ រួចរាល់ (Done)</button>';
+          }
+        }
+        h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed var(--border);">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-weight:800;font-size:13.5px;color:var(--ink);">' + escapeHtml(t.title) + '</div>' +
+            '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">' + dueTag + (t.note ? (' • ' + escapeHtml(t.note)) : '') + '</div>' +
+          '</div>' +
+          '<div>' + ctrlHtml + '</div>' +
+        '</div>';
+      }
+      h += '</div>';
+      wrap.innerHTML = h;
+    }
+
+    function submitMyCustomTask_(idx) {
+      var b = TASKS_STATE.bundle;
+      if (!b || !Array.isArray(b.myCustomTasks) || !b.myCustomTasks[idx]) return;
+      var t = b.myCustomTasks[idx];
+      var val = "DONE";
+      if (t.reportType === "NUMBER" || t.reportType === "TEXT") {
+        var inp = document.getElementById("inpMyTaskVal_" + idx);
+        val = inp ? String(inp.value || "").trim() : "";
+        if (!val) { showToast("⚠️ សូមបញ្ចូលតម្លៃមុននឹងផ្ញើ!", "err"); return; }
+      }
+      var btn = document.getElementById("btnMyTaskSub_" + idx);
+      if (btn && btn.disabled) return;
+      if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
+      TASKS_STATE.submittingAssignId = t.assignId;
+      var reqKey = t.assignId + "_" + (b.todayIso || "");
+      if (!TASKS_STATE.reportReqIds[reqKey]) TASKS_STATE.reportReqIds[reqKey] = newTaskClientReqId_("TRREQ_");
+      var reqId = TASKS_STATE.reportReqIds[reqKey];
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          TASKS_STATE.submittingAssignId = "";
+          if (!res || !res.ok) {
+            if (btn) { btn.disabled = false; btn.textContent = (t.reportType === "DONE") ? "✅ រួចរាល់ (Done)" : "📤 ផ្ញើ"; }
+            showToast((res && res.error) || "បរាជ័យ!", "err");
+            return;
+          }
+          delete TASKS_STATE.reportReqIds[reqKey];
+          var inpDone = document.getElementById("inpMyTaskVal_" + idx);
+          if (inpDone) inpDone.value = "";
+          showToast(res.message || "✅ រួចរាល់!", "ok");
+          loadStartupBundle_();
+          if (typeof refreshProductivityNow === "function") refreshProductivityNow();
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          TASKS_STATE.submittingAssignId = "";
+          if (btn) { btn.disabled = false; btn.textContent = (t.reportType === "DONE") ? "✅ រួចរាល់ (Done)" : "📤 ផ្ញើ"; }
+          showToast((err && err.message) || "កំហុសតភ្ជាប់!", "err");
+        })
+        .apiTasksSubmitResult(STATE.token, { assignId: t.assignId, reportValue: val, requestId: reqId });
+    }
+
+    function switchTasksSubTab_(tab, skipPreserve) {
+      if (!skipPreserve) snapshotUnsavedTasksInputs_();
+      TASKS_STATE.subTab = tab || "person";
+      var map = { person: "tasksTabPerson", give: "tasksTabGive", custom: "tasksTabCustom", settings: "tasksTabSettings", history: "tasksTabHistory" };
+      Object.keys(map).forEach(function(k) {
+        var el = document.getElementById(map[k]);
+        if (el) el.classList.toggle("active", k === TASKS_STATE.subTab);
+      });
+      if (TASKS_STATE.subTab === "give" && !TASKS_STATE.giveRequestId) {
+        TASKS_STATE.giveRequestId = newTaskClientReqId_("TGIVE_");
+      }
+      renderTasksManagerView_(false);
+    }
+
+    function loadTasksManagerData_(force, skipPreserve) {
+      if (!STATE.token) return;
+      if (TASKS_STATE.mgrLoading) return;
+      if (!force && TASKS_STATE.mgrData) { renderTasksManagerView_(!skipPreserve); return; }
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      TASKS_STATE.mgrLoading = true;
+      TASKS_STATE.mgrError = "";
+      var wrap = document.getElementById("tasksBodyWrap");
+      if (wrap && !TASKS_STATE.mgrData) wrap.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          TASKS_STATE.mgrLoading = false;
+          if (!res) { TASKS_STATE.mgrError = "មិនទទួលបានទិន្នន័យ!"; renderTasksManagerView_(false); return; }
+          if (res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res.ok) { TASKS_STATE.mgrError = res.error || "មិនអាចផ្ទុកទិន្នន័យបានទេ"; renderTasksManagerView_(false); return; }
+          TASKS_STATE.mgrData = res;
+          TASKS_STATE.mgrError = "";
+          if (!TASKS_STATE.selectedUser && res.staff && res.staff.length > 0) {
+            TASKS_STATE.selectedUser = res.staff[0].username;
+          }
+          renderTasksManagerView_(!skipPreserve);
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          TASKS_STATE.mgrLoading = false;
+          TASKS_STATE.mgrError = (err && err.message) || "កំហុសតភ្ជាប់!";
+          renderTasksManagerView_(false);
+        })
+        .apiTasksGetManagerData(STATE.token);
+    }
+
+    function renderTasksManagerView_(preserveFromDom) {
+      if (preserveFromDom === true) snapshotUnsavedTasksInputs_();
+      var wrap = document.getElementById("tasksBodyWrap");
+      if (!wrap) return;
+      if (TASKS_STATE.mgrError && !TASKS_STATE.mgrData) {
+        wrap.innerHTML = '<div class="dash-card"><div class="err-box">⚠️ ' + escapeHtml(TASKS_STATE.mgrError) +
+          ' <button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="loadTasksManagerData_(true)">🔄 ព្យាយាមម្ដងទៀត</button></div></div>';
+        return;
+      }
+      var d = TASKS_STATE.mgrData;
+      if (!d) {
+        wrap.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>';
+        return;
+      }
+      var tab = TASKS_STATE.subTab || "person";
+      var h = "";
+
+      if (tab === "person") {
+        var opts = (d.staff || []).map(function(s) {
+          var sel = (s.username === TASKS_STATE.selectedUser) ? " selected" : "";
+          return '<option value="' + escapeHtml(s.username) + '"' + sel + '>' + escapeHtml(s.displayName) + (s.canEdit ? '' : ' (មើលបានតែប៉ុណ្ណោះ)') + '</option>';
+        }).join("");
+        var cur = (d.staff || []).find(function(s) { return s.username === TASKS_STATE.selectedUser; }) || (d.staff && d.staff[0]) || null;
+        h += '<div class="dash-card" style="margin-bottom:10px;">' +
+          '<label style="display:block;font-size:12.5px;font-weight:800;margin-bottom:6px;">👤 ជ្រើសរើសអ្នកប្រើ ដើម្បីមើលភារកិច្ចទាំងអស់បច្ចុប្បន្ន</label>' +
+          '<select id="selTasksPerson" onchange="TASKS_STATE.selectedUser=this.value;renderTasksManagerView_()" style="width:100%;max-width:420px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);font-size:13.5px;">' + opts + '</select>' +
+        '</div>';
+
+        if (cur) {
+          var totalNow = (cur.permTargets || []).length + (cur.tempBuiltins || []).length + (cur.customTasks || []).length;
+          h += '<div class="dash-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+              '<h3 style="margin:0;font-size:15px;">📋 ភារកិច្ចបច្ចុប្បន្នរបស់ ' + escapeHtml(cur.displayName) + ' (' + escapeHtml(toKhmer(totalNow)) + ')</h3>' +
+              (cur.canEdit ? '<button type="button" class="btn btn-green btn-sm" onclick="openGiveTaskForPerson_(\'' + escapeHtml(cur.username).replace(/'/g, "\\'") + '\')">➕ ផ្តល់ភារកិច្ចឱ្យគាត់</button>' : '') +
+            '</div>';
+          if (totalNow === 0 && (!cur.activeHandovers || cur.activeHandovers.length === 0)) {
+            h += '<div style="padding:14px;text-align:center;color:var(--muted);">គ្មានភារកិច្ចកំពុងកាន់ទេ (គណនីនៅសកម្មធម្មតា)</div>';
+          }
+          // Permanent duties
+          (cur.permTargets || []).forEach(function(pt, pi) {
+            h += '<div class="prod-team-row"><div><b>' + escapeHtml(pt.label) + '</b> <span class="prod-pill off">🔒 អចិន្ត្រៃយ៍</span></div>' +
+              (cur.canEdit ? '<button type="button" class="btn btn-danger btn-sm" onclick="startRevokeTaskFlow_(\'BUILTIN\',\'' + escapeHtml(cur.username).replace(/'/g, "\\'") + '\',\'' + escapeHtml(pt.key).replace(/'/g, "\\'") + '\',\'\',\'PERMANENT\')">↩️ ដកវិញ</button>' : '') +
+            '</div>';
+          });
+          // Temporary built-in duties
+          (cur.tempBuiltins || []).forEach(function(tb) {
+            var rng = (tb.startIso || "") + (tb.endIso ? (" → " + tb.endIso) : " → រហូតដកវិញ");
+            h += '<div class="prod-team-row"><div><b>' + escapeHtml(tb.label) + '</b> <span class="prod-pill wait">📌 បណ្ដោះអាសន្ន</span>' + (tb.isFuture ? ' <span class="prod-pill off">⏳ មិនទាន់ដល់ថ្ងៃ</span>' : '') +
+              '<div style="font-size:11.5px;color:var(--muted);">' + escapeHtml(rng) + (tb.dueTime ? (' • ⏰ ' + escapeHtml(tb.dueTime)) : '') + (tb.note ? (' • ' + escapeHtml(tb.note)) : '') + '</div></div>' +
+              (cur.canEdit ? '<button type="button" class="btn btn-danger btn-sm" onclick="startRevokeTaskFlow_(\'BUILTIN\',\'' + escapeHtml(cur.username).replace(/'/g, "\\'") + '\',\'' + escapeHtml(tb.key).replace(/'/g, "\\'") + '\',\'' + escapeHtml(tb.assignId).replace(/'/g, "\\'") + '\',\'TEMPORARY\')">↩️ ដកវិញ</button>' : '') +
+            '</div>';
+          });
+          // Custom tasks
+          (cur.customTasks || []).forEach(function(ct) {
+            var rngC = (ct.startIso || "") + (ct.endIso ? (" → " + ct.endIso) : " → រហូតដកវិញ");
+            h += '<div class="prod-team-row"><div><b>📝 ' + escapeHtml(ct.title) + '</b> <span class="prod-pill done">' + escapeHtml(ct.daysMode) + '</span>' + (ct.status === "PAUSED" ? ' <span class="prod-pill off">⏸️ ផ្អាក</span>' : '') +
+              '<div style="font-size:11.5px;color:var(--muted);">' + escapeHtml(rngC) + (ct.dueTime ? (' • ⏰ ' + escapeHtml(ct.dueTime)) : ' • គ្មានម៉ោងកំណត់') + (ct.note ? (' • ' + escapeHtml(ct.note)) : '') + '</div></div>' +
+              (cur.canEdit ? '<div style="display:flex;gap:5px;"><button type="button" class="btn btn-outline btn-sm" onclick="togglePauseTaskAssign_(\'' + escapeHtml(ct.assignId).replace(/'/g, "\\'") + '\',\'' + (ct.status === "PAUSED" ? "ACTIVE" : "PAUSED") + '\')">' + (ct.status === "PAUSED" ? '▶️ បន្ត' : '⏸️ ផ្អាក') + '</button><button type="button" class="btn btn-danger btn-sm" onclick="startRevokeTaskFlow_(\'CUSTOM\',\'' + escapeHtml(cur.username).replace(/'/g, "\\'") + '\',\'' + escapeHtml(ct.taskId).replace(/'/g, "\\'") + '\',\'' + escapeHtml(ct.assignId).replace(/'/g, "\\'") + '\',\'TEMPORARY\')">↩️ ដកវិញ</button></div>' : '') +
+            '</div>';
+          });
+          // Active handovers
+          (cur.activeHandovers || []).forEach(function(ho) {
+            var dirLbl = (ho.direction === "OUT") ? ("🤝 ផ្ទេរឱ្យ " + ho.otherName) : ("🤝 ទទួលជំនួស " + ho.otherName);
+            h += '<div class="prod-team-row"><div><b>' + escapeHtml((ho.targetLabels || []).join(", ")) + '</b> <span class="prod-pill wait">' + escapeHtml(dirLbl) + '</span>' +
+              '<div style="font-size:11.5px;color:var(--muted);">' + escapeHtml(ho.startIso + " → " + ho.endIso) + '</div></div></div>';
+          });
+          h += '</div>';
+        }
+      } else if (tab === "give") {
+        var dr = TASKS_STATE.giveDraft || { taskKind: "CUSTOM", taskKey: "", customTitle: "", assignees: [], startIso: d.todayIso, endIso: "", daysMode: "ONCE", dueTime: "", note: "", reportType: "DONE", requireApproval: false, countInScore: true, sharedMode: "ONCE_FOR_ALL", allowHandover: false, grantMode: "TEMPORARY" };
+        var builtinOpts = (d.builtinCatalog || []).map(function(b) {
+          return '<option value="' + escapeHtml(b.key) + '"' + (dr.taskKey === b.key ? ' selected' : '') + '>' + escapeHtml(b.label) + (b.dueTime ? (' (⏰ ' + escapeHtml(b.dueTime) + ')') : '') + '</option>';
+        }).join("");
+        var customOpts = '<option value="">-- បង្កើតថ្មីភ្លាមៗខាងក្រោម --</option>' + (d.customDefs || []).filter(function(x) { return x.status !== "STOPPED"; }).map(function(c) {
+          return '<option value="' + escapeHtml(c.taskId) + '"' + (dr.taskKey === c.taskId ? ' selected' : '') + '>' + escapeHtml(c.title) + '</option>';
+        }).join("");
+        var staffChecks = (d.staff || []).filter(function(s) { return s.canEdit; }).map(function(s) {
+          var chk = (dr.assignees || []).indexOf(s.username) !== -1 ? " checked" : "";
+          return '<label style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--border);border-radius:10px;font-size:12.5px;cursor:pointer;"><input type="checkbox" class="chkTaskGiveUser" value="' + escapeHtml(s.username) + '"' + chk + '> ' + escapeHtml(s.displayName) + '</label>';
+        }).join("");
+
+        h += '<div class="dash-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+            '<h3 style="margin:0;font-size:15px;">➕ ផ្តល់ភារកិច្ចឱ្យម្នាក់ ឬច្រើននាក់ព្រមគ្នា</h3>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="prefillSilDayFlowerTask_()">🪷 ហែរផ្កា (ថ្ងៃសីល)</button>' +
+          '</div>' +
+          '<div class="grid-2" style="margin-bottom:10px;">' +
+            '<div class="field"><label>ប្រភេទភារកិច្ច</label><select id="selGiveTaskKind" onchange="onGiveTaskKindChange_(this.value)">' +
+              '<option value="CUSTOM"' + (dr.taskKind === "CUSTOM" ? ' selected' : '') + '>📝 ភារកិច្ចផ្ទាល់ខ្លួន (My own task)</option>' +
+              '<option value="BUILTIN"' + (dr.taskKind === "BUILTIN" ? ' selected' : '') + '>🏛️ ភារកិច្ចក្នុងប្រព័ន្ធ (Built-in duty)</option>' +
+            '</select></div>' +
+            '<div class="field"><label>ជ្រើសរើសភារកិច្ច</label>' +
+              (dr.taskKind === "BUILTIN"
+                ? ('<select id="selGiveTaskKey">' + builtinOpts + '</select>')
+                : ('<select id="selGiveTaskKey" onchange="onGiveSavedCustomChange_(this.value)">' + customOpts + '</select>')) +
+            '</div>' +
+          '</div>' +
+          (dr.taskKind === "CUSTOM"
+            ? '<div class="field" style="margin-bottom:10px;"><label>ឈ្មោះភារកិច្ចថ្មី (បើមិនជ្រើសពីបញ្ជីខាងលើ)</label><input id="inpGiveCustomTitle" type="text" maxlength="100" value="' + escapeHtml(dr.customTitle || "") + '" placeholder="ឧ. ហែរផ្កាថ្ងៃសីល / បោសសម្អាតបណ្ណាល័យ..."></div>'
+            : '<div class="field" style="margin-bottom:10px;"><label>របៀបផ្តល់ (Built-in)</label><select id="selGiveGrantMode"><option value="TEMPORARY"' + (dr.grantMode !== "PERMANENT" ? ' selected' : '') + '>📌 បណ្ដោះអាសន្ន (មានថ្ងៃចាប់ផ្ដើម/បញ្ចប់)</option><option value="PERMANENT"' + (dr.grantMode === "PERMANENT" ? ' selected' : '') + '>🔒 អចិន្ត្រៃយ៍ (Web_Users checkbox)</option></select></div>') +
+          '<div class="field" style="margin-bottom:10px;"><label>ជ្រើសរើសអ្នកទទួលភារកិច្ច (អាចជ្រើសច្រើននាក់)</label><div style="display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto;padding:6px;border:1px solid var(--border);border-radius:10px;">' + staffChecks + '</div></div>' +
+          '<details style="margin-bottom:12px;"><summary style="cursor:pointer;font-weight:800;font-size:13px;color:var(--ink);">⚙️ ជម្រើសបន្ថែម (ស្រេចចិត្ត — មានតម្លៃដើមរួចស្រាប់)</summary>' +
+            '<div class="grid-2" style="margin-top:10px;">' +
+              '<div class="field"><label>ថ្ងៃចាប់ផ្ដើម</label><input id="inpGiveStartIso" type="date" value="' + escapeHtml(dr.startIso || d.todayIso) + '"></div>' +
+              '<div class="field"><label>ថ្ងៃបញ្ចប់ (ទទេ = រហូតដកវិញ)</label><input id="inpGiveEndIso" type="date" value="' + escapeHtml(dr.endIso || "") + '"></div>' +
+              '<div class="field"><label>ថ្ងៃធ្វើការ</label><select id="selGiveDaysMode">' +
+                '<option value="ONCE"' + (dr.daysMode === "ONCE" ? ' selected' : '') + '>១ ដងគត់ (មិនរាប់ថ្ងៃសីល)</option>' +
+                '<option value="EVERY_DAY"' + (dr.daysMode === "EVERY_DAY" ? ' selected' : '') + '>រាល់ថ្ងៃ (លើកលែងថ្ងៃសីល)</option>' +
+                '<option value="EVERY_DAY_WITH_SIL"' + (dr.daysMode === "EVERY_DAY_WITH_SIL" ? ' selected' : '') + '>រាល់ថ្ងៃ រួមទាំងថ្ងៃសីល</option>' +
+                '<option value="NORMAL"' + (dr.daysMode === "NORMAL" ? ' selected' : '') + '>ថ្ងៃធម្មតារបស់វេន (លើកលែងថ្ងៃសីល)</option>' +
+                '<option value="SIL_DAY"' + (dr.daysMode === "SIL_DAY" ? ' selected' : '') + '>🪷 តែថ្ងៃសីល (Sil Day)</option>' +
+                '<option value="WEEKDAYS"' + (dr.daysMode === "WEEKDAYS" ? ' selected' : '') + '>ជ្រើសថ្ងៃក្នុងសប្ដាហ៍ (លើកលែងថ្ងៃសីល)</option>' +
+              '</select></div>' +
+              '<div class="field"><label>ម៉ោងចុងក្រោយ (ទទេ = មិនរាប់យឺត)</label><input id="inpGiveDueTime" type="time" value="' + escapeHtml(dr.dueTime || "") + '"></div>' +
+              '<div class="field"><label>របៀបរាយការណ៍ (Custom)</label><select id="selGiveReportType"><option value="DONE"' + (dr.reportType === "DONE" ? ' selected' : '') + '>✅ ចុច Done</option><option value="NUMBER"' + (dr.reportType === "NUMBER" ? ' selected' : '') + '>🔢 បញ្ចូលលេខ</option><option value="TEXT"' + (dr.reportType === "TEXT" ? ' selected' : '') + '>✍️ សរសេរអក្សរខ្លី</option></select></div>' +
+              '<div class="field"><label>បើផ្តល់ច្រើននាក់ (Shared)</label><select id="selGiveSharedMode"><option value="ONCE_FOR_ALL"' + (dr.sharedMode !== "EACH_PERSON" ? ' selected' : '') + '>✅ ធ្វើម្នាក់ រួចរាល់គ្រប់គ្នា (Default)</option><option value="EACH_PERSON"' + (dr.sharedMode === "EACH_PERSON" ? ' selected' : '') + '>👤 ម្នាក់ៗត្រូវធ្វើរៀងខ្លួន</option></select></div>' +
+            '</div>' +
+            '<div class="field" style="margin-top:8px;"><label>ថ្ងៃក្នុងសប្ដាហ៍ (បើជ្រើស «ជ្រើសថ្ងៃក្នុងសប្ដាហ៍»)</label><div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              ["ចន្ទ","អង្គារ","ពុធ","ព្រហ","សុក្រ","សៅរ៍","អាទិត្យ"].map(function(dl, di) { var wdChk = (Array.isArray(dr.weekdays) && dr.weekdays.indexOf(String(di)) !== -1) ? ' checked' : ''; return '<label style="font-size:12px;"><input type="checkbox" class="chkGiveWd" value="' + di + '"' + wdChk + '> ' + dl + '</label>'; }).join("") +
+            '</div></div>' +
+            '<div class="field" style="margin-top:8px;"><label>កំណត់ចំណាំខ្លី</label><input id="inpGiveNote" type="text" maxlength="300" value="' + escapeHtml(dr.note || "") + '" placeholder="ស្រេចចិត្ត..."></div>' +
+            '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;">' +
+              '<label><input id="chkGiveCountScore" type="checkbox"' + (dr.countInScore !== false ? ' checked' : '') + '> រាប់ក្នុងពិន្ទុផលិតភាព</label>' +
+              '<label><input id="chkGiveReqApp" type="checkbox"' + (dr.requireApproval ? ' checked' : '') + '> ត្រូវម្ចាស់អនុម័ត (Custom)</label>' +
+              '<label><input id="chkGiveAllowHo" type="checkbox"' + (dr.allowHandover ? ' checked' : '') + '> អនុញ្ញាតផ្ទេរភារកិច្ច (Custom)</label>' +
+            '</div>' +
+          '</details>' +
+          '<button id="btnSubmitGiveTask" type="button" class="btn btn-green" onclick="submitGiveTaskForm_()">✅ ផ្តល់ភារកិច្ចឥឡូវ</button>' +
+        '</div>';
+      } else if (tab === "custom") {
+        // Pending approvals first
+        if (d.pendingApprovals && d.pendingApprovals.length > 0) {
+          h += '<div class="dash-card" style="margin-bottom:10px;border-left:4px solid #F59E0B;">' +
+            '<h3 style="margin:0 0 8px 0;font-size:14.5px;">⏳ របាយការណ៍រង់ចាំអនុម័ត (' + escapeHtml(toKhmer(d.pendingApprovals.length)) + ')</h3>';
+          d.pendingApprovals.forEach(function(pa) {
+            h += '<div class="prod-team-row"><div><b>' + escapeHtml(pa.displayName) + '</b> — <b>' + escapeHtml(pa.taskTitle || pa.taskId) + '</b>: ' + escapeHtml(pa.reportValue) + ' <span style="font-size:11px;color:var(--muted);">(' + escapeHtml(pa.dateIso || "") + ' • ' + escapeHtml(pa.submittedAt) + ')</span></div>' +
+              '<div style="display:flex;gap:5px;"><button type="button" class="btn btn-green btn-sm" onclick="reviewTaskResult_(\'' + escapeHtml(pa.resultId).replace(/'/g, "\\'") + '\',\'APPROVE\')">✅ អនុម័ត</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="reviewTaskResult_(\'' + escapeHtml(pa.resultId).replace(/'/g, "\\'") + '\',\'REJECT\')">❌ បដិសេធ</button></div></div>';
+          });
+          h += '</div>';
+        }
+        h += '<div class="dash-card" style="margin-bottom:10px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<h3 style="margin:0;font-size:15px;">📝 បង្កើតភារកិច្ចផ្ទាល់ខ្លួនថ្មី</h3>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="quickCreateFlowerSilTask_()">🪷 បង្កើត «ហែរផ្កា (ថ្ងៃសីល)»</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<input id="inpNewDefTitle" type="text" maxlength="100" placeholder="ឈ្មោះភារកិច្ច (ឧ. សម្អាតបណ្ណាល័យ)..." style="flex:1;min-width:180px;padding:7px 10px;border-radius:10px;border:1px solid var(--border);">' +
+            '<select id="selNewDefRep" style="padding:7px 10px;border-radius:10px;border:1px solid var(--border);"><option value="DONE">Done</option><option value="NUMBER">លេខ</option><option value="TEXT">អក្សរខ្លី</option></select>' +
+            '<button type="button" class="btn btn-green btn-sm" onclick="saveNewCustomTaskDef_()">➕ បង្កើត</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dash-card"><h3 style="margin:0 0 8px 0;font-size:14.5px;">📋 បញ្ជីភារកិច្ចផ្ទាល់ខ្លួនទាំងអស់ (' + escapeHtml(toKhmer((d.customDefs || []).length)) + ')</h3>';
+        (d.customDefs || []).forEach(function(cd) {
+          h += '<div class="prod-team-row"><div><b>' + escapeHtml(cd.title) + '</b> <span class="prod-pill ' + (cd.status === "ACTIVE" ? 'done' : 'off') + '">' + escapeHtml(cd.status) + '</span>' +
+            '<div style="font-size:11.5px;color:var(--muted);">រាយការណ៍៖ ' + escapeHtml(cd.reportType) + (cd.defaultDueTime ? (' • ⏰ ' + escapeHtml(cd.defaultDueTime)) : '') + '</div></div>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="renameCustomTaskDef_(\'' + escapeHtml(cd.taskId).replace(/'/g, "\\'") + '\',\'' + escapeHtml(cd.title).replace(/'/g, "\\'") + '\')">✏️</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="setCustomTaskDefStatus_(\'' + escapeHtml(cd.taskId).replace(/'/g, "\\'") + '\',\'' + escapeHtml(cd.title).replace(/'/g, "\\'") + '\',\'' + (cd.status === "ACTIVE" ? "PAUSED" : "ACTIVE") + '\')">' + (cd.status === "ACTIVE" ? '⏸️ ផ្អាក' : '▶️ បើក') + '</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="revokeTaskFromAll_(\'CUSTOM\',\'' + escapeHtml(cd.taskId).replace(/'/g, "\\'") + '\')">↩️ ដកពីគ្រប់គ្នា</button>' +
+            '</div></div>';
+        });
+        h += '</div>';
+      } else if (tab === "settings") {
+        h += '<div class="dash-card" style="margin-bottom:12px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<h3 style="margin:0;font-size:14.5px;">⏰ ម៉ោងចុងក្រោយសម្រាប់ភារកិច្ចក្នុងប្រព័ន្ធ (មិនប៉ះពាល់ទិន្នន័យថ្ងៃមុនទេ)</h3>' +
+            '<button type="button" class="btn btn-green btn-sm" onclick="saveBuiltinDueTimesForm_()">💾 រក្សាទុកម៉ោង</button>' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">ទុកទទេ = មិនរាប់ថាយឺតឡើយ • ថ្ងៃសីល៖ មានតែ លើកចង្ហាន់ និង ឆាន់ព្រឹក/ថ្ងៃត្រង់ ប៉ុណ្ណោះដែលដំណើរការរាល់ថ្ងៃ</div>';
+        (d.builtinCatalog || []).forEach(function(b) {
+          var hintHtml = b.defaultHint ? (' <span style="font-size:11px;color:var(--muted);">(' + escapeHtml(b.defaultHint) + ')</span>') : '';
+          var draftVal = (TASKS_STATE.dueTimeDraft && TASKS_STATE.dueTimeDraft.hasOwnProperty(b.key)) ? TASKS_STATE.dueTimeDraft[b.key] : (b.dueTime || "");
+          h += '<div class="prod-team-row"><span><b>' + escapeHtml(b.label) + '</b>' + hintHtml + '</span>' +
+            '<input type="time" class="inpBuiltinDue" data-bkey="' + escapeHtml(b.key) + '" data-orig="' + escapeHtml(b.dueTime || "") + '" value="' + escapeHtml(draftVal) + '" onchange="snapshotUnsavedTasksInputs_()" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);"></div>';
+        });
+        h += '</div>';
+
+        if (d.isOwner) {
+          h += '<div class="dash-card"><h3 style="margin:0 0 6px 0;font-size:14.5px;">🛡️ អនុញ្ញាត Admin គ្រប់គ្រងភារកិច្ច (Owner ប៉ុណ្ណោះ)</h3>' +
+            '<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">បិទជាលំនាំដើម — Admin ដែលអនុញ្ញាត មិនអាចកែភារកិច្ច Owner, Admin ផ្សេង ឬខ្លួនឯងបានទេ។</div>';
+          if (!d.adminCandidates || d.adminCandidates.length === 0) {
+            h += '<div style="font-size:12.5px;color:var(--muted);">គ្មានគណនី Admin ផ្សេងទេ</div>';
+          } else {
+            d.adminCandidates.forEach(function(ac) {
+              h += '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;"><input type="checkbox" class="chkTaskDelAdmin" value="' + escapeHtml(ac.username) + '"' + (ac.allowed ? ' checked' : '') + '> <b>' + escapeHtml(ac.displayName) + '</b></label>';
+            });
+            h += '<button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="saveTaskDelegateAdmins_()">💾 រក្សាទុកសិទ្ធិ Admin</button>';
+          }
+          h += '</div>';
+        }
+      } else if (tab === "history") {
+        h += '<div class="dash-card"><h3 style="margin:0 0 8px 0;font-size:14.5px;">📜 ប្រវត្តិផ្តល់ និងដកភារកិច្ច (' + escapeHtml(toKhmer((d.history || []).length)) + ')</h3>';
+        if (!d.history || d.history.length === 0) {
+          h += '<div style="padding:12px;color:var(--muted);text-align:center;">មិនទាន់មានប្រវត្តិទេ</div>';
+        } else {
+          h += '<div class="prod-table-wrap"><table class="prod-table"><thead><tr><th>ភារកិច្ច</th><th>អ្នកទទួល</th><th>ផ្តល់ដោយ / ពេល</th><th>ដកវិញ</th><th>ផ្តល់ម្ដងទៀត</th></tr></thead><tbody>';
+          d.history.forEach(function(hi, idxH) {
+            var revTxt = hi.revokedIso ? (hi.revokedIso + (hi.revokedBy ? (' (' + hi.revokedBy + ')') : '')) : '—';
+            h += '<tr><td><b>' + escapeHtml(hi.taskTitle) + '</b> <span class="prod-pill off">' + escapeHtml(hi.status) + '</span></td>' +
+              '<td>' + escapeHtml(hi.assigneeName) + '</td>' +
+              '<td style="font-size:11.5px;">' + escapeHtml(hi.assignedBy) + '<br>' + escapeHtml(hi.assignedAt) + '</td>' +
+              '<td style="font-size:11.5px;">' + escapeHtml(revTxt) + '</td>' +
+              '<td><button type="button" class="btn btn-outline btn-sm" onclick="giveAgainFromHistory_(' + idxH + ')">🔁 ផ្តល់ម្ដងទៀត</button></td></tr>';
+          });
+          h += '</tbody></table></div>';
+        }
+        h += '</div>';
+      }
+
+      wrap.innerHTML = h;
+    }
+
+    function openGiveTaskForPerson_(username) {
+      TASKS_STATE.giveDraft = { taskKind: "CUSTOM", taskKey: "", customTitle: "", assignees: [username], startIso: (TASKS_STATE.mgrData && TASKS_STATE.mgrData.todayIso) || "", endIso: "", daysMode: "ONCE", dueTime: "", note: "", reportType: "DONE", requireApproval: false, countInScore: true, sharedMode: "ONCE_FOR_ALL", allowHandover: false, grantMode: "TEMPORARY" };
+      TASKS_STATE.giveRequestId = newTaskClientReqId_("TGIVE_");
+      switchTasksSubTab_("give", true);
+    }
+
+    function prefillSilDayFlowerTask_() {
+      TASKS_STATE.giveDraft = { taskKind: "CUSTOM", taskKey: "", customTitle: "ហែរផ្កា (ថ្ងៃសីល)", assignees: [], startIso: (TASKS_STATE.mgrData && TASKS_STATE.mgrData.todayIso) || "", endIso: "", daysMode: "SIL_DAY", dueTime: "", note: "ភារកិច្ចប្រចាំថ្ងៃសីល", reportType: "DONE", requireApproval: false, countInScore: true, sharedMode: "ONCE_FOR_ALL", allowHandover: false, grantMode: "TEMPORARY" };
+      TASKS_STATE.giveRequestId = newTaskClientReqId_("TGIVE_");
+      renderTasksManagerView_(false);
+    }
+
+    function readCurrentGiveFormToDraft_() {
+      var curUsers = [];
+      document.querySelectorAll(".chkTaskGiveUser:checked").forEach(function(el) { curUsers.push(el.value); });
+      var curWds = [];
+      document.querySelectorAll(".chkGiveWd:checked").forEach(function(el) { curWds.push(String(el.value)); });
+      var prev = TASKS_STATE.giveDraft || {};
+      return {
+        taskKind: document.getElementById("selGiveTaskKind") ? document.getElementById("selGiveTaskKind").value : (prev.taskKind || "CUSTOM"),
+        taskKey: document.getElementById("selGiveTaskKey") ? document.getElementById("selGiveTaskKey").value : (prev.taskKey || ""),
+        customTitle: document.getElementById("inpGiveCustomTitle") ? document.getElementById("inpGiveCustomTitle").value : (prev.customTitle || ""),
+        assignees: curUsers,
+        weekdays: curWds,
+        grantMode: document.getElementById("selGiveGrantMode") ? document.getElementById("selGiveGrantMode").value : (prev.grantMode || "TEMPORARY"),
+        startIso: document.getElementById("inpGiveStartIso") ? document.getElementById("inpGiveStartIso").value : (prev.startIso || ""),
+        endIso: document.getElementById("inpGiveEndIso") ? document.getElementById("inpGiveEndIso").value : (prev.endIso || ""),
+        daysMode: document.getElementById("selGiveDaysMode") ? document.getElementById("selGiveDaysMode").value : (prev.daysMode || "ONCE"),
+        dueTime: document.getElementById("inpGiveDueTime") ? document.getElementById("inpGiveDueTime").value : (prev.dueTime || ""),
+        note: document.getElementById("inpGiveNote") ? document.getElementById("inpGiveNote").value : (prev.note || ""),
+        reportType: document.getElementById("selGiveReportType") ? document.getElementById("selGiveReportType").value : (prev.reportType || "DONE"),
+        sharedMode: document.getElementById("selGiveSharedMode") ? document.getElementById("selGiveSharedMode").value : (prev.sharedMode || "ONCE_FOR_ALL"),
+        countInScore: document.getElementById("chkGiveCountScore") ? !!document.getElementById("chkGiveCountScore").checked : (prev.countInScore !== false),
+        requireApproval: document.getElementById("chkGiveReqApp") ? !!document.getElementById("chkGiveReqApp").checked : !!prev.requireApproval,
+        allowHandover: document.getElementById("chkGiveAllowHo") ? !!document.getElementById("chkGiveAllowHo").checked : !!prev.allowHandover
+      };
+    }
+
+    function onGiveTaskKindChange_(val) {
+      var snap = readCurrentGiveFormToDraft_();
+      snap.taskKind = val;
+      snap.taskKey = "";
+      snap.daysMode = (val === "BUILTIN") ? "NORMAL" : "ONCE";
+      TASKS_STATE.giveDraft = snap;
+      renderTasksManagerView_(false);
+    }
+
+    function onGiveSavedCustomChange_(taskId) {
+      var defs = (TASKS_STATE.mgrData && TASKS_STATE.mgrData.customDefs) || [];
+      var def = defs.find(function(x) { return x.taskId === taskId; });
+      if (!def) {
+        TASKS_STATE.giveDraft = readCurrentGiveFormToDraft_();
+        return;
+      }
+      var elDays = document.getElementById("selGiveDaysMode");
+      if (elDays && def.defaultDaysMode) elDays.value = def.defaultDaysMode;
+      var elRep = document.getElementById("selGiveReportType");
+      if (elRep && def.reportType) elRep.value = def.reportType;
+      var elDue = document.getElementById("inpGiveDueTime");
+      if (elDue) elDue.value = def.defaultDueTime || "";
+      var elNote = document.getElementById("inpGiveNote");
+      if (elNote) elNote.value = def.defaultNote || "";
+      TASKS_STATE.giveDraft = readCurrentGiveFormToDraft_();
+    }
+
+    function giveAgainFromHistory_(idxH) {
+      var hList = (TASKS_STATE.mgrData && TASKS_STATE.mgrData.history) || [];
+      var item = hList[idxH];
+      if (!item) return;
+      var k = (item.kind === "PERM_GRANT" || item.kind === "PERM_REVOKE" || item.kind === "BUILTIN") ? "BUILTIN" : "CUSTOM";
+      TASKS_STATE.giveDraft = {
+        taskKind: k,
+        taskKey: item.taskKey,
+        customTitle: (k === "CUSTOM") ? item.taskTitle : "",
+        assignees: [item.assigneeUser],
+        startIso: (TASKS_STATE.mgrData && TASKS_STATE.mgrData.todayIso) || "",
+        endIso: "",
+        daysMode: item.daysMode || (k === "BUILTIN" ? "NORMAL" : "ONCE"),
+        dueTime: item.dueTime || "",
+        note: "",
+        reportType: "DONE",
+        requireApproval: false,
+        countInScore: true,
+        sharedMode: "ONCE_FOR_ALL",
+        allowHandover: false,
+        grantMode: "TEMPORARY"
+      };
+      TASKS_STATE.giveRequestId = newTaskClientReqId_("TGIVE_");
+      switchTasksSubTab_("give", true);
+    }
+
+    function submitGiveTaskForm_() {
+      var kind = document.getElementById("selGiveTaskKind") ? document.getElementById("selGiveTaskKind").value : "CUSTOM";
+      var key = document.getElementById("selGiveTaskKey") ? document.getElementById("selGiveTaskKey").value : "";
+      var customTitle = document.getElementById("inpGiveCustomTitle") ? document.getElementById("inpGiveCustomTitle").value.trim() : "";
+      var users = [];
+      document.querySelectorAll(".chkTaskGiveUser:checked").forEach(function(el) { users.push(el.value); });
+      if (users.length === 0) { showToast("⚠️ សូមជ្រើសរើសអ្នកទទួលភារកិច្ច!", "err"); return; }
+      if (kind === "CUSTOM" && !key && !customTitle) { showToast("⚠️ សូមជ្រើសរើស ឬបញ្ចូលឈ្មោះភារកិច្ច!", "err"); return; }
+      var wds = [];
+      document.querySelectorAll(".chkGiveWd:checked").forEach(function(el) { wds.push(el.value); });
+      var payload = {
+        taskKind: kind,
+        taskKey: key,
+        customTitle: customTitle,
+        assignees: users,
+        grantMode: document.getElementById("selGiveGrantMode") ? document.getElementById("selGiveGrantMode").value : "TEMPORARY",
+        startIso: document.getElementById("inpGiveStartIso") ? document.getElementById("inpGiveStartIso").value : "",
+        endIso: document.getElementById("inpGiveEndIso") ? document.getElementById("inpGiveEndIso").value : "",
+        daysMode: document.getElementById("selGiveDaysMode") ? document.getElementById("selGiveDaysMode").value : "ONCE",
+        weekdays: wds,
+        dueTime: document.getElementById("inpGiveDueTime") ? document.getElementById("inpGiveDueTime").value : "",
+        note: document.getElementById("inpGiveNote") ? document.getElementById("inpGiveNote").value : "",
+        reportType: document.getElementById("selGiveReportType") ? document.getElementById("selGiveReportType").value : "DONE",
+        sharedMode: document.getElementById("selGiveSharedMode") ? document.getElementById("selGiveSharedMode").value : "ONCE_FOR_ALL",
+        countInScore: document.getElementById("chkGiveCountScore") ? !!document.getElementById("chkGiveCountScore").checked : true,
+        requireApproval: document.getElementById("chkGiveReqApp") ? !!document.getElementById("chkGiveReqApp").checked : false,
+        allowHandover: document.getElementById("chkGiveAllowHo") ? !!document.getElementById("chkGiveAllowHo").checked : false,
+        requestId: TASKS_STATE.giveRequestId || (TASKS_STATE.giveRequestId = newTaskClientReqId_("TGIVE_"))
+      };
+
+      var executeGive = function(passOpt) {
+        var btn = document.getElementById("btnSubmitGiveTask");
+        if (btn && btn.disabled) return;
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងរក្សាទុក..."; }
+        var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+            if (btn) { btn.disabled = false; btn.textContent = "✅ ផ្តល់ភារកិច្ចឥឡូវ"; }
+            if (!res || !res.ok) {
+              if (res && res.needsConfirmSilOnce) {
+                if (confirm(res.error + "\n\nចុច OK ដើម្បីរក្សាទុកទោះបីជាថ្ងៃសីល ឬ Cancel ដើម្បីប្ដូរថ្ងៃ/ជម្រើស។")) {
+                  payload.confirmSilOnce = true;
+                  executeGive(passOpt);
+                }
+                return;
+              }
+              showToast((res && res.error) || "បរាជ័យ!", "err");
+              return;
+            }
+            TASKS_STATE.giveRequestId = newTaskClientReqId_("TGIVE_");
+            TASKS_STATE.giveDraft = null;
+            showToast(res.message || "✅ រួចរាល់!", "ok");
+            loadTasksManagerData_(true, true);
+            loadStartupBundle_();
+          })
+          .withFailureHandler(function(err) {
+            if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+            if (btn) { btn.disabled = false; btn.textContent = "✅ ផ្តល់ភារកិច្ចឥឡូវ"; }
+            showToast((err && err.message) || "កំហុស!", "err");
+          })
+          .apiTasksGive(STATE.token, payload, passOpt);
+      };
+
+      if (kind === "BUILTIN") {
+        askCurrentPasswordConfirm_({ title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ ដើម្បីផ្តល់ភារកិច្ចក្នុងប្រព័ន្ធ" }).then(function(pw) {
+          if (pw) executeGive(pw);
+        });
+      } else {
+        if (!confirm("តើអ្នកចង់ផ្តល់ភារកិច្ចនេះឱ្យ " + toKhmer(users.length) + " នាក់មែនទេ?")) return;
+        executeGive("");
+      }
+    }
+
+    function startRevokeTaskFlow_(kind, username, taskKey, assignId, sourceScope) {
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      google.script.run
+        .withSuccessHandler(function(prev) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          if (!prev || !prev.ok) { showToast((prev && prev.error) || "បរាជ័យ!", "err"); return; }
+          var scopeToUse = sourceScope;
+          var endHo = false;
+          if (prev.hasBothSources) {
+            if (confirm("⚠️ អ្នកប្រើនេះមានភារកិច្ចនេះពីប្រភពទាំង ២ (អចិន្ត្រៃយ៍ + បណ្ដោះអាសន្ន)!\n\nចុច OK ដើម្បីដកទាំង ២ ប្រភព (ដកសិទ្ធិទាំងស្រុង) ឬ Cancel ដើម្បីដកតែប្រភពដែលបានចុច។")) {
+              scopeToUse = "BOTH";
+            }
+          }
+          if (prev.activeHandovers && prev.activeHandovers.length > 0) {
+            var names = prev.activeHandovers.map(function(h) { return h.toName; }).join(", ");
+            if (!confirm("⚠️ ភារកិច្ចនេះកំពុងផ្ទេរឱ្យ៖ " + names + "\n\nបន្តដកភារកិច្ច និងបញ្ឈប់ការផ្ទេរនេះផងដែរ (ដើម្បីកុំឱ្យនៅមានសិទ្ធិលាក់កំបាំង) មែនទេ?")) return;
+            endHo = true;
+          }
+          if (prev.noRemainingHolderWarning) {
+            if (!confirm("⚠️ ការព្រមាន៖ បន្ទាប់ពីដកចេញ នឹងគ្មានអ្នកណាកាន់ភារកិច្ចនេះទៀតទេ! តើអ្នកចង់បន្តមែនទេ?")) return;
+          }
+          var doRevoke = function(pw) {
+            google.script.run
+              .withSuccessHandler(function(res) {
+                if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+                if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+                showToast(res.message || "✅ រួចរាល់!", "ok");
+                loadTasksManagerData_(true);
+                loadStartupBundle_();
+              })
+              .withFailureHandler(function(err) { showToast((err && err.message) || "កំហុស!", "err"); })
+              .apiTasksRevoke(STATE.token, { taskKind: kind, assigneeUser: username, taskKey: taskKey, assignId: assignId, sourceScope: scopeToUse, endHandover: endHo }, pw);
+          };
+          if (kind === "BUILTIN") {
+            askCurrentPasswordConfirm_({ title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ ដើម្បីដកភារកិច្ចក្នុងប្រព័ន្ធ" }).then(function(pw) {
+              if (pw) doRevoke(pw);
+            });
+          } else {
+            if (!confirm("តើអ្នកចង់ដកភារកិច្ចនេះចេញមែនទេ?")) return;
+            doRevoke("");
+          }
+        })
+        .withFailureHandler(function(err) { showToast((err && err.message) || "កំហុស!", "err"); })
+        .apiTasksPreviewRevoke(STATE.token, { taskKind: kind, assigneeUser: username, taskKey: taskKey });
+    }
+
+    function revokeTaskFromAll_(kind, taskKey) {
+      if (!confirm("តើអ្នកចង់ដកភារកិច្ចនេះពីអ្នកទទួលទាំងអស់មែនទេ?")) return;
+      var runIt = function(pw) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+            showToast(res.message || "✅ រួចរាល់!", "ok");
+            loadTasksManagerData_(true);
+            loadStartupBundle_();
+          })
+          .withFailureHandler(function(err) { showToast((err && err.message) || "កំហុស!", "err"); })
+          .apiTasksRevoke(STATE.token, { taskKind: kind, taskKey: taskKey, revokeAllForTask: true, sourceScope: "BOTH", endHandover: true }, pw);
+      };
+      if (kind === "BUILTIN") {
+        askCurrentPasswordConfirm_({ title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់" }).then(function(pw) { if (pw) runIt(pw); });
+      } else { runIt(""); }
+    }
+
+    function togglePauseTaskAssign_(assignId, nextStatus) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message || "✅ រួចរាល់!", "ok");
+          loadTasksManagerData_(true);
+          loadStartupBundle_();
+        })
+        .apiTasksUpdateAssignment(STATE.token, { assignId: assignId, status: nextStatus });
+    }
+
+    function saveNewCustomTaskDef_() {
+      var title = document.getElementById("inpNewDefTitle") ? document.getElementById("inpNewDefTitle").value.trim() : "";
+      var rep = document.getElementById("selNewDefRep") ? document.getElementById("selNewDefRep").value : "DONE";
+      if (!title) { showToast("⚠️ សូមបញ្ចូលឈ្មោះភារកិច្ច!", "err"); return; }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message || "✅ រួចរាល់!", "ok");
+          loadTasksManagerData_(true);
+        })
+        .apiTasksSaveDefinition(STATE.token, { title: title, reportType: rep, defaultDaysMode: "ONCE", requestId: newTaskClientReqId_("TDEF_") });
+    }
+
+    function quickCreateFlowerSilTask_() {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message || "✅ បានបង្កើត «ហែរផ្កា (ថ្ងៃសីល)» រួចរាល់!", "ok");
+          loadTasksManagerData_(true);
+        })
+        .apiTasksSaveDefinition(STATE.token, { title: "ហែរផ្កា (ថ្ងៃសីល)", defaultNote: "ភារកិច្ចប្រចាំថ្ងៃសីល", reportType: "DONE", defaultDaysMode: "SIL_DAY", requestId: newTaskClientReqId_("TFLW_") });
+    }
+
+    function renameCustomTaskDef_(taskId, oldTitle) {
+      var next = prompt("ប្ដូរឈ្មោះភារកិច្ច៖", oldTitle || "");
+      if (!next || !next.trim()) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message || "✅ រួចរាល់!", "ok");
+          loadTasksManagerData_(true);
+        })
+        .apiTasksSaveDefinition(STATE.token, { taskId: taskId, title: next.trim() });
+    }
+
+    function setCustomTaskDefStatus_(taskId, title, status) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message || "✅ រួចរាល់!", "ok");
+          loadTasksManagerData_(true);
+          loadStartupBundle_();
+        })
+        .apiTasksSaveDefinition(STATE.token, { taskId: taskId, title: title, status: status });
+    }
+
+    function reviewTaskResult_(resultId, decision) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          showToast(res.message || "✅ រួចរាល់!", "ok");
+          loadTasksManagerData_(true);
+          loadStartupBundle_();
+        })
+        .apiTasksReviewResult(STATE.token, resultId, decision, "");
+    }
+
+    function saveBuiltinDueTimesForm_() {
+      var updates = [];
+      document.querySelectorAll(".inpBuiltinDue").forEach(function(inp) {
+        var orig = inp.getAttribute("data-orig") || "";
+        var cur = inp.value || "";
+        if (cur !== orig) {
+          updates.push({ key: inp.getAttribute("data-bkey"), dueTime: cur });
+        }
+      });
+      if (updates.length === 0) {
+        showToast("ℹ️ គ្មានម៉ោងកំណត់ណាត្រូវបានផ្លាស់ប្តូរទេ!", "ok");
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+          TASKS_STATE.dueTimeDraft = {};
+          showToast(res.message || "✅ រួចរាល់!", "ok");
+          loadTasksManagerData_(true);
+          loadStartupBundle_();
+        })
+        .apiTasksSaveBuiltinDueTimes(STATE.token, updates);
+    }
+
+    // ==================== AREAS, HOUSES (កុដិ), WAKE-UP & MONK MOVES UI ====================
+    var AREAS_STATE = {
+      summary: null,
+      summaryError: "",
+      canSetupAreas: false,
+      isAreaLeader: false,
+      setupData: null,
+      setupLoading: false,
+      setupError: "",
+      setupTab: "areas",
+      setupDraft: {},
+      leaderData: null,
+      leaderLoading: false,
+      leaderError: "",
+      leaderTempError: "",
+      selectedAreaId: "",
+      draftScope: "",
+      draftMarks: {},
+      moveSelected: {},
+      moveTargetHouse: "",
+      reqIds: {},
+      inFlight: {},
+      lastMoveAuditId: "",
+      memberAttOpen: false,
+      memberAttPeriod: "day",
+      memberAttDateIso: "",
+      memberAttData: null,
+      memberAttLoading: false,
+      memberAttError: "",
+      memberAttReqSeq: 0,
+      memberAttExpanded: {}
+    };
+
+    function canonicalAreaClientJson_(val) {
+      if (val === null || val === undefined) return "null";
+      if (typeof val !== "object") return JSON.stringify(val);
+      if (Array.isArray(val)) return "[" + val.map(canonicalAreaClientJson_).join(",") + "]";
+      var ks = Object.keys(val).sort();
+      var ps = [];
+      for (var i = 0; i < ks.length; i++) {
+        if (val[ks[i]] === undefined) continue;
+        ps.push(JSON.stringify(ks[i]) + ":" + canonicalAreaClientJson_(val[ks[i]]));
+      }
+      return "{" + ps.join(",") + "}";
+    }
+
+    // Reuse requestId ONLY for retries of IDENTICAL payload; generate a NEW requestId whenever data changes!
+    function getAreaReqId_(actionKey, prefix, payloadObj) {
+      var sig = (payloadObj !== undefined) ? canonicalAreaClientJson_(payloadObj) : "__NO_PAYLOAD__";
+      var cur = AREAS_STATE.reqIds[actionKey];
+      if (!cur || typeof cur !== "object" || cur.sig !== sig) {
+        cur = { id: newTaskClientReqId_(prefix || "ARQ_"), sig: sig };
+        AREAS_STATE.reqIds[actionKey] = cur;
+      }
+      return cur.id;
+    }
+
+    function clearAreaReqId_(actionKey) {
+      delete AREAS_STATE.reqIds[actionKey];
+    }
+
+    // B3 & B4: Single safe RPC wrapper with idempotent requestId, button lock, and mandatory failure handler!
+    function runAreaRpc_(btnEl, actionKey, fnName, args, onOk) {
+      if (AREAS_STATE.inFlight[actionKey]) return;
+      AREAS_STATE.inFlight[actionKey] = true;
+      var origTxt = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳..."; }
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      var unlock = function() {
+        delete AREAS_STATE.inFlight[actionKey];
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
+      };
+      var runner = google.script.run
+        .withSuccessHandler(function(r) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          unlock();
+          if (!r) { showToast("⚠️ មិនទទួលបានការឆ្លើយតបពីប្រព័ន្ធទេ!", "err"); return; }
+          if (r.expired && !r.temporary) { doLogout(r.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!r.ok) { showToast(r.error || "ប្រតិបត្តិការបរាជ័យ!", "err"); return; }
+          clearAreaReqId_(actionKey);
+          showToast(r.message || "✅ រួចរាល់!", "ok");
+          if (typeof onOk === "function") onOk(r);
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          unlock();
+          showToast("⚠️ កំហុសតភ្ជាប់៖ " + ((err && err.message) || "សូមព្យាយាមម្ដងទៀត!"), "err");
+        });
+      runner[fnName].apply(runner, args);
+    }
+
+    function clearMyAreaMemberAttState_() {
+      AREAS_STATE.memberAttData = null;
+      AREAS_STATE.memberAttLoading = false;
+      AREAS_STATE.memberAttError = "";
+      AREAS_STATE.memberAttExpanded = {};
+      AREAS_STATE.memberAttReqSeq = (AREAS_STATE.memberAttReqSeq || 0) + 1;
+    }
+
+    function syncAreaDraftScope_(areaId, dateIso) {
+      var nextScope = String(areaId || "") + "|" + String(dateIso || "");
+      var prevArea = String(AREAS_STATE.draftScope || "").split("|")[0];
+      if (AREAS_STATE.draftScope !== nextScope) {
+        AREAS_STATE.draftScope = nextScope;
+        AREAS_STATE.draftMarks = {};
+        AREAS_STATE.moveSelected = {};
+        AREAS_STATE.lastMoveAuditId = "";
+        if (prevArea && prevArea !== String(areaId || "")) {
+          clearMyAreaMemberAttState_();
+          AREAS_STATE.memberAttOpen = false;
+        }
+      }
+    }
+
+    function clearMyAreaSensitiveDom_(errText) {
+      AREAS_STATE.leaderData = null;
+      AREAS_STATE.leaderTempError = "";
+      AREAS_STATE.draftScope = "";
+      AREAS_STATE.draftMarks = {};
+      AREAS_STATE.moveSelected = {};
+      AREAS_STATE.lastMoveAuditId = "";
+      clearMyAreaMemberAttState_();
+      AREAS_STATE.memberAttOpen = false;
+      if (errText) AREAS_STATE.leaderError = errText;
+      var wrap = document.getElementById("myAreaBodyWrap");
+      if (wrap) {
+        wrap.innerHTML = '<div class="dash-card"><div class="err-box">⚠️ ' + escapeHtml(AREAS_STATE.leaderError || "គ្មានសិទ្ធិមើលទិន្នន័យតំបន់នេះទេ!") +
+          ' <button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="loadMyAreaDashboard_(true)">🔄 ព្យាយាមម្ដងទៀត</button></div></div>';
+      }
+    }
+
+    function applyAreasBundleRes_(res) {
+      if (!res) return;
+      if (!res.ok) {
+        AREAS_STATE.summaryError = res.error || "មិនអាចផ្ទុកទិន្នន័យតំបន់បានទេ";
+        if (res.temporary) {
+          // Temporary / weak-signal error: KEEP leaderData, unsaved draftMarks & screen intact!
+          if (STATE.activeView === "myArea") {
+            AREAS_STATE.leaderTempError = AREAS_STATE.summaryError;
+            if (AREAS_STATE.leaderData) renderMyAreaDashboard_();
+          }
+          return;
+        }
+        AREAS_STATE.summary = null;
+        if (STATE.activeView === "myArea") clearMyAreaSensitiveDom_(AREAS_STATE.summaryError);
+        return;
+      }
+      AREAS_STATE.summary = res;
+      AREAS_STATE.summaryError = "";
+      AREAS_STATE.canSetupAreas = !!res.canSetupAreas;
+      AREAS_STATE.isAreaLeader = !!(res.isAreaLeader || res.canSetupAreas);
+      var navA = document.getElementById("navMyArea"); if (navA) navA.classList.toggle("hidden", !AREAS_STATE.isAreaLeader);
+      var mNavA = document.getElementById("mNavMyArea"); if (mNavA) mNavA.classList.toggle("hidden", !AREAS_STATE.isAreaLeader);
+      var navS = document.getElementById("navAreasSetup"); if (navS) navS.classList.toggle("hidden", !AREAS_STATE.canSetupAreas);
+      var mNavS = document.getElementById("mNavAreasSetup"); if (mNavS) mNavS.classList.toggle("hidden", !AREAS_STATE.canSetupAreas);
+      // B5: If rights were removed, immediately clear leaderData, drafts, member attendance & selected monks from screen!
+      if (!AREAS_STATE.isAreaLeader) {
+        clearMyAreaSensitiveDom_("🔒 សិទ្ធិមេតំបន់របស់អ្នកត្រូវបានដកចេញហើយ!");
+        return;
+      }
+      if (AREAS_STATE.memberAttData && !res.isOwner) {
+        var maAreaId = (AREAS_STATE.memberAttData.area && AREAS_STATE.memberAttData.area.areaId) || "";
+        var curAreaInfo = (res.myAreas || []).filter(function(x) { return x.areaId === maAreaId; })[0] || null;
+        if (!curAreaInfo || !curAreaInfo.canAbsences) {
+          clearMyAreaMemberAttState_();
+          AREAS_STATE.memberAttOpen = false;
+          if (AREAS_STATE.leaderData && AREAS_STATE.leaderData.rights) AREAS_STATE.leaderData.rights.absences = false;
+          if (STATE.activeView === "myArea" && AREAS_STATE.leaderData) renderMyAreaDashboard_();
+        }
+      }
+      if (!AREAS_STATE.selectedAreaId && Array.isArray(res.myAreas) && res.myAreas.length > 0) {
+        AREAS_STATE.selectedAreaId = res.myAreas[0].areaId;
+      }
+    }
+
+    function snapshotAreaSetupDraft_() {
+      var sd = AREAS_STATE.setupDraft || {};
+      var el = function(id) { return document.getElementById(id); };
+      var snapChangedDate = function(id, key) {
+        var inp = el(id);
+        if (!inp) return;
+        var orig = inp.getAttribute("data-orig");
+        if (orig !== null && inp.value === orig) delete sd[key];
+        else sd[key] = inp.value;
+      };
+      if (el("inpNewAreaName")) sd.newAreaName = el("inpNewAreaName").value;
+      snapChangedDate("inpNewAreaEff", "newAreaEff");
+      snapChangedDate("inpAreaActionEff", "areaActionEff");
+      if (el("inpEmptyHouseName")) sd.emptyHouseName = el("inpEmptyHouseName").value;
+      if (el("selEmptyHouseArea")) sd.emptyHouseArea = el("selEmptyHouseArea").value;
+      snapChangedDate("inpEmptyHouseEff", "emptyHouseEff");
+      if (el("selBulkHouseArea")) sd.bulkHouseArea = el("selBulkHouseArea").value;
+      snapChangedDate("inpBulkHouseEff", "bulkHouseEff");
+      snapChangedDate("inpAliasEff", "aliasEff");
+      var chkH = document.querySelectorAll(".chkBulkHouse");
+      if (chkH && chkH.length > 0) {
+        sd.bulkHouseChecked = [];
+        chkH.forEach(function(c) { if (c.checked) sd.bulkHouseChecked.push(c.value); });
+      }
+      // Keep a leader right tick as a draft ONLY if the user changed it from the server value (data-orig)!
+      var ldrBoxes = document.querySelectorAll("[data-ldr-right]");
+      if (ldrBoxes && ldrBoxes.length > 0) {
+        if (!sd.leaderRights) sd.leaderRights = {};
+        ldrBoxes.forEach(function(cb) {
+          var rid = cb.getAttribute("data-recid");
+          var fld = cb.getAttribute("data-ldr-right");
+          if (!rid || !fld) return;
+          var origOn = (cb.getAttribute("data-orig") === "1");
+          var curOn = !!cb.checked;
+          if (curOn !== origOn) {
+            if (!sd.leaderRights[rid]) sd.leaderRights[rid] = {};
+            sd.leaderRights[rid][fld] = curOn;
+          } else if (sd.leaderRights[rid]) {
+            delete sd.leaderRights[rid][fld];
+            if (Object.keys(sd.leaderRights[rid]).length === 0) delete sd.leaderRights[rid];
+          }
+        });
+      }
+      // Keep a leader effective date as a draft ONLY if changed from data-orig!
+      var ldrEffs = document.querySelectorAll("[data-ldr-eff]");
+      if (ldrEffs && ldrEffs.length > 0) {
+        if (!sd.leaderEff) sd.leaderEff = {};
+        ldrEffs.forEach(function(inp) {
+          var rid = inp.getAttribute("data-ldr-eff");
+          if (!rid) return;
+          var origD = inp.getAttribute("data-orig");
+          if (origD !== null && inp.value === origD) delete sd.leaderEff[rid];
+          else sd.leaderEff[rid] = inp.value;
+        });
+      }
+      AREAS_STATE.setupDraft = sd;
+    }
+
+    function renderPlannedBadgeHtml_(list) {
+      if (!Array.isArray(list) || list.length === 0) return "";
+      return '<div style="margin-top:3px;display:flex;gap:5px;flex-wrap:wrap;">' + list.map(function(p) {
+        return '<span class="prod-pill wait" style="font-size:10.5px;">📅 ពីថ្ងៃ ' + escapeHtml(p.date) + '៖ ' + escapeHtml(p.text) + '</span>';
+      }).join("") + '</div>';
+    }
+
+    function switchAreasSetupTab_(tab) {
+      snapshotAreaSetupDraft_();
+      AREAS_STATE.setupTab = tab || "areas";
+      var map = { areas: "areaTabAreas", houses: "areaTabHouses", leaders: "areaTabLeaders", settings: "areaTabSettings", history: "areaTabHistory" };
+      Object.keys(map).forEach(function(k) {
+        var el = document.getElementById(map[k]);
+        if (el) el.classList.toggle("active", k === AREAS_STATE.setupTab);
+      });
+      renderAreasSetupView_(false);
+    }
+
+    function loadAreasSetupData_(force, skipPreserve) {
+      if (!STATE.token || AREAS_STATE.setupLoading) return;
+      if (!force && AREAS_STATE.setupData) { renderAreasSetupView_(!skipPreserve); return; }
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      AREAS_STATE.setupLoading = true;
+      AREAS_STATE.setupError = "";
+      var wrap = document.getElementById("areasSetupBodyWrap");
+      if (wrap && !AREAS_STATE.setupData) wrap.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          AREAS_STATE.setupLoading = false;
+          if (!res) { AREAS_STATE.setupError = "មិនទទួលបានទិន្នន័យ!"; renderAreasSetupView_(false); return; }
+          if (res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res.ok) { AREAS_STATE.setupData = null; AREAS_STATE.setupError = res.error || "មិនអាចផ្ទុកបានទេ"; renderAreasSetupView_(false); return; }
+          AREAS_STATE.setupData = res;
+          AREAS_STATE.setupError = "";
+          renderAreasSetupView_(!skipPreserve);
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          AREAS_STATE.setupLoading = false;
+          AREAS_STATE.setupError = (err && err.message) || "កំហុសតភ្ជាប់!";
+          renderAreasSetupView_(false);
+        })
+        .apiAreasGetSetupData(STATE.token);
+    }
+
+    function renderAreasSetupView_(preserveFromDom) {
+      if (preserveFromDom === true) snapshotAreaSetupDraft_();
+      var wrap = document.getElementById("areasSetupBodyWrap");
+      if (!wrap) return;
+      if (AREAS_STATE.setupError && !AREAS_STATE.setupData) {
+        wrap.innerHTML = '<div class="dash-card"><div class="err-box">⚠️ ' + escapeHtml(AREAS_STATE.setupError) +
+          ' <button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="loadAreasSetupData_(true)">🔄 ព្យាយាមម្ដងទៀត</button></div></div>';
+        return;
+      }
+      var d = AREAS_STATE.setupData;
+      if (!d) { wrap.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>'; return; }
+      var sd = AREAS_STATE.setupDraft || {};
+
+      var h = "";
+      if (d.warnings && d.warnings.length > 0) {
+        h += '<div class="dash-card" style="margin-bottom:10px;border-left:4px solid #F59E0B;background:#FFFBEB;">' +
+          d.warnings.map(function(w) { return '<div style="font-size:12.5px;font-weight:700;color:#92400E;padding:2px 0;">' + escapeHtml(w.text) + '</div>'; }).join("") +
+        '</div>';
+      }
+
+      var tab = AREAS_STATE.setupTab || "areas";
+      if (tab === "areas") {
+        h += '<div class="dash-card" style="margin-bottom:10px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<h3 style="margin:0;font-size:15px;">🗺️ បន្ថែមតំបន់ថ្មី</h3>' +
+            (d.areas.length === 0 ? '<button type="button" class="btn btn-primary btn-sm" data-aact="quick4" onclick="handleAreaSetupBtn_(this)">⚡ បង្កើត ៤ តំបន់ទទេភ្លាមៗ</button>' : '') +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+            '<input id="inpNewAreaName" type="text" maxlength="80" value="' + escapeHtml(sd.newAreaName || "") + '" placeholder="ឈ្មោះតំបន់ថ្មី..." style="flex:1;min-width:160px;padding:7px 10px;border-radius:10px;border:1px solid var(--border);">' +
+            '<input id="inpNewAreaEff" type="date" data-orig="' + escapeHtml(d.todayIso) + '" value="' + escapeHtml(sd.newAreaEff || d.todayIso) + '" title="ថ្ងៃចាប់ផ្ដើមអនុវត្ត" style="padding:7px 10px;border-radius:10px;border:1px solid var(--border);">' +
+            '<button type="button" class="btn btn-green btn-sm" data-aact="createArea" onclick="handleAreaSetupBtn_(this)">➕ បន្ថែម</button>' +
+          '</div>' +
+        '</div>';
+
+        h += '<div class="dash-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+          '<h3 style="margin:0;font-size:14.5px;">📋 បញ្ជីតំបន់ទាំងអស់ (' + escapeHtml(toKhmer(d.areas.length)) + ')</h3>' +
+          '<label style="font-size:12px;">📅 ថ្ងៃចាប់ផ្ដើមសម្រាប់ការកែប្រែ៖ <input id="inpAreaActionEff" type="date" data-orig="' + escapeHtml(d.todayIso) + '" value="' + escapeHtml(sd.areaActionEff || d.todayIso) + '" style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);"></label>' +
+        '</div>';
+        if (d.areas.length === 0) {
+          h += '<div style="padding:14px;text-align:center;color:var(--muted);">មិនទាន់មានតំបន់ទេ — ចុច «⚡ បង្កើត ៤ តំបន់ទទេភ្លាមៗ» ឬបន្ថែមតាមតម្រូវការ។</div>';
+        } else {
+          d.areas.forEach(function(a, aIdx) {
+            var stCls = a.status === "ACTIVE" ? "done" : (a.status === "PAUSED" ? "wait" : "off");
+            h += '<div class="prod-team-row"><div><b>' + escapeHtml(a.name) + '</b> <span class="prod-pill ' + stCls + '">' + escapeHtml(a.status) + '</span>' +
+              '<div style="font-size:11.5px;color:var(--muted);">🏠 ' + escapeHtml(toKhmer(a.houseCount)) + ' កុដិ • 👤 ' + escapeHtml(toKhmer(a.monkCount)) + ' អង្គ</div>' +
+              renderPlannedBadgeHtml_(a.plannedChanges) + '</div>' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-aact="renameArea" data-idx="' + aIdx + '" onclick="handleAreaSetupBtn_(this)">✏️ ប្ដូរឈ្មោះ</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-aact="toggleArea" data-idx="' + aIdx + '" onclick="handleAreaSetupBtn_(this)">' + (a.status === "ACTIVE" ? '⏸️ ផ្អាក' : '▶️ បើក') + '</button>' +
+                (a.status !== "STOPPED" ? '<button type="button" class="btn btn-danger btn-sm" data-aact="stopArea" data-idx="' + aIdx + '" onclick="handleAreaSetupBtn_(this)">⛔ បញ្ឈប់</button>' : '') +
+              '</div></div>';
+          });
+        }
+        h += '</div>';
+      } else if (tab === "houses") {
+        var mkAreaOpts = function(selVal) {
+          return '<option value=""' + (!selVal ? ' selected' : '') + '>-- មិនទាន់មានតំបន់ (Unassigned) --</option>' +
+            d.areas.filter(function(a) { return a.status !== "STOPPED"; }).map(function(a) {
+              return '<option value="' + escapeHtml(a.areaId) + '"' + (selVal === a.areaId ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>';
+            }).join("");
+        };
+        var areaNameMap = {};
+        d.areas.forEach(function(a) { areaNameMap[a.areaId] = a.name; });
+
+        if (d.suggestedAliases && d.suggestedAliases.length > 0) {
+          h += '<div class="dash-card" style="margin-bottom:10px;border-left:4px solid #3B82F6;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+              '<h3 style="margin:0;font-size:14px;">🔗 កុដិដែលអាចជាឈ្មោះតែមួយ (មិនកែជួរឈរ R ទេ)</h3>' +
+              '<label style="font-size:12px;">📅 ពីថ្ងៃ៖ <input id="inpAliasEff" type="date" data-orig="' + escapeHtml(d.todayIso) + '" value="' + escapeHtml(sd.aliasEff || d.todayIso) + '" style="padding:4px 7px;border-radius:8px;border:1px solid var(--border);"></label>' +
+            '</div>';
+          d.suggestedAliases.forEach(function(pair, pIdx) {
+            h += '<div class="prod-team-row"><span><b>' + escapeHtml(pair.aliasKey) + '</b> → <b>' + escapeHtml(pair.canonicalKey) + '</b></span>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-aact="mergeSuggested" data-idx="' + pIdx + '" onclick="handleAreaSetupBtn_(this)">🔗 ភ្ជាប់ជាកុដិតែមួយ</button></div>';
+          });
+          h += '</div>';
+        }
+
+        h += '<div class="dash-card" style="margin-bottom:10px;">' +
+          '<h3 style="margin:0 0 8px 0;font-size:14.5px;">➕ បន្ថែមកុដិទទេ (មិនទាន់មានសង្ឃ)</h3>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<input id="inpEmptyHouseName" type="text" maxlength="80" value="' + escapeHtml(sd.emptyHouseName || "") + '" placeholder="ឈ្មោះកុដិថ្មី..." style="flex:1;min-width:150px;padding:7px 10px;border-radius:10px;border:1px solid var(--border);">' +
+            '<select id="selEmptyHouseArea" style="padding:7px 10px;border-radius:10px;border:1px solid var(--border);">' + mkAreaOpts(sd.emptyHouseArea || "") + '</select>' +
+            '<input id="inpEmptyHouseEff" type="date" data-orig="' + escapeHtml(d.todayIso) + '" value="' + escapeHtml(sd.emptyHouseEff || d.todayIso) + '" style="padding:6px 8px;border-radius:10px;border:1px solid var(--border);">' +
+            '<button type="button" class="btn btn-green btn-sm" data-aact="addEmptyHouse" onclick="handleAreaSetupBtn_(this)">➕ បន្ថែម</button>' +
+          '</div></div>';
+
+        h += '<div class="dash-card" style="margin-bottom:10px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<h3 style="margin:0;font-size:14.5px;">🏠 រៀបចំកុដិចូលតំបន់ (ជ្រើសច្រើនព្រមគ្នាបាន)</h3>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+              '<select id="selBulkHouseArea" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);">' + mkAreaOpts(sd.bulkHouseArea || "") + '</select>' +
+              '<input id="inpBulkHouseEff" type="date" data-orig="' + escapeHtml(d.todayIso) + '" value="' + escapeHtml(sd.bulkHouseEff || d.todayIso) + '" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);">' +
+              '<button type="button" class="btn btn-green btn-sm" data-aact="bulkAssignHouses" onclick="handleAreaSetupBtn_(this)">💾 ដាក់ចូលតំបន់</button>' +
+            '</div>' +
+          '</div>';
+        (d.houses || []).forEach(function(hs) {
+          var aLbl = hs.areaId ? (areaNameMap[hs.areaId] || hs.areaId) : "មិនទាន់មានតំបន់";
+          var aCls = hs.areaId ? "done" : "wait";
+          var aliasTxt = (hs.aliases && hs.aliases.length > 0) ? (' • 🔗 ' + hs.aliases.join(", ")) : '';
+          var isChk = Array.isArray(sd.bulkHouseChecked) && sd.bulkHouseChecked.indexOf(hs.houseKey) !== -1;
+          h += '<label class="prod-team-row" style="cursor:pointer;"><div><input type="checkbox" class="chkBulkHouse" value="' + escapeHtml(hs.houseKey) + '"' + (isChk ? ' checked' : '') + ' style="margin-right:8px;"><b>' + escapeHtml(hs.displayName) + '</b> (' + escapeHtml(toKhmer(hs.monkCount)) + ' អង្គ)' + escapeHtml(aliasTxt) +
+            renderPlannedBadgeHtml_(hs.plannedChanges) + '</div>' +
+            '<span class="prod-pill ' + aCls + '">' + escapeHtml(aLbl) + '</span></label>';
+        });
+        h += '</div>';
+
+        if (d.aliases && d.aliases.length > 0) {
+          h += '<div class="dash-card"><h3 style="margin:0 0 6px 0;font-size:14px;">🔗 តំណភ្ជាប់អក្ខរាវិរុទ្ធដែលបានភ្ជាប់</h3>';
+          d.aliases.forEach(function(al, alIdx) {
+            h += '<div class="prod-team-row"><span><b>' + escapeHtml(al.aliasKey) + '</b> → <b>' + escapeHtml(al.canonicalKey) + '</b></span>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-aact="unmergeAlias" data-idx="' + alIdx + '" onclick="handleAreaSetupBtn_(this)">✂️ ផ្ដាច់</button></div>';
+          });
+          h += '</div>';
+        }
+      } else if (tab === "leaders") {
+        var areaNameMap2 = {};
+        d.areas.forEach(function(a) { areaNameMap2[a.areaId] = a.name; });
+        var userOpts = (d.activeUsers || []).map(function(u) { return '<option value="' + escapeHtml(u.username) + '">' + escapeHtml(u.displayName) + '</option>'; }).join("");
+        var areaOpts2 = d.areas.filter(function(a) { return a.status === "ACTIVE"; }).map(function(a) { return '<option value="' + escapeHtml(a.areaId) + '">' + escapeHtml(a.name) + '</option>'; }).join("");
+        var copyOpts = '<option value="">-- មិនចម្លង (សិទ្ធិទាំងអស់បិទ) --</option>' + (d.leaders || []).map(function(l) {
+          return '<option value="' + escapeHtml(l.recId) + '">ចម្លងពី ' + escapeHtml(l.displayName) + ' (' + escapeHtml(areaNameMap2[l.areaId] || l.areaId) + ')</option>';
+        }).join("");
+
+        h += '<div class="dash-card" style="margin-bottom:10px;">' +
+          '<h3 style="margin:0 0 8px 0;font-size:14.5px;">➕ បន្ថែមមេតំបន់ (សិទ្ធិទាំងអស់បិទជាលំនាំដើម • ត្រូវការពាក្យសម្ងាត់ Owner)</h3>' +
+          '<div class="grid-2" style="margin-bottom:8px;">' +
+            '<div class="field"><label>ជ្រើសគណនី</label><select id="selAddLdrUser">' + userOpts + '</select></div>' +
+            '<div class="field"><label>ជ្រើសតំបន់</label><select id="selAddLdrArea">' + areaOpts2 + '</select></div>' +
+            '<div class="field"><label>កម្រិតតួនាទី</label><select id="selAddLdrRole"><option value="TOP">👑 មេតំបន់ធំ (Top)</option><option value="SUB">👤 អនុប្រធានតំបន់ (Sub)</option></select></div>' +
+            '<div class="field"><label>ចម្លងសិទ្ធិពីមេតំបន់ផ្សេង</label><select id="selAddLdrCopy">' + copyOpts + '</select></div>' +
+            '<div class="field"><label>ថ្ងៃចាប់ផ្ដើមអនុវត្ត</label><input id="inpAddLdrEff" type="date" value="' + escapeHtml(d.todayIso) + '"></div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-green btn-sm" data-aact="addLeader" onclick="handleAreaSetupBtn_(this)">➕ បន្ថែមមេតំបន់</button>' +
+        '</div>';
+
+        h += '<div class="dash-card"><h3 style="margin:0 0 8px 0;font-size:14.5px;">👥 បញ្ជីមេតំបន់ និងសិទ្ធិ (' + escapeHtml(toKhmer((d.leaders || []).length)) + ')</h3>';
+        (d.leaders || []).forEach(function(l, lIdx) {
+          var rBadge = l.roleLevel === "TOP" ? "👑 មេធំ" : "👤 អនុ";
+          var disWarn = !l.accountActive ? ' <span class="prod-pill over">⛔ គណនីបិទ</span>' : '';
+          var futTag = l.isFuture ? (' <span class="prod-pill wait">⏳ ចាប់ផ្ដើម ' + escapeHtml(l.effectiveFrom) + '</span>') : '';
+          var lrD = (sd.leaderRights && sd.leaderRights[l.recId]) || null;
+          var hasD = function(fld) { return !!(lrD && Object.prototype.hasOwnProperty.call(lrD, fld)); };
+          var chkW = hasD("canWakeup") ? !!lrD.canWakeup : !!l.canWakeup;
+          var chkA = hasD("canAbsences") ? !!lrD.canAbsences : !!l.canAbsences;
+          var chkP = hasD("canPhone") ? !!lrD.canPhone : !!l.canPhone;
+          var chkM = hasD("canMove") ? !!lrD.canMove : !!l.canMove;
+          var effVal = (sd.leaderEff && sd.leaderEff[l.recId]) ? sd.leaderEff[l.recId] : d.todayIso;
+          h += '<div style="padding:10px 0;border-bottom:1px dashed var(--border);">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+              '<div><b>' + escapeHtml(l.displayName) + '</b> <span class="prod-pill done">' + rBadge + ' • ' + escapeHtml(areaNameMap2[l.areaId] || l.areaId) + '</span>' + disWarn + futTag +
+              renderPlannedBadgeHtml_(l.plannedChanges) + '</div>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-aact="removeLeader" data-idx="' + lIdx + '" onclick="handleAreaSetupBtn_(this)">🗑️ ដកចេញ</button>' +
+            '</div>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px;">' +
+              '<label><input type="checkbox" id="ldrWake_' + lIdx + '" data-recid="' + escapeHtml(l.recId) + '" data-ldr-right="canWakeup" data-orig="' + (l.canWakeup ? '1' : '0') + '"' + (chkW ? ' checked' : '') + '> ⏰ ដាស់សង្ឃ</label>' +
+              '<label><input type="checkbox" id="ldrAbs_' + lIdx + '" data-recid="' + escapeHtml(l.recId) + '" data-ldr-right="canAbsences" data-orig="' + (l.canAbsences ? '1' : '0') + '"' + (chkA ? ' checked' : '') + '> 📋 ព័ត៌មានអវត្តមាន</label>' +
+              '<label><input type="checkbox" id="ldrPh_' + lIdx + '" data-recid="' + escapeHtml(l.recId) + '" data-ldr-right="canPhone" data-orig="' + (l.canPhone ? '1' : '0') + '"' + (chkP ? ' checked' : '') + '> 📞 លេខអាណាព្យាបាល</label>' +
+              '<label><input type="checkbox" id="ldrMv_' + lIdx + '" data-recid="' + escapeHtml(l.recId) + '" data-ldr-right="canMove" data-orig="' + (l.canMove ? '1' : '0') + '"' + (chkM ? ' checked' : '') + '> 🚚 ប្ដូរកុដិសង្ឃ</label>' +
+              '<input type="date" id="ldrEff_' + lIdx + '" data-ldr-eff="' + escapeHtml(l.recId) + '" data-orig="' + escapeHtml(d.todayIso) + '" value="' + escapeHtml(effVal) + '" title="ថ្ងៃចាប់ផ្ដើមអនុវត្ត" style="padding:3px 7px;border-radius:8px;border:1px solid var(--border);font-size:12px;">' +
+              '<button type="button" class="btn btn-primary btn-sm" data-aact="saveLeaderRights" data-idx="' + lIdx + '" onclick="handleAreaSetupBtn_(this)">💾 រក្សាទុកសិទ្ធិ</button>' +
+            '</div>' +
+          '</div>';
+        });
+        h += '</div>';
+      } else if (tab === "settings") {
+        var ws = d.wakeupSettings || { dueTime: "05:30", runOnSilDay: false, plannedChanges: [] };
+        h += '<div class="dash-card" style="margin-bottom:10px;">' +
+          '<h3 style="margin:0 0 8px 0;font-size:14.5px;">⏰ ការកំណត់ដាស់សង្ឃ (មិនប៉ះពាល់ថ្ងៃមុនទេ)</h3>' +
+          renderPlannedBadgeHtml_(ws.plannedChanges) +
+          '<div class="grid-2" style="margin:8px 0;">' +
+            '<div class="field"><label>ម៉ោងចុងក្រោយដាស់សង្ឃ (ទទេ = គ្មានម៉ោងកំណត់)</label><input id="inpWakeDueTime" type="time" value="' + escapeHtml(ws.dueTime || "") + '"></div>' +
+            '<div class="field"><label>ថ្ងៃចាប់ផ្ដើមអនុវត្ត</label><input id="inpWakeEffIso" type="date" value="' + escapeHtml(d.todayIso) + '"></div>' +
+          '</div>' +
+          '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;"><input id="chkWakeSilDay" type="checkbox"' + (ws.runOnSilDay ? ' checked' : '') + '> 🪷 ដំណើរការដាស់សង្ឃនៅថ្ងៃសីលផងដែរ (បិទជាលំនាំដើម)</label>' +
+          '<button type="button" class="btn btn-green btn-sm" data-aact="saveWakeupSettings" onclick="handleAreaSetupBtn_(this)">💾 រក្សាទុកការកំណត់</button>' +
+        '</div>';
+
+        if (d.isOwner) {
+          h += '<div class="dash-card"><h3 style="margin:0 0 6px 0;font-size:14.5px;">🛡️ អនុញ្ញាត Admin រៀបចំ «តំបន់ និង កុដិ» (Owner ប៉ុណ្ណោះ)</h3>';
+          if (!d.adminCandidates || d.adminCandidates.length === 0) {
+            h += '<div style="font-size:12.5px;color:var(--muted);">គ្មានគណនី Admin ផ្សេងទេ</div>';
+          } else {
+            d.adminCandidates.forEach(function(ac) {
+              h += '<label style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;"><input type="checkbox" class="chkAreaDelAdmin" value="' + escapeHtml(ac.username) + '"' + (ac.allowed ? ' checked' : '') + '> <b>' + escapeHtml(ac.displayName) + '</b></label>';
+            });
+            h += '<button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" data-aact="saveAdminDelegates" onclick="handleAreaSetupBtn_(this)">💾 រក្សាទុកសិទ្ធិ Admin</button>';
+          }
+          h += '</div>';
+        }
+      } else if (tab === "history") {
+        // B9: Plain Khmer history with real names and before -> after!
+        h += '<div class="dash-card"><h3 style="margin:0 0 8px 0;font-size:14.5px;">📜 ប្រវត្តិការផ្លាស់ប្ដូរ និងត្រឡប់ក្រោយ (Undo)</h3>';
+        if (!d.history || d.history.length === 0) {
+          h += '<div style="padding:12px;text-align:center;color:var(--muted);">មិនទាន់មានប្រវត្តិទេ</div>';
+        } else {
+          d.history.forEach(function(hi, hIdx) {
+            var canUndo = !hi.undone && hi.actionType.indexOf("UNDO_") !== 0;
+            h += '<div class="prod-team-row"><div><b>' + escapeHtml(hi.titleKh || hi.actionType) + '</b>' +
+              '<div style="font-size:11.5px;color:var(--ink);margin-top:2px;">មុន៖ ' + escapeHtml(hi.beforeKh || "—") + ' → ក្រោយ៖ ' + escapeHtml(hi.afterKh || "—") + '</div>' +
+              '<div style="font-size:11px;color:var(--muted);">👤 ' + escapeHtml(hi.actorName) + ' • 🕒 ' + escapeHtml(hi.timestamp) + '</div></div>' +
+              (canUndo ? '<button type="button" class="btn btn-outline btn-sm" data-aact="undoHistory" data-idx="' + hIdx + '" onclick="handleAreaSetupBtn_(this)">↩️ ត្រឡប់ក្រោយ</button>' : '<span class="prod-pill off">' + (hi.undone ? 'បានត្រឡប់ហើយ' : '—') + '</span>') +
+            '</div>';
+          });
+        }
+        h += '</div>';
+      }
+      wrap.innerHTML = h;
+    }
+
+    // B1: Safe button dispatcher using data-* indices ONLY (zero strings interpolated in onclick!)
+    function handleAreaSetupBtn_(btn) {
+      var act = btn ? btn.getAttribute("data-aact") : "";
+      var idx = parseInt(btn ? btn.getAttribute("data-idx") : "-1", 10);
+      var d = AREAS_STATE.setupData || {};
+      var effCommon = function(id) { var e = document.getElementById(id); return (e && e.value) ? e.value : (d.todayIso || ""); };
+
+      if (act === "quick4") {
+        runAreaRpc_(btn, "quick4", "apiAreasQuickCreateFour", [STATE.token, getAreaReqId_("quick4", "AQ4_", { act: "quick4" })], function() {
+          loadAreasSetupData_(true, true); loadStartupBundle_();
+        });
+      } else if (act === "createArea") {
+        var nm = document.getElementById("inpNewAreaName") ? document.getElementById("inpNewAreaName").value.trim() : "";
+        if (!nm) { showToast("⚠️ សូមបញ្ចូលឈ្មោះតំបន់!", "err"); return; }
+        var crePay = { name: nm, status: "ACTIVE", effectiveFrom: effCommon("inpNewAreaEff") };
+        runAreaRpc_(btn, "createArea", "apiAreasSaveArea", [STATE.token, Object.assign({}, crePay, { requestId: getAreaReqId_("createArea", "ACRE_", crePay) })], function() {
+          delete AREAS_STATE.setupDraft.newAreaName;
+          delete AREAS_STATE.setupDraft.newAreaEff;
+          loadAreasSetupData_(true, true); loadStartupBundle_();
+        });
+      } else if (act === "renameArea") {
+        var aR = (d.areas || [])[idx]; if (!aR) return;
+        var nextN = prompt("ប្ដូរឈ្មោះតំបន់៖", aR.name || "");
+        if (!nextN || !nextN.trim()) return;
+        // B8: Rename sends ONLY areaId + name + effectiveFrom (NEVER changes status!)
+        var rKey = "rename_" + aR.areaId;
+        var renPay = { areaId: aR.areaId, name: nextN.trim(), effectiveFrom: effCommon("inpAreaActionEff") };
+        runAreaRpc_(btn, rKey, "apiAreasSaveArea", [STATE.token, Object.assign({}, renPay, { requestId: getAreaReqId_(rKey, "AREN_", renPay) })], function() {
+          delete AREAS_STATE.setupDraft.areaActionEff;
+          loadAreasSetupData_(true, true); loadStartupBundle_();
+        });
+      } else if (act === "toggleArea") {
+        var aT = (d.areas || [])[idx]; if (!aT) return;
+        var nextSt = (aT.status === "ACTIVE") ? "PAUSED" : "ACTIVE";
+        var tKey = "stat_" + aT.areaId + "_" + nextSt;
+        var togPay = { areaId: aT.areaId, status: nextSt, effectiveFrom: effCommon("inpAreaActionEff") };
+        runAreaRpc_(btn, tKey, "apiAreasSaveArea", [STATE.token, Object.assign({}, togPay, { requestId: getAreaReqId_(tKey, "AST_", togPay) })], function() {
+          delete AREAS_STATE.setupDraft.areaActionEff;
+          loadAreasSetupData_(true, true); loadStartupBundle_();
+        });
+      } else if (act === "stopArea") {
+        var aS = (d.areas || [])[idx]; if (!aS) return;
+        if (!confirm("តើអ្នកប្រាកដថាចង់បញ្ឈប់តំបន់ «" + aS.name + "» មែនទេ?")) return;
+        var sKey = "stop_" + aS.areaId;
+        var stpPay = { areaId: aS.areaId, status: "STOPPED", effectiveFrom: effCommon("inpAreaActionEff") };
+        runAreaRpc_(btn, sKey, "apiAreasSaveArea", [STATE.token, Object.assign({}, stpPay, { requestId: getAreaReqId_(sKey, "ASTP_", stpPay) })], function() {
+          delete AREAS_STATE.setupDraft.areaActionEff;
+          loadAreasSetupData_(true, true); loadStartupBundle_();
+        });
+      } else if (act === "addEmptyHouse") {
+        var hn = document.getElementById("inpEmptyHouseName") ? document.getElementById("inpEmptyHouseName").value.trim() : "";
+        if (!hn) { showToast("⚠️ សូមបញ្ចូលឈ្មោះកុដិ!", "err"); return; }
+        var aIdE = document.getElementById("selEmptyHouseArea") ? document.getElementById("selEmptyHouseArea").value : "";
+        var ehPay = { houseName: hn, areaId: aIdE, effectiveFrom: effCommon("inpEmptyHouseEff") };
+        runAreaRpc_(btn, "addEmptyHouse", "apiAreasAddEmptyHouse", [STATE.token, Object.assign({}, ehPay, { requestId: getAreaReqId_("addEmptyHouse", "AEH_", ehPay) })], function() {
+          delete AREAS_STATE.setupDraft.emptyHouseName;
+          delete AREAS_STATE.setupDraft.emptyHouseArea;
+          delete AREAS_STATE.setupDraft.emptyHouseEff;
+          loadAreasSetupData_(true, true);
+        });
+      } else if (act === "bulkAssignHouses") {
+        var keys = [];
+        document.querySelectorAll(".chkBulkHouse:checked").forEach(function(el) { keys.push(el.value); });
+        if (keys.length === 0) { showToast("⚠️ សូមជ្រើសយ៉ាងតិច ១ កុដិ!", "err"); return; }
+        var aIdB = document.getElementById("selBulkHouseArea") ? document.getElementById("selBulkHouseArea").value : "";
+        var bhPay = { houseKeys: keys.slice().sort(), areaId: aIdB, effectiveFrom: effCommon("inpBulkHouseEff") };
+        runAreaRpc_(btn, "bulkAssignHouses", "apiAreasAssignHouses", [STATE.token, Object.assign({}, bhPay, { requestId: getAreaReqId_("bulkAssignHouses", "ABH_", bhPay) })], function() {
+          AREAS_STATE.setupDraft.bulkHouseChecked = [];
+          delete AREAS_STATE.setupDraft.bulkHouseEff;
+          loadAreasSetupData_(true, true);
+        });
+      } else if (act === "mergeSuggested") {
+        var pair = (d.suggestedAliases || [])[idx]; if (!pair) return;
+        var mKey = "merge_" + pair.aliasKey;
+        var mgPay = { aliasKey: pair.aliasKey, canonicalKey: pair.canonicalKey, effectiveFrom: effCommon("inpAliasEff") };
+        runAreaRpc_(btn, mKey, "apiAreasMergeHouseAlias", [STATE.token, Object.assign({}, mgPay, { requestId: getAreaReqId_(mKey, "AAL_", mgPay) })], function() {
+          delete AREAS_STATE.setupDraft.aliasEff;
+          loadAreasSetupData_(true, true);
+        });
+      } else if (act === "unmergeAlias") {
+        var al = (d.aliases || [])[idx]; if (!al) return;
+        var uKey = "unmerge_" + al.aliasKey;
+        var umPay = { aliasKey: al.aliasKey, canonicalKey: "", effectiveFrom: effCommon("inpAliasEff") };
+        runAreaRpc_(btn, uKey, "apiAreasMergeHouseAlias", [STATE.token, Object.assign({}, umPay, { requestId: getAreaReqId_(uKey, "AUL_", umPay) })], function() {
+          delete AREAS_STATE.setupDraft.aliasEff;
+          loadAreasSetupData_(true, true);
+        });
+      } else if (act === "addLeader") {
+        var u = document.getElementById("selAddLdrUser") ? document.getElementById("selAddLdrUser").value : "";
+        var a = document.getElementById("selAddLdrArea") ? document.getElementById("selAddLdrArea").value : "";
+        var rl = document.getElementById("selAddLdrRole") ? document.getElementById("selAddLdrRole").value : "SUB";
+        var cp = document.getElementById("selAddLdrCopy") ? document.getElementById("selAddLdrCopy").value : "";
+        var ef = effCommon("inpAddLdrEff");
+        if (!u || !a) { showToast("⚠️ សូមជ្រើសអ្នកប្រើ និងតំបន់!", "err"); return; }
+        var alPay = { username: u, areaId: a, roleLevel: rl, copyFromRecId: cp, effectiveFrom: ef };
+        askCurrentPasswordConfirm_({ title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ Owner ដើម្បីបន្ថែមមេតំបន់" }).then(function(pw) {
+          if (!pw) return;
+          runAreaRpc_(btn, "addLeader", "apiAreasSaveLeader", [STATE.token, Object.assign({}, alPay, { requestId: getAreaReqId_("addLeader", "ALDR_", alPay) }), pw], function() {
+            loadAreasSetupData_(true, true); loadStartupBundle_();
+          });
+        });
+      } else if (act === "saveLeaderRights") {
+        var cur = (d.leaders || [])[idx]; if (!cur) return;
+        var effL = effCommon("ldrEff_" + idx);
+        var lKey = "ldrRights_" + cur.recId;
+        var pCore = {
+          recId: cur.recId,
+          canWakeup: !!(document.getElementById("ldrWake_" + idx) && document.getElementById("ldrWake_" + idx).checked),
+          canAbsences: !!(document.getElementById("ldrAbs_" + idx) && document.getElementById("ldrAbs_" + idx).checked),
+          canPhone: !!(document.getElementById("ldrPh_" + idx) && document.getElementById("ldrPh_" + idx).checked),
+          canMove: !!(document.getElementById("ldrMv_" + idx) && document.getElementById("ldrMv_" + idx).checked),
+          effectiveFrom: effL
+        };
+        var p = Object.assign({}, pCore, { requestId: getAreaReqId_(lKey, "ALR_", pCore) });
+        var turningOn = (p.canWakeup && !cur.canWakeup) || (p.canAbsences && !cur.canAbsences) || (p.canPhone && !cur.canPhone) || (p.canMove && !cur.canMove) || cur.isFuture;
+        var doSave = function(pwOpt) {
+          runAreaRpc_(btn, lKey, "apiAreasSaveLeader", [STATE.token, p, pwOpt || ""], function() {
+            if (AREAS_STATE.setupDraft.leaderRights) delete AREAS_STATE.setupDraft.leaderRights[cur.recId];
+            if (AREAS_STATE.setupDraft.leaderEff) delete AREAS_STATE.setupDraft.leaderEff[cur.recId];
+            loadAreasSetupData_(true, true); loadStartupBundle_();
+          });
+        };
+        if (turningOn) {
+          askCurrentPasswordConfirm_({ title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ Owner ដើម្បីបើកសិទ្ធិមេតំបន់" }).then(function(pw) { if (pw) doSave(pw); });
+        } else {
+          doSave("");
+        }
+      } else if (act === "removeLeader") {
+        var curR = (d.leaders || [])[idx]; if (!curR) return;
+        if (!confirm("តើអ្នកប្រាកដថាចង់ដកមេតំបន់ «" + curR.displayName + "» ចេញមែនទេ?")) return;
+        var rmKey = "rmLdr_" + curR.recId;
+        var rmPay = { recId: curR.recId, status: "REMOVED", effectiveFrom: effCommon("ldrEff_" + idx) };
+        runAreaRpc_(btn, rmKey, "apiAreasSaveLeader", [STATE.token, Object.assign({}, rmPay, { requestId: getAreaReqId_(rmKey, "ALRM_", rmPay) }), ""], function() {
+          if (AREAS_STATE.setupDraft.leaderRights) delete AREAS_STATE.setupDraft.leaderRights[curR.recId];
+          if (AREAS_STATE.setupDraft.leaderEff) delete AREAS_STATE.setupDraft.leaderEff[curR.recId];
+          loadAreasSetupData_(true, true); loadStartupBundle_();
+        });
+      } else if (act === "saveWakeupSettings") {
+        var due = document.getElementById("inpWakeDueTime") ? document.getElementById("inpWakeDueTime").value : "";
+        var sil = !!(document.getElementById("chkWakeSilDay") && document.getElementById("chkWakeSilDay").checked);
+        var wkPay = { dueTime: due, runOnSilDay: sil, effectiveFrom: effCommon("inpWakeEffIso") };
+        runAreaRpc_(btn, "saveWakeCfg", "apiAreasSaveWakeupSettings", [STATE.token, Object.assign({}, wkPay, { requestId: getAreaReqId_("saveWakeCfg", "AWK_", wkPay) })], function() {
+          loadAreasSetupData_(true, true);
+        });
+      } else if (act === "saveAdminDelegates") {
+        var list = [];
+        document.querySelectorAll(".chkAreaDelAdmin:checked").forEach(function(el) { list.push(el.value); });
+        askCurrentPasswordConfirm_({ title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ Owner ដើម្បីកំណត់សិទ្ធិ Admin" }).then(function(pw) {
+          if (!pw) return;
+          runAreaRpc_(btn, "saveAdmDel", "apiAreasSetAdminDelegates", [STATE.token, list, pw], function() {
+            loadAreasSetupData_(true, true);
+          });
+        });
+      } else if (act === "undoHistory") {
+        var hi = (d.history || [])[idx]; if (!hi) return;
+        var needsPw = (hi.actionType === "REMOVE_LEADER" || hi.actionType === "UPDATE_LEADER" || hi.actionType === "SET_AREA_ADMINS");
+        var doUndo = function(pwOpt) {
+          runAreaRpc_(btn, "undo_" + hi.auditId, "apiAreasUndoChange", [STATE.token, hi.auditId, pwOpt || ""], function() {
+            AREAS_STATE.setupDraft.leaderRights = {};
+            AREAS_STATE.setupDraft.leaderEff = {};
+            loadAreasSetupData_(true, true);
+            if (AREAS_STATE.leaderData) loadMyAreaDashboard_(true);
+          });
+        };
+        if (needsPw) {
+          askCurrentPasswordConfirm_({ title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ Owner ដើម្បីត្រឡប់សិទ្ធិ" }).then(function(pw) { if (pw) doUndo(pw); });
+        } else {
+          doUndo("");
+        }
+      }
+    }
+
+    // ---- LEADER SCREEN ("តំបន់របស់ខ្ញុំ") ----
+    function onMyAreaSelectChange_(areaId) {
+      AREAS_STATE.selectedAreaId = areaId;
+      var dateEl = document.getElementById("inpMyAreaDate");
+      syncAreaDraftScope_(areaId, dateEl ? dateEl.value : "");
+      loadMyAreaDashboard_(true);
+    }
+
+    function loadMyAreaDashboard_(force) {
+      if (!STATE.token || AREAS_STATE.leaderLoading) return;
+      if (!force && AREAS_STATE.leaderData) { renderMyAreaDashboard_(); return; }
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      var dateEl = document.getElementById("inpMyAreaDate");
+      var dateIso = (dateEl && dateEl.value) ? dateEl.value : "";
+      if (dateIso) syncAreaDraftScope_(AREAS_STATE.selectedAreaId || "", dateIso);
+      AREAS_STATE.leaderLoading = true;
+      AREAS_STATE.leaderError = "";
+      var wrap = document.getElementById("myAreaBodyWrap");
+      if (wrap && !AREAS_STATE.leaderData) wrap.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          AREAS_STATE.leaderLoading = false;
+          if (!res) {
+            // Weak signal / empty response: KEEP unsaved marks & screen if already loaded!
+            if (AREAS_STATE.leaderData) {
+              AREAS_STATE.leaderTempError = "មិនទទួលបានទិន្នន័យ — សូមព្យាយាមម្ដងទៀត!";
+              showToast("⚠️ " + AREAS_STATE.leaderTempError, "err");
+              renderMyAreaDashboard_();
+            } else {
+              clearMyAreaSensitiveDom_("មិនទទួលបានទិន្នន័យ!");
+            }
+            return;
+          }
+          if (res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res.ok) {
+            if (res.temporary && AREAS_STATE.leaderData) {
+              // Temporary server error: KEEP unsaved marks & screen intact!
+              AREAS_STATE.leaderTempError = res.error || "មិនអាចផ្ទុកបានទេ — សូមព្យាយាមម្ដងទៀត!";
+              showToast("⚠️ " + AREAS_STATE.leaderTempError, "err");
+              renderMyAreaDashboard_();
+              return;
+            }
+            clearMyAreaSensitiveDom_(res.error || "មិនអាចផ្ទុកបានទេ");
+            return;
+          }
+          if (res.area && res.area.areaId) AREAS_STATE.selectedAreaId = res.area.areaId;
+          syncAreaDraftScope_(res.area ? res.area.areaId : "", res.dateIso || "");
+          AREAS_STATE.leaderData = res;
+          AREAS_STATE.leaderError = "";
+          AREAS_STATE.leaderTempError = "";
+          if (!res.rights || !res.rights.absences) {
+            clearMyAreaMemberAttState_();
+            AREAS_STATE.memberAttOpen = false;
+          }
+          if (dateEl && !dateEl.value && res.dateIso) dateEl.value = res.dateIso;
+          renderMyAreaDashboard_();
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          AREAS_STATE.leaderLoading = false;
+          var msg = ((err && err.message) || "កំហុសតភ្ជាប់") + " — សូមព្យាយាមម្ដងទៀត!";
+          if (AREAS_STATE.leaderData) {
+            // Network error: NEVER delete unsaved marks!
+            AREAS_STATE.leaderTempError = msg;
+            showToast("⚠️ " + msg, "err");
+            renderMyAreaDashboard_();
+          } else {
+            clearMyAreaSensitiveDom_(msg);
+          }
+        })
+        .apiAreasGetLeaderDashboard(STATE.token, AREAS_STATE.selectedAreaId || "", dateIso);
+    }
+
+    function renderMyAreaDashboard_() {
+      var wrap = document.getElementById("myAreaBodyWrap");
+      if (!wrap) return;
+      if (AREAS_STATE.leaderError && !AREAS_STATE.leaderData) {
+        wrap.innerHTML = '<div class="dash-card"><div class="err-box">⚠️ ' + escapeHtml(AREAS_STATE.leaderError) +
+          ' <button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="loadMyAreaDashboard_(true)">🔄 ព្យាយាមម្ដងទៀត</button></div></div>';
+        return;
+      }
+      var d = AREAS_STATE.leaderData;
+      if (!d) { wrap.innerHTML = '<div class="dash-card"><div class="loader loader-anim">សូមរងចាំ</div></div>'; return; }
+
+      // B6: Preserve currently chosen move target house across ticks/renders!
+      var curSelMv = document.getElementById("selMoveTargetHouse");
+      if (curSelMv && curSelMv.value) AREAS_STATE.moveTargetHouse = curSelMv.value;
+
+      var selEl = document.getElementById("selMyAreaPick");
+      if (selEl) {
+        if (d.myAreas && d.myAreas.length > 1) {
+          selEl.classList.remove("hidden");
+          selEl.innerHTML = d.myAreas.map(function(a) {
+            return '<option value="' + escapeHtml(a.areaId) + '"' + (a.areaId === d.area.areaId ? ' selected' : '') + '>' + escapeHtml(a.areaName) + '</option>';
+          }).join("");
+        } else {
+          selEl.classList.add("hidden");
+        }
+      }
+      var avgEl = document.getElementById("myAreaTempleAvgBadge");
+      if (avgEl) {
+        avgEl.classList.remove("hidden");
+        avgEl.textContent = (d.templeAvgWakeupPct !== null && d.templeAvgWakeupPct !== undefined)
+          ? ("🏛️ មធ្យមភាគវត្ត " + toKhmer(d.templeAvgWakeupPct) + "%")
+          : "🏛️ មធ្យមភាគវត្ត —";
+      }
+      var subEl = document.getElementById("myAreaHeroSub");
+      if (subEl) {
+        subEl.textContent = d.area.areaName + " • " + d.dateIso + (d.wakeupDueLabel ? (" • ⏰ ម៉ោងកំណត់ " + d.wakeupDueLabel) : "");
+      }
+
+      var h = "";
+      if (AREAS_STATE.leaderTempError) {
+        h += '<div class="dash-card" style="margin-bottom:10px;background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<span style="font-size:12.5px;font-weight:700;">⚠️ ' + escapeHtml(AREAS_STATE.leaderTempError) + '</span>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="loadMyAreaDashboard_(true)">🔄 ព្យាយាមម្ដងទៀត</button>' +
+        '</div>';
+      }
+      if (d.rights && d.rights.absences) {
+        h += renderMyAreaMemberAttCardHtml_(d);
+      }
+      if (d.isSilDay && !d.wakeupRunsToday) {
+        h += '<div class="dash-card" style="margin-bottom:10px;background:#FFFBEB;border:1px solid #FDE68A;color:#B45309;font-weight:700;">🪷 ថ្ងៃនេះជាថ្ងៃសីល — ភារកិច្ចដាស់សង្ឃឈប់សម្រាកតាមការកំណត់</div>';
+      }
+      if (d.rights && d.rights.move && d.moveTargetHouses && d.moveTargetHouses.length > 0) {
+        var selCnt = Object.keys(AREAS_STATE.moveSelected || {}).filter(function(k) { return AREAS_STATE.moveSelected[k]; }).length;
+        var chosenMvH = (AREAS_STATE.moveTargetHouse && d.moveTargetHouses.indexOf(AREAS_STATE.moveTargetHouse) !== -1) ? AREAS_STATE.moveTargetHouse : d.moveTargetHouses[0];
+        var mvOpts = d.moveTargetHouses.map(function(hk) {
+          return '<option value="' + escapeHtml(hk) + '"' + (hk === chosenMvH ? ' selected' : '') + '>' + escapeHtml(hk) + '</option>';
+        }).join("");
+        h += '<div class="dash-card" style="margin-bottom:10px;border-left:4px solid #0EA5E9;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<b>🚚 ប្ដូរកុដិសមណសិស្ស (ជ្រើសបាន ' + escapeHtml(toKhmer(selCnt)) + ' អង្គ)</b>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+              '<select id="selMoveTargetHouse" onchange="AREAS_STATE.moveTargetHouse=this.value" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);">' + mvOpts + '</select>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-mact="moveSelected" onclick="handleMyAreaBtn_(this)">✅ ប្ដូរកុដិ</button>' +
+              (AREAS_STATE.lastMoveAuditId ? '<button type="button" class="btn btn-outline btn-sm" data-mact="undoLastMove" onclick="handleMyAreaBtn_(this)">↩️ ត្រឡប់ការប្ដូរមុន</button>' : '') +
+            '</div>' +
+          '</div></div>';
+      }
+
+      if (!d.houses || d.houses.length === 0) {
+        h += '<div class="dash-card" style="text-align:center;color:var(--muted);">មិនទាន់មានកុដិក្នុងតំបន់នេះទេ។</div>';
+      } else {
+        d.houses.forEach(function(hs, hIdx) {
+          var chkMeta = hs.checkedBy ? ('👤 ពិនិត្យដោយ ' + escapeHtml(hs.checkedBy) + (hs.checkedAt ? (' • ' + escapeHtml(hs.checkedAt.slice(11, 16))) : '')) : '⏳ មិនទាន់បញ្ជាក់កុដិ';
+          h += '<div class="dash-card" style="margin-bottom:10px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+              '<div><b style="font-size:15px;">🏠 ' + escapeHtml(hs.displayName) + '</b> (' + escapeHtml(toKhmer(hs.monks.length)) + ' អង្គ)' +
+              '<div style="font-size:11.5px;color:var(--muted);">' + chkMeta + '</div></div>' +
+              (d.rights.wakeup && d.wakeupRunsToday
+                ? '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                    '<button type="button" class="btn btn-outline btn-sm" data-mact="saveHouse" data-hidx="' + hIdx + '" onclick="handleMyAreaBtn_(this)">💾 រក្សាទុក</button>' +
+                    '<button type="button" class="btn btn-green btn-sm" data-mact="confirmHouse" data-hidx="' + hIdx + '" onclick="handleMyAreaBtn_(this)">✅ បញ្ជាក់កុដិ (អ្នកផ្សេង=ងាយ)</button>' +
+                  '</div>'
+                : '') +
+            '</div>';
+
+          (hs.monks || []).forEach(function(m, mIdx) {
+            var mKey = m.monkKey || m.studentId || "";
+            var draftVal = (AREAS_STATE.draftMarks[hs.houseKey] && AREAS_STATE.draftMarks[hs.houseKey][mKey]) || "";
+            var curMark = draftVal || m.mark || "NOT_RECORDED";
+            var markLbl = curMark === "EASY" ? '<span class="prod-pill done">✅ ងាយដាស់</span>'
+              : (curMark === "LATE" ? '<span class="prod-pill wait">⏰ ក្រោកយឺត</span>'
+              : (curMark === "DIFFICULT" ? '<span class="prod-pill over">🔴 ពិបាកដាស់</span>'
+              : (curMark === "EXCUSED" ? '<span class="prod-pill off">🛡️ អនុញ្ញាត</span>'
+              : '<span class="prod-pill off">⏳ មិនទាន់កត់ត្រា</span>')));
+            var excTag = m.excusedStatus ? (' <span class="prod-pill off">' + escapeHtml(m.excusedStatus === "SICK" ? "🤒 អាពាធ" : (m.excusedStatus === "HOME_LEAVE" ? "🏠 ទៅស្រុក" : "🚪 មានធុរៈ")) + '</span>') : '';
+            var absLine = (d.rights.absences && m.schoolAbsences !== undefined)
+              ? ('<div style="font-size:11px;color:var(--muted);">អវត្តមាន ៣០ថ្ងៃ៖ សាលា ' + escapeHtml(toKhmer(m.schoolAbsences)) + ' • ក្រៅសាលា ' + escapeHtml(toKhmer(m.outsideAbsences)) + (m.leaveReason ? (' • ' + escapeHtml(m.leaveReason)) : '') + '</div>')
+              : '';
+            var mvChk = (d.rights.move && mKey)
+              ? ('<input type="checkbox" style="margin-right:6px;" data-hidx="' + hIdx + '" data-midx="' + mIdx + '"' + (AREAS_STATE.moveSelected[mKey] ? ' checked' : '') + ' onchange="handleMyAreaMoveTick_(this)">')
+              : '';
+            var phBtn = (d.rights.phone && mKey)
+              ? ('<button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:11px;" data-mact="phone" data-hidx="' + hIdx + '" data-midx="' + mIdx + '" onclick="handleMyAreaBtn_(this)">📞</button>')
+              : '';
+            var wakeBtns = (d.rights.wakeup && d.wakeupRunsToday && !m.excusedStatus)
+              ? ('<button type="button" class="btn btn-sm ' + (curMark === "LATE" ? 'btn-primary' : 'btn-outline') + '" style="padding:2px 7px;font-size:11px;" data-mact="mark" data-mark="LATE" data-hidx="' + hIdx + '" data-midx="' + mIdx + '" onclick="handleMyAreaBtn_(this)">យឺត</button>' +
+                 '<button type="button" class="btn btn-sm ' + (curMark === "DIFFICULT" ? 'btn-danger' : 'btn-outline') + '" style="padding:2px 7px;font-size:11px;" data-mact="mark" data-mark="DIFFICULT" data-hidx="' + hIdx + '" data-midx="' + mIdx + '" onclick="handleMyAreaBtn_(this)">ពិបាក</button>' +
+                 '<button type="button" class="btn btn-sm ' + (curMark === "EASY" ? 'btn-green' : 'btn-outline') + '" style="padding:2px 7px;font-size:11px;" data-mact="mark" data-mark="EASY" data-hidx="' + hIdx + '" data-midx="' + mIdx + '" onclick="handleMyAreaBtn_(this)">ងាយ</button>')
+              : '';
+            h += '<div class="prod-team-row"><div>' + mvChk + '<b>' + escapeHtml(m.name) + '</b> ' + markLbl + excTag + absLine + '</div>' +
+              '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' + wakeBtns + phBtn + '</div></div>';
+          });
+          h += '</div>';
+        });
+      }
+      wrap.innerHTML = h;
+    }
+
+    function handleMyAreaMoveTick_(cb) {
+      var d = AREAS_STATE.leaderData;
+      var hIdx = parseInt(cb.getAttribute("data-hidx"), 10);
+      var mIdx = parseInt(cb.getAttribute("data-midx"), 10);
+      var hs = (d && d.houses) ? d.houses[hIdx] : null;
+      var m = (hs && hs.monks) ? hs.monks[mIdx] : null;
+      if (!m) return;
+      var mKey = m.monkKey || m.studentId || "";
+      if (!mKey) return;
+      var curSel = document.getElementById("selMoveTargetHouse");
+      if (curSel && curSel.value) AREAS_STATE.moveTargetHouse = curSel.value;
+      if (!AREAS_STATE.moveSelected) AREAS_STATE.moveSelected = {};
+      if (cb.checked) AREAS_STATE.moveSelected[mKey] = m.rawHouse || hs.houseKey;
+      else delete AREAS_STATE.moveSelected[mKey];
+      renderMyAreaDashboard_();
+    }
+
+    // B1: Safe leader action dispatcher using numeric indices ONLY (zero strings in onclick!)
+    function handleMyAreaBtn_(btn) {
+      var d = AREAS_STATE.leaderData;
+      if (!d || !d.area) return;
+      var act = btn.getAttribute("data-mact");
+      var hIdx = parseInt(btn.getAttribute("data-hidx") || "-1", 10);
+      var mIdx = parseInt(btn.getAttribute("data-midx") || "-1", 10);
+      var hs = (hIdx >= 0 && d.houses) ? d.houses[hIdx] : null;
+      var m = (hs && mIdx >= 0 && hs.monks) ? hs.monks[mIdx] : null;
+
+      if (act === "mark" && hs && m) {
+        var markVal = btn.getAttribute("data-mark") || "";
+        var mKey = m.monkKey || m.studentId || "";
+        if (!AREAS_STATE.draftMarks[hs.houseKey]) AREAS_STATE.draftMarks[hs.houseKey] = {};
+        if (AREAS_STATE.draftMarks[hs.houseKey][mKey] === markVal) delete AREAS_STATE.draftMarks[hs.houseKey][mKey];
+        else AREAS_STATE.draftMarks[hs.houseKey][mKey] = markVal;
+        renderMyAreaDashboard_();
+      } else if ((act === "saveHouse" || act === "confirmHouse") && hs) {
+        var confirmH = (act === "confirmHouse");
+        var marks = Object.assign({}, AREAS_STATE.draftMarks[hs.houseKey] || {});
+        var wKey = "wk_" + d.area.areaId + "_" + hs.houseKey + "_" + (confirmH ? "C" : "S");
+        var wkPay = { areaId: d.area.areaId, houseKey: hs.houseKey, marks: marks, confirmHouse: confirmH };
+        runAreaRpc_(btn, wKey, "apiAreasSaveWakeup", [STATE.token, Object.assign({}, wkPay, { requestId: getAreaReqId_(wKey, "WKS_", wkPay) })], function() {
+          delete AREAS_STATE.draftMarks[hs.houseKey];
+          loadMyAreaDashboard_(true);
+        });
+      } else if (act === "phone" && m) {
+        var mkP = m.monkKey || m.studentId || "";
+        if (!mkP) return;
+        runAreaRpc_(btn, "ph_" + mkP, "apiAreasGetGuardianPhone", [STATE.token, d.area.areaId, mkP], function(r) {
+          alert("📞 អាណាព្យាបាលរបស់ " + (r.studentName || "") + "៖\n" + (r.guardianPhone || "មិនមានលេខទូរស័ព្ទក្នុងបញ្ជីធំទេ"));
+        });
+      } else if (act === "moveSelected") {
+        var targetHouse = document.getElementById("selMoveTargetHouse") ? document.getElementById("selMoveTargetHouse").value : "";
+        var keys = Object.keys(AREAS_STATE.moveSelected || {});
+        if (keys.length === 0 || !targetHouse) { showToast("⚠️ សូមជ្រើសសមណសិស្ស និងកុដិគោលដៅ!", "err"); return; }
+        if (!confirm("បញ្ជាក់ប្ដូរកុដិ " + keys.length + " អង្គ ទៅកាន់ «" + targetHouse + "»?")) return;
+        var moves = keys.sort().map(function(mk) { return { monkKey: mk, oldHouse: AREAS_STATE.moveSelected[mk], newHouse: targetHouse }; });
+        var mvKey = "mv_" + d.area.areaId;
+        var mvPay = { areaId: d.area.areaId, moves: moves };
+        runAreaRpc_(btn, mvKey, "apiAreasMoveMonks", [STATE.token, Object.assign({}, mvPay, { requestId: getAreaReqId_(mvKey, "AMV_", mvPay) })], function(r) {
+          AREAS_STATE.moveSelected = {};
+          if (r.auditId) AREAS_STATE.lastMoveAuditId = r.auditId;
+          loadMyAreaDashboard_(true);
+        });
+      } else if (act === "undoLastMove" && AREAS_STATE.lastMoveAuditId) {
+        var aid = AREAS_STATE.lastMoveAuditId;
+        runAreaRpc_(btn, "undoMv_" + aid, "apiAreasUndoChange", [STATE.token, aid, ""], function() {
+          AREAS_STATE.lastMoveAuditId = "";
+          loadMyAreaDashboard_(true);
+        });
+      }
+    }
+
+    // ---- MEMBER ATTENDANCE ("វត្តមានសមាជិក": day / week / month, loaded ONLY on demand) ----
+    function shiftAreaIsoDateClient_(iso, deltaDays) {
+      var p = String(iso || "").split("-");
+      if (p.length !== 3) return iso;
+      var dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + deltaDays, 12, 0, 0);
+      var m = dt.getMonth() + 1, d = dt.getDate();
+      return dt.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;
+    }
+
+    function shiftAreaMonthClient_(iso, deltaMonths, todayIso) {
+      var p = String(iso || todayIso || "").split("-");
+      if (p.length !== 3) return todayIso || "";
+      var dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1 + deltaMonths, 1, 12, 0, 0);
+      var y = dt.getFullYear(), m = dt.getMonth() + 1;
+      var ym = y + "-" + (m < 10 ? "0" : "") + m;
+      if (todayIso && ym >= todayIso.slice(0, 7)) return todayIso;
+      var lastD = new Date(y, m, 0).getDate();
+      return ym + "-" + (lastD < 10 ? "0" : "") + lastD;
+    }
+
+    function loadMyAreaMemberAtt_(periodOpt, dateIsoOpt) {
+      var d = AREAS_STATE.leaderData;
+      if (!STATE.token || !d || !d.area || !d.area.areaId) return;
+      if (!d.rights || !d.rights.absences) {
+        clearMyAreaMemberAttState_();
+        AREAS_STATE.memberAttOpen = false;
+        renderMyAreaDashboard_();
+        return;
+      }
+      var per = periodOpt || AREAS_STATE.memberAttPeriod || "day";
+      var dtIso = dateIsoOpt || AREAS_STATE.memberAttDateIso || d.dateIso || STATE.todayIso || "";
+      AREAS_STATE.memberAttPeriod = per;
+      AREAS_STATE.memberAttDateIso = dtIso;
+      // Clear previous area/period data immediately so stale names NEVER remain on screen if this load fails!
+      AREAS_STATE.memberAttData = null;
+      AREAS_STATE.memberAttError = "";
+      AREAS_STATE.memberAttExpanded = {};
+      AREAS_STATE.memberAttLoading = true;
+      AREAS_STATE.memberAttReqSeq = (AREAS_STATE.memberAttReqSeq || 0) + 1;
+      var mySeq = AREAS_STATE.memberAttReqSeq;
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      renderMyAreaDashboard_();
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          if (mySeq !== AREAS_STATE.memberAttReqSeq) return;
+          AREAS_STATE.memberAttLoading = false;
+          if (!res) {
+            AREAS_STATE.memberAttData = null;
+            AREAS_STATE.memberAttError = "មិនទទួលបានទិន្នន័យ — សូមព្យាយាមម្ដងទៀត!";
+            renderMyAreaDashboard_();
+            return;
+          }
+          if (res.expired && !res.temporary) { doLogout(res.error || REVOKED_SESSION_MSG_KH_); return; }
+          if (!res.ok) {
+            AREAS_STATE.memberAttData = null;
+            AREAS_STATE.memberAttError = res.error || "មិនអាចផ្ទុកវត្តមានសមាជិកបានទេ — សូមព្យាយាមម្ដងទៀត!";
+            if (!res.temporary && AREAS_STATE.leaderData && AREAS_STATE.leaderData.rights && String(res.error || "").indexOf("🔒") !== -1) {
+              AREAS_STATE.leaderData.rights.absences = false;
+              AREAS_STATE.memberAttOpen = false;
+            }
+            renderMyAreaDashboard_();
+            return;
+          }
+          AREAS_STATE.memberAttData = res;
+          AREAS_STATE.memberAttDateIso = res.dateIso || dtIso;
+          AREAS_STATE.memberAttError = "";
+          renderMyAreaDashboard_();
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          if (mySeq !== AREAS_STATE.memberAttReqSeq) return;
+          AREAS_STATE.memberAttLoading = false;
+          AREAS_STATE.memberAttData = null;
+          AREAS_STATE.memberAttError = ((err && err.message) || "កំហុសតភ្ជាប់") + " — សូមព្យាយាមម្ដងទៀត!";
+          renderMyAreaDashboard_();
+        })
+        .apiAreasGetMemberAttendance(STATE.token, { areaId: d.area.areaId, period: per, dateIso: dtIso });
+    }
+
+    function handleMemberAttBtn_(btn) {
+      if (!btn) return;
+      var act = btn.getAttribute("data-maact") || "";
+      var d = AREAS_STATE.leaderData;
+      var ma = AREAS_STATE.memberAttData;
+      var todayIso = (ma && ma.todayIso) || STATE.todayIso || (d && d.dateIso) || "";
+
+      if (act === "togglePanel") {
+        AREAS_STATE.memberAttOpen = !AREAS_STATE.memberAttOpen;
+        if (AREAS_STATE.memberAttOpen) {
+          if (!AREAS_STATE.memberAttData) loadMyAreaMemberAtt_(AREAS_STATE.memberAttPeriod || "day", AREAS_STATE.memberAttDateIso || (d && d.dateIso) || "");
+          else renderMyAreaDashboard_();
+        } else {
+          renderMyAreaDashboard_();
+        }
+      } else if (act === "setPeriod") {
+        var nextPer = btn.getAttribute("data-period") || "day";
+        AREAS_STATE.memberAttOpen = true;
+        var baseIso = AREAS_STATE.memberAttDateIso || (d && d.dateIso) || todayIso;
+        if (todayIso && baseIso > todayIso) baseIso = todayIso;
+        loadMyAreaMemberAtt_(nextPer, baseIso);
+      } else if (act === "prevPeriod" || act === "nextPeriod") {
+        var dir = (act === "nextPeriod") ? 1 : -1;
+        var per = AREAS_STATE.memberAttPeriod || "day";
+        var curIso = (ma && ma.dateIso) || AREAS_STATE.memberAttDateIso || todayIso;
+        if (dir > 0 && ma && !ma.canGoNext) return;
+        var nextIso = curIso;
+        if (per === "day") {
+          nextIso = shiftAreaIsoDateClient_(curIso, dir);
+          if (todayIso && nextIso > todayIso) nextIso = todayIso;
+        } else if (per === "week") {
+          nextIso = shiftAreaIsoDateClient_(curIso, dir * 7);
+          if (todayIso && nextIso > todayIso) nextIso = todayIso;
+        } else {
+          nextIso = shiftAreaMonthClient_(curIso, dir, todayIso);
+        }
+        if (nextIso === curIso && dir > 0) return;
+        loadMyAreaMemberAtt_(per, nextIso);
+      } else if (act === "reload") {
+        loadMyAreaMemberAtt_(AREAS_STATE.memberAttPeriod || "day", AREAS_STATE.memberAttDateIso || "");
+      } else if (act === "toggleMonk") {
+        var idx = parseInt(btn.getAttribute("data-midx") || "-1", 10);
+        var mkObj = (ma && Array.isArray(ma.monks)) ? ma.monks[idx] : null;
+        if (!mkObj) return;
+        var k = mkObj.monkKey;
+        if (AREAS_STATE.memberAttExpanded[k]) delete AREAS_STATE.memberAttExpanded[k];
+        else AREAS_STATE.memberAttExpanded[k] = true;
+        renderMyAreaDashboard_();
+      }
+    }
+
+    function formatDeltaBadgeHtml_(delta) {
+      if (delta === null || delta === undefined) return "";
+      if (delta > 0) return '<span class="prod-pill over" style="font-size:10.5px;">▲ +' + escapeHtml(toKhmer(delta)) + '</span>';
+      if (delta < 0) return '<span class="prod-pill done" style="font-size:10.5px;">▼ ' + escapeHtml(toKhmer(delta)) + '</span>';
+      return '<span class="prod-pill off" style="font-size:10.5px;">= ០</span>';
+    }
+
+    function formatExcKindLabelKh_(kind) {
+      if (kind === "SICK") return "🤒 អាពាធ";
+      if (kind === "HOME_LEAVE") return "🏠 ទៅស្រុក";
+      if (kind === "ERRAND") return "🚪 មានធុរៈ";
+      return "📝 ច្បាប់";
+    }
+
+    function renderMyAreaMemberAttCardHtml_(d) {
+      var isOpen = !!AREAS_STATE.memberAttOpen;
+      var h = '<div id="myAreaMemberAttWrap" class="dash-card" style="margin-bottom:10px;border-left:4px solid #6366F1;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<b style="font-size:14.5px;">📊 វត្តមានសមាជិក</b>' +
+          '<button type="button" class="btn ' + (isOpen ? 'btn-outline' : 'btn-primary') + ' btn-sm" data-maact="togglePanel" onclick="handleMemberAttBtn_(this)">' +
+            (isOpen ? '▲ បិទបណ្ដោះអាសន្ន' : '▼ បើកមើលវត្តមានសមាជិក') +
+          '</button>' +
+        '</div>';
+      if (!isOpen) return h + '</div>';
+
+      var per = AREAS_STATE.memberAttPeriod || "day";
+      var ma = AREAS_STATE.memberAttData;
+      var canNext = !!(ma && ma.canGoNext);
+      var rangeTxt = ma
+        ? (ma.period === "day" ? ma.dateIso : (ma.startIso + " → " + ma.endIso))
+        : (AREAS_STATE.memberAttDateIso || d.dateIso || "");
+
+      h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);">' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-sm ' + (per === "day" ? 'btn-primary' : 'btn-outline') + '" data-maact="setPeriod" data-period="day" onclick="handleMemberAttBtn_(this)">ថ្ងៃ</button>' +
+          '<button type="button" class="btn btn-sm ' + (per === "week" ? 'btn-primary' : 'btn-outline') + '" data-maact="setPeriod" data-period="week" onclick="handleMemberAttBtn_(this)">សប្ដាហ៍</button>' +
+          '<button type="button" class="btn btn-sm ' + (per === "month" ? 'btn-primary' : 'btn-outline') + '" data-maact="setPeriod" data-period="month" onclick="handleMemberAttBtn_(this)">ខែ</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-outline btn-sm" data-maact="prevPeriod" onclick="handleMemberAttBtn_(this)" title="រយៈពេលមុន">◀</button>' +
+          '<span style="font-size:12px;font-weight:700;">' + escapeHtml(rangeTxt) + '</span>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-maact="nextPeriod" onclick="handleMemberAttBtn_(this)"' + (!canNext ? ' disabled' : '') + ' title="រយៈពេលបន្ទាប់">▶</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-maact="reload" onclick="handleMemberAttBtn_(this)" title="ផ្ទុកឡើងវិញ">🔄</button>' +
+        '</div>' +
+      '</div>';
+
+      if (AREAS_STATE.memberAttLoading) {
+        return h + '<div style="padding:14px 0;"><div class="loader loader-anim">សូមរងចាំ</div></div></div>';
+      }
+      if (AREAS_STATE.memberAttError || !ma) {
+        return h + '<div class="err-box" style="margin-top:10px;">⚠️ ' + escapeHtml(AREAS_STATE.memberAttError || "មិនអាចផ្ទុកវត្តមានសមាជិកបានទេ — សូមព្យាយាមម្ដងទៀត!") +
+          ' <button type="button" class="btn btn-outline btn-sm" style="margin-left:6px;" data-maact="reload" onclick="handleMemberAttBtn_(this)">🔄 ព្យាយាមម្ដងទៀត</button></div></div>';
+      }
+
+      // Top summary: total absences + delta vs equal-length previous period + Top 3 monks needing help
+      var sum = ma.summary || { totalAbsences: 0, deltaAbsences: 0, topNeedHelp: [], monkCount: 0, hasAnyRecord: false, hasAnyRecorded: false };
+      var hasAnyRec = (sum.hasAnyRecord !== undefined) ? !!sum.hasAnyRecord : true;
+      var hasAnyFull = (sum.hasAnyRecorded !== undefined) ? !!sum.hasAnyRecorded : hasAnyRec;
+      h += '<div style="margin-top:10px;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<div><span style="font-size:12px;color:var(--muted);">អវត្តមានសរុបក្នុងតំបន់ (' + escapeHtml(toKhmer(sum.monkCount || 0)) + ' អង្គ)</span>' +
+          (hasAnyRec
+            ? ('<div style="font-size:18px;font-weight:800;">' + escapeHtml(toKhmer(sum.totalAbsences || 0)) + ' ដង ' + formatDeltaBadgeHtml_(sum.deltaAbsences) + '</div>')
+            : '<div style="font-size:15px;font-weight:700;color:var(--muted);margin-top:2px;">មិនទាន់មានការកត់ត្រា</div>') +
+          '</div>' +
+          '<div style="font-size:11px;color:var(--muted);">ធៀបរយៈពេលមុន៖ ' + escapeHtml(ma.prevStartIso + (ma.prevStartIso !== ma.prevEndIso ? (" → " + ma.prevEndIso) : "")) + '</div>' +
+        '</div>';
+      if (sum.hasSameNameMonks) {
+        h += '<div style="margin-top:6px;font-size:11.5px;color:#B45309;font-weight:700;">⚠️ មានសមណសិស្សឈ្មោះដូចគ្នា — វត្តមានកត់តាមឈ្មោះ ដូច្នេះប្រព័ន្ធមិនបូកសរុបស្វ័យប្រវត្តិសម្រាប់ឈ្មោះស្ទួនទេ។</div>';
+      }
+      if (sum.topNeedHelp && sum.topNeedHelp.length > 0) {
+        h += '<div style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--border);">' +
+          '<div style="font-size:12px;font-weight:700;margin-bottom:4px;">🆘 ៣ អង្គត្រូវការជំនួយបន្ទាន់ជាងគេ៖</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          sum.topNeedHelp.map(function(tm, ti) {
+            var wkTxt = (tm.wakeupDifficult || tm.wakeupLate) ? (' • ⏰' + toKhmer(tm.wakeupLate) + '/' + toKhmer(tm.wakeupDifficult)) : '';
+            return '<span class="prod-pill over" style="font-size:11.5px;">' + escapeHtml(toKhmer(ti + 1) + '. ' + tm.name + ' (' + toKhmer(tm.totalAbsences) + ' ដង' + wkTxt + ')') + '</span>';
+          }).join("") + '</div></div>';
+      } else if (hasAnyFull) {
+        h += '<div style="margin-top:6px;font-size:12px;color:#15803D;font-weight:700;">✅ គ្មានសមណសិស្សត្រូវការជំនួយបន្ទាន់ក្នុងរយៈពេលនេះទេ</div>';
+      } else {
+        h += '<div style="margin-top:6px;font-size:12px;color:var(--muted);font-weight:600;">មិនទាន់មានការកត់ត្រា</div>';
+      }
+      h += '</div>';
+
+      // Body: Day activities OR Week/Month monk list
+      if (ma.period === "day") {
+        if (ma.isSilDay) {
+          h += '<div style="margin-top:8px;font-size:12px;font-weight:700;color:#B45309;">🪷 ថ្ងៃនេះជាថ្ងៃសីល — សកម្មភាពផ្សេងៗក្រៅពីឆាន់ លើកចង្ហាន់ (និងដាស់សង្ឃតាមការកំណត់) ឈប់សម្រាក។</div>';
+        }
+        h += '<div style="margin-top:8px;display:flex;flex-direction:column;gap:7px;">';
+        (ma.dayActivities || []).forEach(function(act) {
+          var stPill = "";
+          if (act.status === "RECORDED") {
+            stPill = '<span class="prod-pill done">✅ បានកត់ត្រា</span>';
+          } else if (act.status === "PARTIAL") {
+            var cntTxt = (act.expectedCount !== null && act.expectedCount !== undefined && act.expectedCount > 0)
+              ? (' ' + toKhmer(act.recordedCount || 0) + '/' + toKhmer(act.expectedCount))
+              : '';
+            stPill = '<span class="prod-pill wait">⏳ កត់ត្រាបានខ្លះ' + escapeHtml(cntTxt) + '</span>';
+          } else if (act.status === "NO_LESSON") {
+            stPill = '<span class="prod-pill off">📅 គ្មានមេរៀន</span>';
+          } else if (act.status === "SIL_OFF") {
+            stPill = '<span class="prod-pill wait">🪷 ឈប់ថ្ងៃសីល</span>';
+          } else {
+            stPill = '<span class="prod-pill off">⏳ មិនទាន់កត់ត្រា</span>';
+          }
+          h += '<div style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:#fff;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<b style="font-size:13px;">' + escapeHtml(act.icon + ' ' + act.title) + '</b>' + stPill +
+            '</div>';
+          if (act.status === "PARTIAL" && act.missing && act.missing.length > 0) {
+            h += '<div style="margin-top:4px;font-size:11.5px;color:#B45309;">នៅខ្វះ៖ ' + escapeHtml(act.missing.join(", ")) + '</div>';
+          }
+          if (act.status === "RECORDED" || act.status === "PARTIAL") {
+            if (act.absent && act.absent.length > 0) {
+              h += '<div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;">' + act.absent.map(function(ab) {
+                var wn = ab.sameNameWarning ? ' ⚠️ ឈ្មោះដូចគ្នា' : '';
+                return '<span class="prod-pill over" style="font-size:11px;">' + escapeHtml(ab.name + ' (' + ab.detail + ')' + wn) + '</span>';
+              }).join("") + '</div>';
+            } else if (act.status === "RECORDED") {
+              h += '<div style="margin-top:4px;font-size:11.5px;color:#15803D;">គ្មានអវត្តមានក្នុងតំបន់នេះ</div>';
+            }
+          }
+          if (act.excused && act.excused.length > 0) {
+            h += '<div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;">' + act.excused.map(function(ex) {
+              var wnE = ex.sameNameWarning ? ' ⚠️' : '';
+              return '<span class="prod-pill off" style="font-size:11px;">' + escapeHtml(formatExcKindLabelKh_(ex.kind) + ' ' + ex.name + (ex.reason ? (' — ' + ex.reason) : '') + wnE) + '</span>';
+            }).join("") + '</div>';
+          }
+          h += '</div>';
+        });
+        h += '</div>';
+      } else {
+        // Week / Month per-monk list (most absences first, tap monk to inspect event list!)
+        var monks = ma.monks || [];
+        if (monks.length === 0) {
+          h += '<div style="margin-top:10px;text-align:center;color:var(--muted);font-size:12.5px;">មិនមានសមណសិស្សក្នុងតំបន់នេះទេ។</div>';
+        } else {
+          h += '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">';
+          monks.forEach(function(m, mIdx) {
+            var isExp = !!AREAS_STATE.memberAttExpanded[m.monkKey];
+            var totBadge = m.sameNameWarning
+              ? '<span class="prod-pill wait" style="font-size:11px;">⚠️ ឈ្មោះដូចគ្នា</span>'
+              : '<span class="prod-pill ' + (m.totalAbsences > 0 ? 'over' : 'done') + '" style="font-size:11.5px;">អវត្តមាន ' + escapeHtml(toKhmer(m.totalAbsences)) + '</span>';
+            h += '<div style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:#fff;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;cursor:pointer;" data-maact="toggleMonk" data-midx="' + mIdx + '" onclick="handleMemberAttBtn_(this)">' +
+                '<div style="min-width:0;flex:1;">' +
+                  '<b style="font-size:13px;">' + escapeHtml(m.name) + '</b> <span style="font-size:11px;color:var(--muted);">• ' + escapeHtml(m.house) + '</span>' +
+                  '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;font-size:11px;color:var(--muted);">' +
+                    (m.sameNameWarning
+                      ? '<span style="color:#B45309;">⚠️ ឈ្មោះដូចគ្នា (មិនបូកអវត្តមានស្វ័យប្រវត្តិ)</span>'
+                      : ('<span>សិក្សា ' + escapeHtml(toKhmer(m.split.school)) + '</span> • ' +
+                         '<span>ឆាន់ ' + escapeHtml(toKhmer(m.split.meals)) + '</span> • ' +
+                         '<span>បិណ្ឌបាត្រ ' + escapeHtml(toKhmer(m.split.alms)) + '</span> • ' +
+                         '<span>លើកចង្ហាន់ ' + escapeHtml(toKhmer(m.split.foodCarry)) + '</span> • ' +
+                         '<span>ថ្វាយបង្គំ ' + escapeHtml(toKhmer(m.split.prayer)) + '</span> • ' +
+                         '<span>សមធម៌ ' + escapeHtml(toKhmer(m.split.samadhamma)) + '</span>')) +
+                    ' • <span>⏰ យឺត ' + escapeHtml(toKhmer(m.wakeupLate)) + '/ពិបាក ' + escapeHtml(toKhmer(m.wakeupDifficult)) + '</span>' +
+                    (!m.sameNameWarning ? (' • <span style="color:#0369A1;">📝 ច្បាប់ ' + escapeHtml(toKhmer(m.leaveCount || 0)) + '</span>') : '') +
+                  '</div>' +
+                '</div>' +
+                '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">' +
+                  totBadge + (!m.sameNameWarning ? formatDeltaBadgeHtml_(m.deltaAbsences) : '') +
+                  '<span style="font-size:11px;color:var(--muted);">' + (isExp ? '▲' : '▼') + '</span>' +
+                '</div>' +
+              '</div>';
+            if (isExp) {
+              h += '<div style="margin-top:7px;padding-top:6px;border-top:1px dashed var(--border);font-size:11.5px;">';
+              if (!m.events || m.events.length === 0) {
+                h += '<div style="color:var(--muted);">គ្មានកំណត់ត្រាអវត្តមាន ឬច្បាប់ក្នុងរយៈពេលនេះទេ</div>';
+              } else {
+                m.events.forEach(function(ev) {
+                  var evPill = ev.kind === "ABSENT"
+                    ? '<span class="prod-pill over" style="font-size:10.5px;">អវត្តមាន</span>'
+                    : (ev.kind === "WAKEUP_DIFFICULT"
+                      ? '<span class="prod-pill over" style="font-size:10.5px;">ពិបាកដាស់</span>'
+                      : (ev.kind === "WAKEUP_LATE"
+                        ? '<span class="prod-pill wait" style="font-size:10.5px;">ក្រោកយឺត</span>'
+                        : '<span class="prod-pill off" style="font-size:10.5px;">' + escapeHtml(ev.detail || "ច្បាប់") + '</span>'));
+                  h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:3px 0;border-bottom:1px dotted var(--border);">' +
+                    '<span><b>' + escapeHtml(ev.dateIso) + '</b> • ' + escapeHtml(ev.activity) + '</span>' + evPill +
+                  '</div>';
+                });
+              }
+              h += '</div>';
+            }
+            h += '</div>';
+          });
+          h += '</div>';
+        }
+      }
+      return h + '</div>';
+    }
+
+    function saveTaskDelegateAdmins_() {
+      var list = [];
+      document.querySelectorAll(".chkTaskDelAdmin:checked").forEach(function(el) { list.push(el.value); });
+      askCurrentPasswordConfirm_({ title: "🔐 បញ្ជាក់ពាក្យសម្ងាត់ Owner ដើម្បីកំណត់សិទ្ធិ Admin" }).then(function(pw) {
+        if (!pw) return;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.ok) { showToast((res && res.error) || "បរាជ័យ!", "err"); return; }
+            showToast(res.message || "✅ រួចរាល់!", "ok");
+            loadTasksManagerData_(true);
+          })
+          .apiTasksSetDelegateAdmins(STATE.token, list, pw);
+      });
     }
 
     // ==================== LIVE EXECUTIVE PRINCIPAL COMMAND DASHBOARD ====================
@@ -9827,12 +12008,14 @@
       h += '<div class="dash-section-hd"><h3>🌅 សកម្មភាពវត្តប្រចាំថ្ងៃ (ពីព្រឹកដល់ល្ងាច)</h3>' +
         '<span class="dash-badge ' + ((k.coreDone >= k.coreTotal) ? 'ok' : 'wait') + '">' + toKhmer(k.coreDone || 0) + '/' + toKhmer(k.coreTotal || 0) + ' វេន</span></div>';
       (pulse.coreTasks || []).forEach(function(ct, idx) {
-        var cls = !ct.submitted ? "pending" : (ct.absentCount === 0 ? "done-ok" : "done-abs");
-        var badgeHtml = !ct.submitted
-          ? '<span class="dash-badge wait">⏳ មិនទាន់បញ្ជូន</span>'
-          : (ct.absentCount === 0
-              ? '<span class="dash-badge ok">✅ វត្តមានគ្រប់អង្គ</span>'
-              : '<span class="dash-badge abs">🔴 អវត្តមាន ' + toKhmer(ct.absentCount) + ' អង្គ ▾</span>');
+        var cls = ct.silOff ? "done-ok" : (!ct.submitted ? "pending" : (ct.absentCount === 0 ? "done-ok" : "done-abs"));
+        var badgeHtml = ct.silOff
+          ? '<span class="dash-badge wait">🪷 ថ្ងៃសីល</span>'
+          : (!ct.submitted
+            ? '<span class="dash-badge wait">⏳ មិនទាន់បញ្ជូន</span>'
+            : (ct.absentCount === 0
+                ? '<span class="dash-badge ok">✅ វត្តមានគ្រប់អង្គ</span>'
+                : '<span class="dash-badge abs">🔴 អវត្តមាន ' + toKhmer(ct.absentCount) + ' អង្គ ▾</span>'));
         var expId = "dashCoreExp_" + idx;
         var hasNames = ct.absentNames && ct.absentNames.length > 0;
         h += '<div class="dash-task-item ' + cls + '"' + (hasNames ? (' onclick="toggleDashTaskNames(\'' + expId + '\')"') : '') + '>' +
@@ -9925,12 +12108,13 @@
       h += '<div class="dash-pulse-grid">';
       h += '<div class="dash-card">';
       h += '<div class="dash-section-hd"><h3>🪷 ក្រុមសមធម៌ថ្ងៃនេះ (១០ ក្រុម)</h3>' +
-        '<span class="dash-badge ' + ((k.samDone >= k.samTotal && k.samTotal > 0) ? 'ok' : 'wait') + '">' + toKhmer(k.samDone || 0) + '/' + toKhmer(k.samTotal || 0) + ' ក្រុម</span></div>';
+        '<span class="dash-badge ' + ((res.isSilDay && (k.samTotal || 0) === 0) ? 'wait' : ((k.samDone >= k.samTotal && k.samTotal > 0) ? 'ok' : 'wait')) + '">' +
+        ((res.isSilDay && (k.samTotal || 0) === 0) ? '🪷 ថ្ងៃសីល' : (toKhmer(k.samDone || 0) + '/' + toKhmer(k.samTotal || 0) + ' ក្រុម')) + '</span></div>';
       h += '<div class="dash-sam-grid">';
       (pulse.samGroups || []).forEach(function(sg) {
-        var sCls = !sg.submitted ? "" : (sg.absentCount === 0 ? "ok" : "abs");
+        var sCls = sg.silOff ? "" : (!sg.submitted ? "" : (sg.absentCount === 0 ? "ok" : "abs"));
         var shortG = sg.groupName.replace("ថ្នាក់ទី ", "ថ.");
-        var statusTxt = !sg.submitted ? "⏳ មិនទាន់" : (sg.absentCount === 0 ? "✅ គ្រប់អង្គ" : ("🔴 អវត្តមាន " + toKhmer(sg.absentCount)));
+        var statusTxt = sg.silOff ? "🪷 ថ្ងៃសីល" : (!sg.submitted ? "⏳ មិនទាន់" : (sg.absentCount === 0 ? "✅ គ្រប់អង្គ" : ("🔴 អវត្តមាន " + toKhmer(sg.absentCount))));
         h += '<div class="dash-sam-pill ' + sCls + '"><div>' + escapeHtml(shortG) + '</div><div style="font-size:10.5px;">' + statusTxt + (sg.time ? (' • ' + escapeHtml(sg.time)) : '') + '</div></div>';
       });
       h += '</div></div>';
