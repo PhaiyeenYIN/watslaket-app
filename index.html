@@ -1470,10 +1470,85 @@
 
     @media print {
       body { background: #fff !important; }
-      .topbar, .panel, .bottom-bar, #toast { display: none !important; }
+      .topbar, .panel, .bottom-bar, #toast,
+      .rep-hub-bar, #reportsHubBar, #dutiesHubBar,
+      #appNewDataBar, #appSwrStatusBar, #ownerGovTopBanner,
+      .ho-top-banner, .viewas-banner, .screen-help-btn,
+      #resRadar, #resMissingScoreBanner, .res-missing-banner { display: none !important; }
       .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       .res-table-wrap { border: none !important; box-shadow: none !important; padding: 0 !important; overflow: visible !important; }
       .official-sheet { min-width: 0 !important; width: 100% !important; }
+      /* Print table header on Page 1 ONLY — do not repeat header on Page 2+ */
+      .official-sheet table thead,
+      table.res-table thead,
+      table.myrep-table thead,
+      table.sg-table thead { display: table-row-group !important; }
+      .official-sheet table tr,
+      table.res-table tr { break-inside: avoid; page-break-inside: avoid; }
+    }
+    .res-missing-banner {
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      color: #7f1d1d;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.10);
+    }
+    .res-missing-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #991b1b;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .res-missing-desc {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #7f1d1d;
+      margin-bottom: 10px;
+    }
+    .res-missing-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .res-missing-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .res-missing-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .res-missing-confirm {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .btn.res-export-blocked {
+      opacity: 0.52 !important;
+      filter: grayscale(0.45);
+      border-style: dashed !important;
     }
 
     /* Admin Checkbox Assignment Picker */
@@ -4055,10 +4130,12 @@
           <button id="btnToggleLock" class="btn btn-outline btn-sm" onclick="toggleScorePeriodLock()">🔒 ចាក់សោពិន្ទុ</button>
           <button id="btnEditResSheet" class="btn btn-outline btn-sm" onclick="toggleSheetEditMode('resTableWrap', 'btnEditResSheet', 'btnResetResSheet')">✏️ កែ &amp; រំកិល</button>
           <button id="btnResetResSheet" class="btn btn-outline btn-sm hidden" onclick="resetSheetEdits('resTableWrap')">↺ ដើមវិញ</button>
-          <button id="btnPrintInline" class="btn btn-outline btn-sm" onclick="printWithDigitalSignatures_()">🖨️ បោះពុម្ព</button>
+          <button id="btnPrintInline" class="btn btn-outline btn-sm" onclick="printResultsWithGuard_()">🖨️ បោះពុម្ព</button>
           <button class="btn btn-outline btn-sm" onclick="loadAdminResults()">🔄</button>
         </div>
       </div>
+
+      <div id="resMissingScoreBanner" class="res-missing-banner hidden"></div>
 
       <div id="resTableWrap" class="res-table-wrap">
         <div class="loader loader-anim">សូមរងចាំ</div>
@@ -7451,6 +7528,7 @@
       STARTUP_BUNDLE_STATE_.retryUsedGen = 0;
       POLL_BUNDLE_STATE_.inFlightGen = 0;
       POLL_BUNDLE_STATE_.useLegacyFallback = false;
+      if (typeof clearResMissingScoreGuard_ === "function") clearResMissingScoreGuard_();
 
       if (typeof NOTIF_STATE === "object" && NOTIF_STATE) {
         NOTIF_STATE.items = [];
@@ -17001,8 +17079,150 @@
       };
     }
 
+    function clearResMissingScoreGuard_() {
+      STATE.resZeroScoreSubjects = [];
+      STATE.resMissingMeta = null;
+      STATE.resPendingFill = null;
+      var box = document.getElementById("resMissingScoreBanner");
+      if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+      ["btnDownloadPdf", "btnDownloadResJpg", "btnSendPdfTg", "btnSendResJpgTg", "btnPrintInline"].forEach(function(id) {
+        var b = document.getElementById(id);
+        if (b) b.classList.remove("res-export-blocked");
+      });
+    }
+
+    function isResultsExportBlocked_() {
+      var m = STATE.resMode || "monthly";
+      if (m !== "monthly" && m !== "sem1" && m !== "sem2") return false;
+      return Array.isArray(STATE.resZeroScoreSubjects) && STATE.resZeroScoreSubjects.length > 0;
+    }
+
+    function showResultsExportBlockedNotice_() {
+      var list = Array.isArray(STATE.resZeroScoreSubjects) ? STATE.resZeroScoreSubjects : [];
+      var msg = "🚫 មិនអាចបោះពុម្ព ឬផ្ញើរបាយការណ៍បានទេ! គ្រូមិនទាន់បញ្ចូលពិន្ទុ (០ គ្រប់អង្គ)៖ " + list.join(" • ") + " — សូមផ្តល់ពិន្ទុ ៥ ស្មើ ឬឱ្យគ្រូបញ្ចូលពិន្ទុជាមុនសិន!";
+      showToast(msg, "err");
+      var box = document.getElementById("resMissingScoreBanner");
+      if (box && !box.classList.contains("hidden")) {
+        try { box.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (ignore) {}
+      }
+    }
+
+    function printResultsWithGuard_() {
+      if (isResultsExportBlocked_()) {
+        showResultsExportBlockedNotice_();
+        return;
+      }
+      printWithDigitalSignatures_();
+    }
+
+    function renderResMissingScoreBanner_(zeroList, q, res) {
+      var list = Array.isArray(zeroList) ? zeroList.slice() : [];
+      STATE.resZeroScoreSubjects = list;
+      STATE.resMissingMeta = {
+        yr: q.yr,
+        period: q.period,
+        cls: q.cls,
+        isLocked: !!(res && res.isLocked),
+        studentCount: (res && Array.isArray(res.rows)) ? res.rows.length : 0
+      };
+      STATE.resPendingFill = null;
+
+      var blocked = (list.length > 0);
+      ["btnDownloadPdf", "btnDownloadResJpg", "btnSendPdfTg", "btnSendResJpgTg", "btnPrintInline"].forEach(function(id) {
+        var b = document.getElementById(id);
+        if (b) b.classList.toggle("res-export-blocked", blocked);
+      });
+
+      var box = document.getElementById("resMissingScoreBanner");
+      if (!box) return;
+      if (!blocked) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      var h = '<div class="res-missing-title">🚫 មិនអាចបោះពុម្ព ឬផ្ញើរបាយការណ៍បានទេ — គ្រូមិនទាន់បញ្ចូលពិន្ទុ (' + toKhmer(list.length) + ' មុខវិជ្ជា)</div>';
+      h += '<div class="res-missing-desc">មុខវិជ្ជាខាងក្រោមមានពិន្ទុ <b>០ គ្រប់សមណសិស្សទាំងអស់</b> ក្នុង <b>' + escapeHtml(q.cls) + '</b> (' + escapeHtml(q.period) + ' ' + toKhmer(q.yr) + ')។ ប្រព័ន្ធមិនអនុញ្ញាតឱ្យបោះពុម្ព ទាញយក PDF/JPG ឬផ្ញើទៅ Telegram ទេ រហូតដល់គ្រប់មុខវិជ្ជាមានពិន្ទុ៖</div>';
+      h += '<div class="res-missing-chips">';
+      list.forEach(function(sb) {
+        h += '<span class="res-missing-chip">⚠️ ' + escapeHtml(sb) + ' (០ គ្រប់អង្គ)</span>';
+      });
+      h += '</div>';
+      if (STATE.resMissingMeta.isLocked) {
+        h += '<div style="font-size:12.5px;font-weight:700;color:#b45309;margin-bottom:8px;">🔒 ខែ/ឆមាសនេះកំពុងចាក់សោ — សូមចុច «🔓 ដោះសោពិន្ទុ» ជាមុនសិន បើចង់ផ្តល់ពិន្ទុ ៥ ស្មើ!</div>';
+      }
+      h += '<div class="res-missing-actions">';
+      h += '<button type="button" class="btn btn-green btn-sm" onclick="openFillMissingScoreConfirm_(-1)">⚡ ផ្តល់ពិន្ទុ ៥ ស្មើគ្រប់អង្គ (' + (list.length > 1 ? ('ទាំងអស់ ' + toKhmer(list.length) + ' មុខវិជ្ជា') : escapeHtml(list[0])) + ')</button>';
+      if (list.length > 1) {
+        list.forEach(function(sb, idx) {
+          h += '<button type="button" class="btn btn-outline btn-sm" style="background:#fff;border-color:#fca5a5;color:#991b1b;" onclick="openFillMissingScoreConfirm_(' + idx + ')">⚡ ផ្តល់ ៥ ៖ ' + escapeHtml(sb) + '</button>';
+        });
+      }
+      h += '</div>';
+      h += '<div id="resFillConfirmWrap"></div>';
+      box.innerHTML = h;
+      box.classList.remove("hidden");
+    }
+
+    function openFillMissingScoreConfirm_(idxOrAll) {
+      var list = Array.isArray(STATE.resZeroScoreSubjects) ? STATE.resZeroScoreSubjects : [];
+      var meta = STATE.resMissingMeta;
+      if (!meta || list.length === 0) return;
+      if (meta.isLocked) {
+        showToast("🔒 ខែ/ឆមាសនេះកំពុងចាក់សោ! សូមចុច «🔓 ដោះសោពិន្ទុ» ជាមុនសិន!", "err");
+        return;
+      }
+      var targets = (idxOrAll === -1) ? list.slice() : (list[idxOrAll] ? [list[idxOrAll]] : []);
+      if (targets.length === 0) return;
+      STATE.resPendingFill = { subjects: targets, score: 5 };
+      var wrap = document.getElementById("resFillConfirmWrap");
+      if (!wrap) return;
+      wrap.innerHTML =
+        '<div class="res-missing-confirm">' +
+          '<div style="font-weight:800;margin-bottom:4px;">❓ បញ្ជាក់ការផ្តល់ពិន្ទុ ៥ ស្មើគ្នាសម្រាប់សមណសិស្សគ្រប់អង្គ</div>' +
+          '<div>• ថ្នាក់៖ <b>' + escapeHtml(meta.cls) + '</b> (' + toKhmer(meta.studentCount) + ' អង្គ) • រយៈពេល៖ <b>' + escapeHtml(meta.period) + ' ' + toKhmer(meta.yr) + '</b></div>' +
+          '<div>• មុខវិជ្ជា៖ <b>' + escapeHtml(targets.join(" • ")) + '</b></div>' +
+          '<div>• ពិន្ទុផ្តល់ជូន៖ <b style="color:#15803d;">៥ ពិន្ទុ ស្មើគ្រប់អង្គ</b> (មិនប៉ះពាល់មុខវិជ្ជាដែលគ្រូបានបញ្ចូលពិន្ទុរួចទេ)</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">' +
+            '<button type="button" id="btnConfirmFill5" class="btn btn-green btn-sm" onclick="executeFillMissingSubjects_()">✅ បញ្ជាក់ផ្តល់ពិន្ទុ ៥ ស្មើ</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="cancelFillMissingScoreConfirm_()">← បោះបង់</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function cancelFillMissingScoreConfirm_() {
+      STATE.resPendingFill = null;
+      var wrap = document.getElementById("resFillConfirmWrap");
+      if (wrap) wrap.innerHTML = "";
+    }
+
+    function executeFillMissingSubjects_() {
+      var pf = STATE.resPendingFill;
+      var meta = STATE.resMissingMeta;
+      if (!pf || !meta || !pf.subjects || pf.subjects.length === 0) return;
+      var btn = document.getElementById("btnConfirmFill5");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងរក្សាទុកពិន្ទុ ៥..."; }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (btn) { btn.disabled = false; btn.textContent = "✅ បញ្ជាក់ផ្តល់ពិន្ទុ ៥ ស្មើ"; }
+          if (!res || !res.ok) {
+            showToast((res && res.error) || "ផ្តល់ពិន្ទុស្មើបរាជ័យ!", "err");
+            return;
+          }
+          STATE.resPendingFill = null;
+          showToast(res.message || "✅ បានផ្តល់ពិន្ទុ ៥ ស្មើគ្រប់អង្គរួចរាល់!", "ok");
+          loadAdminResults();
+        })
+        .withFailureHandler(function(err) {
+          if (btn) { btn.disabled = false; btn.textContent = "✅ បញ្ជាក់ផ្តល់ពិន្ទុ ៥ ស្មើ"; }
+          showToast((err && err.message) ? err.message : "Error", "err");
+        })
+        .apiAdminFillMissingSubjectScores(STATE.token, meta.yr, meta.period, meta.cls, pf.subjects, pf.score || 5);
+    }
+
     function loadAdminResults() {
       syncResultsModeUi();
+      clearResMissingScoreGuard_();
       var q = getActiveResultsQuery();
       document.getElementById("resTableWrap").innerHTML = '<div class="loader loader-anim">សូមរងចាំ</div>';
 
@@ -17204,6 +17424,8 @@
           document.getElementById("btnToggleLock").textContent = STATE.resIsLocked ? "🔓 ដោះសោពិន្ទុ" : "🔒 ចាក់សោពិន្ទុ";
 
           var isSem = !!res.isSemester || (String(q.period).indexOf("ឆមាស") !== -1);
+          var zeroSubjList = Array.isArray(res.zeroScoreSubjects) ? res.zeroScoreSubjects : (res.missingSubjects || []);
+          renderResMissingScoreBanner_(zeroSubjList, q, res);
           var radar = document.getElementById("resRadar");
           radar.classList.remove("hidden");
           var radarHtml =
@@ -17304,6 +17526,10 @@
     }
 
     function downloadClassResultPdf() {
+      if (isResultsExportBlocked_()) {
+        showResultsExportBlockedNotice_();
+        return;
+      }
       var q = getActiveResultsQuery();
       var btn = document.getElementById("btnDownloadPdf");
       btn.disabled = true; btn.textContent = "⏳ កំពុងបង្កើត PDF...";
@@ -17324,6 +17550,10 @@
     }
 
     function sendClassResultPdfToTelegram() {
+      if (isResultsExportBlocked_()) {
+        showResultsExportBlockedNotice_();
+        return;
+      }
       var q = getActiveResultsQuery();
       var btn = document.getElementById("btnSendPdfTg");
       btn.disabled = true; btn.textContent = "⏳ កំពុងផ្ញើ...";
@@ -24989,6 +25219,10 @@
     }
 
     function exportAdminResultJpg(mode) {
+      if (isResultsExportBlocked_()) {
+        showResultsExportBlockedNotice_();
+        return;
+      }
       var m = STATE.resMode || "monthly";
       var btnId = (mode === "telegram") ? "btnSendResJpgTg" : "btnDownloadResJpg";
       var titleParts = ["WatSlaket"];
