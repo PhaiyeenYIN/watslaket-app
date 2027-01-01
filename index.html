@@ -7614,6 +7614,7 @@
         AREAS_STATE.tgLoading = false;
         AREAS_STATE.tgError = "";
         AREAS_STATE.tgPendingLink = null;
+        AREAS_STATE.ownerGenTgLink = null;
         ["navMyArea", "mNavMyArea", "navAreasSetup", "mNavAreasSetup", "myAreaTempleAvgBadge", "selMyAreaPick"].forEach(function(id) {
           var el = document.getElementById(id); if (el) el.classList.add("hidden");
         });
@@ -11723,6 +11724,53 @@
               '</div>';
             }
             var linkedList = tgs.allLinks || [];
+            // Owner-only helper: link Telegram FOR a non-technical leader (either 1-tap Start link OR manual numeric ID!)
+            var areaNmMapTg = {};
+            (d.areas || []).forEach(function(a) { areaNmMapTg[a.areaId] = a.name; });
+            var ldrOptsList = [];
+            var seenLdrU = {};
+            (d.leaders || []).forEach(function(l) {
+              if (!l || !l.username || !l.accountActive) return;
+              var uK = String(l.username).trim().toLowerCase();
+              if (seenLdrU[uK]) return;
+              seenLdrU[uK] = true;
+              var aNm = areaNmMapTg[l.areaId] || "";
+              ldrOptsList.push({ username: l.username, label: (l.displayName || l.username) + (aNm ? (" — " + aNm) : "") });
+            });
+            (d.activeUsers || []).forEach(function(u) {
+              if (!u || !u.username) return;
+              var uK = String(u.username).trim().toLowerCase();
+              if (seenLdrU[uK]) return;
+              seenLdrU[uK] = true;
+              ldrOptsList.push({ username: u.username, label: u.displayName || u.username });
+            });
+            if (ldrOptsList.length > 0) {
+              var genLk = AREAS_STATE.ownerGenTgLink;
+              h += '<div style="margin-bottom:12px;padding:12px;border-radius:12px;background:#F0F9FF;border:1.5px solid #BAE6FD;">' +
+                '<div style="font-size:13.5px;font-weight:800;color:#0369A1;margin-bottom:8px;">🔗 ភ្ជាប់ Telegram ជូនមេតំបន់ (Owner ធ្វើជំនួស • មិនបាច់ឱ្យគាត់ចូលកម្មវិធីទេ)</div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">' +
+                  '<select id="selOwnerLinkLdrUser" style="flex:1;min-width:170px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);">' +
+                    ldrOptsList.map(function(o) { return '<option value="' + escapeHtml(o.username) + '">' + escapeHtml(o.label) + '</option>'; }).join("") +
+                  '</select>' +
+                  '<button id="btnOwnerGenLdrTgLink" type="button" class="btn btn-primary btn-sm" onclick="ownerCreateAreaLeaderTgLink_()">🔗 បង្កើតតំណ Start ផ្ញើឱ្យគាត់</button>' +
+                '</div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+                  '<input id="inpOwnerLinkLdrChatId" type="text" inputmode="numeric" placeholder="ឬវាយលេខ Telegram ID ឯកជន (ឧ. 123456789)" style="flex:1;min-width:170px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);">' +
+                  '<button id="btnOwnerSaveLdrTgId" type="button" class="btn btn-green btn-sm" onclick="ownerSetAreaLeaderTg_()">💾 ភ្ជាប់ដោយ Telegram ID</button>' +
+                '</div>' +
+                '<div style="font-size:12px;color:#0C4A6E;margin-top:6px;">💡 វិធីងាយបំផុត៖ ចុច <b>«បង្កើតតំណ Start»</b> → ចម្លងផ្ញើឱ្យមេតំបន់តាម Telegram → គាត់ចុចតែ <b>Start</b> ១ ដង រួចជាស្រេច! (ប្រសិនបើវាយ ID ផ្ទាល់ គាត់ត្រូវតែធ្លាប់ចុច Start លើ Bot មុនដែរ)</div>';
+              if (genLk && genLk.code) {
+                var shareTxt = genLk.deepLink || ("/start " + genLk.code);
+                h += '<div style="margin-top:10px;padding:10px;border-radius:10px;background:#FFFFFF;border:1.5px solid #7DD3FC;">' +
+                  '<div style="font-size:12.5px;font-weight:800;color:#0369A1;margin-bottom:6px;">📨 តំណភ្ជាប់សម្រាប់ <b>' + escapeHtml(genLk.targetDisplayName || genLk.targetUsername) + '</b> (សុពលភាព ១០ នាទី • ប្រើបាន ១ ដង)</div>' +
+                  '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                    '<input id="inpOwnerGenTgLinkVal" type="text" readonly value="' + escapeHtml(shareTxt) + '" style="flex:1;min-width:170px;padding:6px 8px;border-radius:8px;border:1px solid #CBD5E1;font-size:12.5px;">' +
+                    '<button type="button" class="btn btn-primary btn-sm" onclick="copyOwnerLeaderTgLink_()">📋 ចម្លងតំណផ្ញើឱ្យគាត់</button>' +
+                  '</div>' +
+                '</div>';
+              }
+              h += '</div>';
+            }
             h += '<div style="font-size:13px;font-weight:800;margin-bottom:6px;">👥 គណនីដែលបានភ្ជាប់ Telegram ឯកជន (' + escapeHtml(toKhmer(linkedList.length)) + ')</div>';
             if (linkedList.length === 0) {
               h += '<div style="font-size:12.5px;color:var(--muted);padding:6px 0;">មិនទាន់មានមេតំបន់ណាភ្ជាប់ Telegram នៅឡើយទេ។</div>';
@@ -12196,6 +12244,86 @@
           showToast("⚠️ ផ្ញើសាកល្បងបរាជ័យ៖ " + ((err && err.message) || ""), "err");
         })
         .apiAreasSendTestLeaderReport(STATE.token, areaId);
+    }
+
+    function ownerCreateAreaLeaderTgLink_() {
+      if (!STATE.token) return;
+      var sel = document.getElementById("selOwnerLinkLdrUser");
+      var targetUser = sel ? sel.value : "";
+      if (!targetUser) { showToast("⚠️ សូមជ្រើសគណនីមេតំបន់ជាមុនសិន!", "err"); return; }
+      var btn = document.getElementById("btnOwnerGenLdrTgLink");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងបង្កើត..."; }
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          if (btn) { btn.disabled = false; btn.textContent = "🔗 បង្កើតតំណ Start ផ្ញើឱ្យគាត់"; }
+          if (!res || !res.ok) { showToast("⚠️ " + ((res && res.error) || "បង្កើតតំណមិនបានសម្រេច"), "err"); return; }
+          AREAS_STATE.ownerGenTgLink = {
+            code: res.code,
+            deepLink: res.deepLink || "",
+            targetUsername: res.targetUsername || targetUser,
+            targetDisplayName: res.targetDisplayName || targetUser
+          };
+          renderAreasSetupView_(false);
+          showToast(res.message || "✅ បានបង្កើតតំណ Start ជូនមេតំបន់!", "ok");
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          if (btn) { btn.disabled = false; btn.textContent = "🔗 បង្កើតតំណ Start ផ្ញើឱ្យគាត់"; }
+          showToast("⚠️ កំហុសតភ្ជាប់៖ " + ((err && err.message) || ""), "err");
+        })
+        .apiAreasStartTelegramLink(STATE.token, targetUser);
+    }
+
+    function copyOwnerLeaderTgLink_() {
+      var inp = document.getElementById("inpOwnerGenTgLinkVal");
+      var txt = inp ? String(inp.value || "").trim() : "";
+      if (!txt) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function() {
+            showToast("✅ បានចម្លងតំណ — ឥឡូវផ្ញើតំណនេះទៅមេតំបន់ក្នុង Telegram!", "ok");
+          }, function() {
+            if (inp) { inp.select(); document.execCommand("copy"); }
+            showToast("✅ បានចម្លងតំណ!", "ok");
+          });
+          return;
+        }
+      } catch (e0) {}
+      try { if (inp) { inp.select(); document.execCommand("copy"); } } catch (e1) {}
+      showToast("✅ បានចម្លងតំណ!", "ok");
+    }
+
+    function ownerSetAreaLeaderTg_() {
+      if (!STATE.token) return;
+      var sel = document.getElementById("selOwnerLinkLdrUser");
+      var inp = document.getElementById("inpOwnerLinkLdrChatId");
+      var targetUser = sel ? sel.value : "";
+      var chatId = inp ? String(inp.value || "").trim() : "";
+      if (!targetUser) { showToast("⚠️ សូមជ្រើសគណនីមេតំបន់ជាមុនសិន!", "err"); return; }
+      if (!/^\d{5,15}$/.test(chatId)) {
+        showToast("⚠️ Telegram ID ត្រូវតែជាលេខសុទ្ធសម្រាប់សារឯកជន (ហាម ID ក្រុមដែលមានសញ្ញាដក -)!", "err");
+        return;
+      }
+      var btn = document.getElementById("btnOwnerSaveLdrTgId");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ កំពុងភ្ជាប់..."; }
+      var myGen = (typeof SESSION_GEN_ === "number") ? SESSION_GEN_ : 0;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          if (btn) { btn.disabled = false; btn.textContent = "💾 ភ្ជាប់ដោយ Telegram ID"; }
+          if (!res || !res.ok) { showToast("⚠️ " + ((res && res.error) || "ភ្ជាប់មិនបានសម្រេច"), "err"); return; }
+          if (inp) inp.value = "";
+          showToast(res.message || "✅ បានភ្ជាប់ Telegram ជូនមេតំបន់រួចរាល់!", res.reached === false ? "" : "ok");
+          loadAreaTgStatus_(true);
+        })
+        .withFailureHandler(function(err) {
+          if (typeof SESSION_GEN_ === "number" && myGen !== SESSION_GEN_) return;
+          if (btn) { btn.disabled = false; btn.textContent = "💾 ភ្ជាប់ដោយ Telegram ID"; }
+          showToast("⚠️ កំហុសតភ្ជាប់៖ " + ((err && err.message) || ""), "err");
+        })
+        .apiAreasOwnerSetLeaderTelegram(STATE.token, targetUser, chatId);
     }
 
     function renderMyAreaDashboard_() {
